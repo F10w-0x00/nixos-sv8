@@ -1,6 +1,6 @@
-# modules/power.nix — 通用电源管理、动态温控与能效调度
-# 包含：UPower 监控、logind 电源事件响应、thermald 动态温控与 TLP 软硬件级节能策略
-{ pkgs, ... }:
+# modules/power.nix — 通用电源管理与能效调度
+# 包含：UPower 监控、logind 电源事件响应与 TLP 软硬件级节能策略
+{ ... }:
 
 let
   # ── EPP 能效与调频策略 ────────────────────────
@@ -33,10 +33,14 @@ in
       CPU_SCALING_GOVERNOR_ON_BAT = governorOnBat;
       CPU_ENERGY_PERF_POLICY_ON_AC = eppOnAc;
       CPU_ENERGY_PERF_POLICY_ON_BAT = eppOnBat;
+      CPU_BOOST_ON_BAT = 0; # 离电禁用睿频，消除网页脚本引发的瞬时爆热与掉电
 
-      # PCIe 活动状态电源管理 (ASPM)
+      # PCIe / SATA 运行时电源管理
       PCIE_ASPM_ON_AC = "default";
       PCIE_ASPM_ON_BAT = "powersupersave";
+      RUNTIME_PM_ON_AC = "auto";
+      RUNTIME_PM_ON_BAT = "auto";
+      SATA_LINKPWR_ON_BAT = "med_power_with_dipm"; # SATA SSD 安全节能档位
 
       # Wi-Fi 节能模式
       WIFI_PWR_ON_AC = "off";
@@ -46,23 +50,8 @@ in
       SOUND_POWER_SAVE_ON_AC = 0;
       SOUND_POWER_SAVE_ON_BAT = 1;
 
-      # 精准 USB 电源管理：开启全局自动休眠，仅将 2.4G 接收器列入黑名单保活
+      # 开启全局 USB 自动休眠（特定外设白名单见 modules/peripherals.nix）
       USB_AUTOSUSPEND = 1;
-      USB_DENYLIST = "3151:3020"; # 仅锁定 2.4G 鼠标接收器，防止鼠标休眠丢帧
     };
   };
-
-  # ── 3. Intel 动态热管理守护进程 (thermald) ───────────
-  # 专为第 8 代酷睿轻薄本设计，接管 ACPI DPTF 温控与硬件风扇控制节点
-  # 显式指定标准配置文件，避免 --adaptive 因松下固件缺失阈值而异常退出，维持常驻温控守护
-  services.thermald = {
-    enable = true;
-    configFile = "${pkgs.thermald}/etc/thermald/thermal-conf.xml";
-  };
-
-  # ── 4. Udev 精准靶向供电规则 ────────────────
-  # 仅针对 2.4G 鼠标无线接收器（3151:3020）保持活跃供电，放行主控制器与内置外设休眠
-  services.udev.extraRules = ''
-    ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="3151", ATTR{idProduct}=="3020", ATTR{power/control}="on"
-  '';
 }

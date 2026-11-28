@@ -1,20 +1,23 @@
 # modules/virtualisation.nix — 硬件虚拟化支持 (KVM + Libvirt + Virt-Manager)
 # 提供硬件级虚拟化加速、UEFI 固件、虚拟 TPM 2.0、Virt-Manager 图形管理器与 VirtIO 驱动
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
-  # ── 1. Libvirt 与 QEMU / KVM 守护进程 ──────────────
+  # ── 1. Libvirt 与 QEMU / KVM 守护进程（按需 Socket 激活，不拖慢开机） ──
   virtualisation.libvirtd = {
     enable = true;
+    onBoot = "ignore";
     qemu = {
       package = pkgs.qemu_kvm; # 使用轻量级 KVM 专用构建（仅保留 x86/KVM，节省磁盘与带宽）
       swtpm.enable = true; # 启用虚拟 TPM 2.0 (swtpm)，支持 Windows 10/11 安全特性
     };
   };
 
-  # ── 2. Virt-Manager 图形管理器与 DConf ──────────────
+  # 取消开机常驻拉起，改为由 libvirtd.socket 在使用 virsh / virt-manager 时按需启动
+  systemd.services.libvirtd.wantedBy = lib.mkForce [ ];
+
+  # ── 2. Virt-Manager 图形管理器（dconf 已在 appearance.nix 启用） ──
   programs.virt-manager.enable = true;
-  programs.dconf.enable = true;
 
   # ── 3. SPICE USB 重定向支持 ─────────────────────────
   virtualisation.spiceUSBRedirection.enable = true;

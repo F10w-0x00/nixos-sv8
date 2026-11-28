@@ -13,7 +13,24 @@ in
       "nix-command"
       "flakes"
     ];
-    auto-optimise-store = true; # 自动硬链接重复文件以节省磁盘空间
+  };
+
+  # 每周后台自动硬链接去重，避免每次 rebuild 同步扫盘拖慢构建速度
+  nix.optimise = {
+    automatic = true;
+    dates = [ "weekly" ];
+  };
+
+  # 切换系统代数时自动输出包版本变更 Diff（零第三方依赖）
+  system.activationScripts.diff = {
+    supportsDryActivation = true;
+    text = ''
+      if [[ -e /run/current-system ]]; then
+        echo "--- diff to current-system ---"
+        ${config.nix.package}/bin/nix store diff-closures /run/current-system "$systemConfig" || true
+        echo "--- end diff ---"
+      fi
+    '';
   };
 
   # 定期自动清理超过 7 天的旧包与构建缓存
@@ -25,6 +42,7 @@ in
 
   # ── 2. 引导加载器 ────────────────────────────
   boot.loader = {
+    timeout = 1; # 缩短引导等待（开机按空格/方向键仍可呼出菜单）
     systemd-boot = {
       enable = true;
       configurationLimit = bootLimit;

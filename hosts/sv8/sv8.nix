@@ -6,6 +6,16 @@
   ...
 }:
 
+let
+  # [SV8] 写入松下原厂 Eco/Silent 静音温控曲线 (0x79 -> 0x02) 并放行低温 0 RPM 停转 (0x77 -> 0x00)
+  panasonicFanQuietScript = pkgs.writeShellScript "panasonic-fan-quiet" ''
+    ${pkgs.kmod}/bin/modprobe acpi_call 2>/dev/null || true
+    if [ -e /proc/acpi/call ]; then
+      echo '\_SB.PCI0.LPCB.EC0.EC88 0xB5 0x79 0x02 0x00' > /proc/acpi/call
+      echo '\_SB.PCI0.LPCB.EC0.EC88 0xB5 0x77 0x00 0x00' > /proc/acpi/call
+    fi
+  '';
+in
 {
   # ── 1. 松下专有平台驱动与按键 ─────────────────
   # [SV8] 松下独占 WMI/ACPI 平台驱动，绑定机身特有热键（Fn 亮度/音量）、硬件接口；换其他品牌机器加载无意义
@@ -25,25 +35,23 @@
     after = [ "systemd-modules-load.service" ];
     serviceConfig = {
       Type = "oneshot";
-      ExecStart = pkgs.writeShellScript "panasonic-fan-quiet" ''
-        ${pkgs.kmod}/bin/modprobe acpi_call 2>/dev/null || true
-        if [ -e /proc/acpi/call ]; then
-          # 写入松下原厂 Eco/Silent 静音温控曲线 (0x79 -> 0x02) 并放行低温 0 RPM 停转 (0x77 -> 0x00)
-          echo '\_SB.PCI0.LPCB.EC0.EC88 0xB5 0x79 0x02 0x00' > /proc/acpi/call
-          echo '\_SB.PCI0.LPCB.EC0.EC88 0xB5 0x77 0x00 0x00' > /proc/acpi/call
-        fi
-      '';
+      ExecStart = panasonicFanQuietScript;
       RemainAfterExit = true;
     };
   };
 
   # [SV8] 睡眠唤醒后自动重新下发 EC 原生静音曲线，防止固件唤醒重置为性能保底高转速
-  powerManagement.resumeCommands = ''
-    if [ -e /proc/acpi/call ]; then
-      echo '\_SB.PCI0.LPCB.EC0.EC88 0xB5 0x79 0x02 0x00' > /proc/acpi/call
-      echo '\_SB.PCI0.LPCB.EC0.EC88 0xB5 0x77 0x00 0x00' > /proc/acpi/call
-    fi
-  '';
+  powerManagement.resumeCommands = "${panasonicFanQuietScript}";
+
+  # [SV8] Intel 第 8 代酷睿动态热管理守护进程 (thermald)
+  # 显式指定标准配置文件，避免 --adaptive 因松下固件缺失阈值而异常退出，维持常驻温控守护
+  services.thermald = {
+    enable = true;
+    configFile = "${pkgs.thermald}/etc/thermald/thermal-conf.xml";
+  };
+
+  # [SV8] 开机自动关闭不使用的内置 4G WWAN 网卡 (Sierra Wireless EM7430)，降低待机功耗
+  services.tlp.settings.DEVICES_TO_DISABLE_ON_STARTUP = "wwan";
 
   # ── 3. 显示与 Intel 核显 ──────────────────────
   # [SV8] Intel Whiskey Lake Gen9 UHD 620 核显 VA-API 硬件解码器；AMD/Nvidia 机器不适用
@@ -109,9 +117,11 @@
     RebootWatchdogSec = "0s";
   };
 
-  # ── 6. 电池节点名称 ──────────────────────────
+  # ── 6. 状态栏硬件节点名称 ────────────────────
   # [SV8] 松下主板 ACPI 固件将机身电池命名为 BAT1（通用机型通常为 BAT0）
   my.batteryName = "BAT1";
+  # [SV8] Intel 无线网卡接口名称（供 slstatus 原生 wifi_essid 读取）
+  my.wifiInterface = "wlo1";
 
   # ── 7. 内置光驱 (DVD+R 刻录支持) ─────────────
   # [SV8] 松下 CF-SV8 内置 9.5mm 超薄 SATA 刻录光驱 (HL-DT-ST DVDRAM GUD0N)
@@ -129,4 +139,7 @@
     cdrkit # 原生提供 mkisofs 与 genisoimage，供 growisofs 实时打包目录直刻
     xorriso
   ];
+
+  # ── 9. 本机按需启用的可选功能模块 ─────────────
+  my.gaming.enable = true;
 }

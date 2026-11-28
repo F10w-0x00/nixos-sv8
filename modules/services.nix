@@ -1,8 +1,11 @@
 # modules/services.nix — 系统服务与应用软件
 # 包含：网络管理、蓝牙、PipeWire 音频、Clash Verge 代理与日常应用
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 
 {
+  options.my.gaming.enable = lib.mkEnableOption "Steam 原生游戏运行环境";
+
+  config = {
   # ── 1. 网络与蓝牙 ────────────────────────────
   networking.networkmanager.enable = true;
 
@@ -22,7 +25,8 @@
   };
 
   # ── 3. 硬件固件检测 ──────────────────────────
-  services.fwupd.enable = true; # 用于只读检查固件更新 (fwupdmgr get-updates)
+  # 关闭开机常驻扫描（实测耗时 ~10.5s 且老机型无 LVFS 固件）；需检查时可临时 nix run nixpkgs#fwupd
+  services.fwupd.enable = false;
 
   # ── 4. 存储、桌面 Portal 与应用集成 ──────────
   xdg.portal = {
@@ -56,40 +60,57 @@
 
   # ── 5. 网络代理 (Clash Verge Rev，常驻系统代理服务) ────────
   # 以 root systemd 服务模式安全托管 TUN 模式与透明代理
-   programs.clash-verge = {
-    enable = true;
-    package = pkgs.symlinkJoin {
-     name = "clash-verge-rev";
-      paths = [ pkgs.clash-verge-rev ];
-      nativeBuildInputs = [ pkgs.makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/clash-verge \
-          --set WEBKIT_DISABLE_DMABUF_RENDERER 1
-      '';
-    };
-    tunMode = false; # 禁用 GUI setcap 包装，避免触发 AT_SECURE 导致 WebKitGTK 沙盒白屏
-    serviceMode = true; # 由 root systemd 服务安全托管 TUN 模式
-   };
+  # programs.clash-verge = {
+  #  enable = true;
+  #  package = pkgs.symlinkJoin {
+  #   name = "clash-verge-rev";
+  #    paths = [ pkgs.clash-verge-rev ];
+  #    nativeBuildInputs = [ pkgs.makeWrapper ];
+  #    postBuild = ''
+  #      wrapProgram $out/bin/clash-verge \
+  #        --set WEBKIT_DISABLE_DMABUF_RENDERER 1
+  #    '';
+  #  };
+  #  tunMode = false; # 禁用 GUI setcap 包装，避免触发 AT_SECURE 导致 WebKitGTK 沙盒白屏
+  #  serviceMode = true; # 由 root systemd 服务安全托管 TUN 模式
+  # };
 
   # 允许普通用户态 GUI 访问后台守护进程的套接字通信
-   systemd.services.clash-verge.serviceConfig.PrivateTmp = lib.mkForce false;
+  # systemd.services.clash-verge.serviceConfig.PrivateTmp = lib.mkForce false;
 
   # ── 6. 日常桌面套件 ──────────────────────────
   environment.systemPackages = with pkgs; [
     bluetuith # 极简终端 TUI 蓝牙管理器（操作手感对齐 nmtui）
     pcmanfm # 轻量图形文件管理器
     newsflash # RSS 阅读器
-    mpv # 轻量多媒体播放器
+    (mpv.override {
+      scripts = with mpvScripts; [
+        uosc # 现代极简悬浮控制界面 (OSC)
+        thumbfast # 进度条悬停实时缩略图预览
+      ];
+    })
     ayugram-desktop # Telegram 增强型桌面客户端
     anki # 记忆卡片学习软件
     qbittorrent-enhanced # 增强版 BT 下载客户端
   ];
 
   # ── 7. 游戏平台 (Steam 原生运行环境) ──────────────────
-  programs.steam = {
+  programs.steam = lib.mkIf config.my.gaming.enable {
     enable = true;
     remotePlay.openFirewall = false;
     dedicatedServer.openFirewall = false;
     localNetworkGameTransfers.openFirewall = false;
+  };
+
+  # ── 8. OpenSSH 远程管理（仅允许公钥认证） ───────────
+  services.openssh = {
+    enable = true;
+    openFirewall = true;
+    settings = {
+      PermitRootLogin = "no";
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+    };
+  };
   };
 }

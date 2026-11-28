@@ -5,14 +5,15 @@
 {
   imports = [
     ./base.nix
+    ./terminal.nix
     ./graphics.nix
     ./input.nix
+    ./peripherals.nix
     ./power.nix
     ./desktop-dwm.nix
     ./fonts-ime.nix
     ./services.nix
     ./appearance.nix
     ./virtualisation.nix
-    ./emulation.nix
   ];
 }
