@@ -65,6 +65,7 @@
 | **`eza`** | 带 Nerd Font 图标的现代 `ls` | `ls` / `ll` / `la` / `lt` | [modules/terminal.nix](../modules/terminal.nix) |
 | **`bat`** | 语法高亮版 `cat` | `cat <文件>` | [modules/terminal.nix](../modules/terminal.nix) |
 | **`ripgrep` (`rg`) & `fd`** | 极速全文检索与文件查找 | `rg <模式>` / `fd <名称>` | [modules/terminal.nix](../modules/terminal.nix) |
+| **`trash-cli`** | 安全命令行回收站 + 每周自动清理 14 天前旧垃圾 | `tp` / `tl` / `tu` / `te` | [modules/terminal.nix](../modules/terminal.nix) |
 
 ---
 
@@ -104,7 +105,7 @@
 | :--- | :--- | :--- |
 | **`dwm`** | 极简 C 语言平铺窗口管理器（60Hz 刷新对齐，6 个工作区） | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) · [pkgs/dwm/config.h](../pkgs/dwm/config.h) |
 | **`dmenu`** | 键盘驱动启动器与菜单（单一事实来源配置） | [pkgs/dmenu/config.h](../pkgs/dmenu/config.h) |
-| **`slstatus`** | 顶栏状态监控（纯 Bash 音量/蓝牙耳机检测、原生 `wifi_essid`、电池 `BAT1`、计时器、时间） | [pkgs/slstatus/config.h.in](../pkgs/slstatus/config.h.in) · [get-volume-status.sh](../scripts/dwm/get-volume-status.sh) |
+| **`slstatus`** | 顶栏状态监控（全原生 C 零 fork 读缓存：`volume-watch` 事件驱动 + 零空转计时器 + 原生 `wifi_essid` / `BAT1`） | [pkgs/slstatus/config.h.in](../pkgs/slstatus/config.h.in) · [volume-watch.sh](../scripts/dwm/volume-watch.sh) |
 | **`picom`** | GLX 后端纯 VSync 合成器（关阴影/动画/透明，零延迟防撕裂） | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) |
 | **`slock` & `xss-lock`** | 黑屏锁屏与合盖/空闲自动锁屏联动 | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) |
 | **`dwm-screenshot`** (`maim` + `satty` + `xclip`) | 截图标注、剪贴板写入与自动归档（`~/Pictures/Screenshots`） | [dwm-screenshot.sh](../scripts/dwm/dwm-screenshot.sh) |

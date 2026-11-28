@@ -9,7 +9,7 @@
 | 文档 | 内容速览 |
 | :--- | :--- |
 | **[docs/APP.md](docs/APP.md)** | 系统全量软件清单、职责定位、启动方式与模块映射 |
-| **[docs/SKILL.md](docs/SKILL.md)**（快捷链接 **[SHORTCUTS.md](docs/SHORTCUTS.md)**） | DWM 快捷键、Fn 热键、松下圆盘手势、终端效率技巧、MPV 与蓝牙/Wi-Fi 手册 |
+| **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)** | DWM 快捷键、Fn 热键、松下圆盘手势、终端效率技巧、MPV 与蓝牙/Wi-Fi 手册 |
 | **[docs/PYTHON.md](docs/PYTHON.md)** | Python 三层开发工作流（`uv` + `ruff` + `direnv` + VS Code） |
 | **[docs/VIRTUALIZATION.md](docs/VIRTUALIZATION.md)** | KVM + Libvirt + Virt-Manager 与 Windows 虚拟机完整指南 |
 | **[docs/DVD-BURNING.md](docs/DVD-BURNING.md)** | 内置光驱 DVD+R 免提权刻录、防休眠与校验指南 |
@@ -50,8 +50,10 @@
 │   └── Code/settings.json            # VS Code 用户设置
 ├── scripts/
 │   ├── measure-power.sh              # 电池放电功率标准化采样脚本
+│   ├── power-profile.py              # 轻量级离电功耗与耗电进程分析器（零子进程开销）
 │   └── dwm/                          # DWM 独立 Shell 脚本（构建期自动 shellcheck）
-│       ├── get-volume-status.sh      # 音量/蓝牙与有线耳机状态检测（低开销纯 Bash）
+│       ├── get-volume-status.sh      # 音量/蓝牙与有线耳机状态检测（纯 Bash）
+│       ├── volume-watch.sh           # PipeWire 事件驱动音量守护（零轮询刷新顶栏缓存）
 │       ├── dwm-screenshot.sh         # maim + satty + xclip 截图标注流
 │       ├── speedrun-timer.sh         # 竞速跑表与倒计时主逻辑
 │       └── speedrun-timer-menu.sh    # 计时器 dmenu 快捷菜单
@@ -91,9 +93,9 @@
 | **引导菜单超时与保留代数** | [modules/base.nix](modules/base.nix) | `bootLimit = 3`、`boot.loader.timeout = 1` |
 | **Nix 自动清理、去重与切换 Diff** | [modules/base.nix](modules/base.nix) | `nix.gc`、`nix.optimise`、`system.activationScripts.diff` |
 | **用户组与基础开发工具链** | [modules/base.nix](modules/base.nix) | `users.users.flynn`、`environment.systemPackages` |
-| **终端体验（Bash / Starship / fzf / zoxide）** | [modules/terminal.nix](modules/terminal.nix) | `programs.bash`、`programs.starship`、`programs.fzf`、`programs.zoxide` |
+| **终端体验与回收站自动清理** | [modules/terminal.nix](modules/terminal.nix) | Bash、Starship、`fzf`、`zoxide`、`trash-cli` (`tp/tl/tu/te`)、14 天定时清垃圾 |
 | **Alacritty 字体、字号与剪贴板** | [dotfiles/alacritty/alacritty.toml](dotfiles/alacritty/alacritty.toml) | 软链至 `~/.config/alacritty.toml`（热加载） |
-| **通用电源策略与 TLP 节能** | [modules/power.nix](modules/power.nix) | `CPU_BOOST_ON_BAT = 0`、`SATA_LINKPWR_ON_BAT`、`RUNTIME_PM` |
+| **通用电源、TLP 与插拔电自动背光** | [modules/power.nix](modules/power.nix) | `CPU_BOOST_ON_BAT = 0`、`SATA_LINKPWR_ON_BAT`、拔电 65% / 插电 100% udev |
 | **EC 静音温控、thermald 与 WWAN 关停** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `panasonicFanQuietScript`、`services.thermald`、`DEVICES_TO_DISABLE_ON_STARTUP` `[SV8]` |
 | **圆盘触摸板灵敏度 / DPI / S3 睡眠** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `CircScrollDelta = "0.4"`、`dpi = 144`、`mem_sleep_default=deep` `[SV8]` |
 | **状态栏电池与无线网卡节点** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `my.batteryName = "BAT1"`、`my.wifiInterface = "wlo1"` `[SV8]` |

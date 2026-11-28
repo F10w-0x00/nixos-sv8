@@ -1,1 +1,231 @@
-SKILL.md
+# Panasonic Let's Note CF-SV8 快捷键与 Linux 日常操作手册 (SHORTCUTS)
+
+本文档汇总了 CF-SV8 (NixOS + DWM) 的全部桌面快捷键、松下硬件手势、**Linux 新手必背终端救命与效率快捷键**、自定义别名/缩写全称对照、回收站安全管理、MPV 与网络/蓝牙速查。
+
+## 目录索引
+
+- [一、 DWM 平铺窗口管理器](#一-dwm-平铺窗口管理器)
+- [二、 松下硬件 Fn 热键、截图与自动背光](#二-松下硬件-fn-热键截图与自动背光)
+- [三、 松下圆形触摸板手势](#三-松下圆形触摸板手势)
+- [四、 Linux 终端快捷键（新手必背）](#四-linux-终端快捷键新手必背)
+- [五、 日常高效命令、别名全称、回收站与急救](#五-日常高效命令别名全称回收站与急救)
+- [六、 Speedrun 计时器与番茄钟](#六-speedrun-计时器与番茄钟)
+- [七、 MPV 播放器快捷键](#七-mpv-播放器快捷键)
+- [八、 网络与蓝牙管理 (Wi-Fi & Bluetooth)](#八-网络与蓝牙管理-wi-fi--bluetooth)
+- [九、 防困生存键 (`less` / `man` / `nvim`)](#九-防困生存键-less--man--nvim)
+
+---
+
+## 一、 DWM 平铺窗口管理器
+
+> [!NOTE]
+> 修饰主键（`MODKEY`，Modifier Key）为 **`Super` 键**（Windows 徽标键），源码位于 [pkgs/dwm/config.h](../pkgs/dwm/config.h)。
+
+### 1. 应用启动与会话控制
+| 快捷键 | 功能 | 说明 |
+| :--- | :--- | :--- |
+| `Super + Shift + Return` | 打开终端 | 启动 Alacritty（Catppuccin Mocha 配色，12px 边距） |
+| `Super + p` | 应用启动器 | 呼出顶部 `dmenu`，忽略大小写搜索应用回车启动 |
+| `Super + s` | 计时器选单 | 呼出 `speedrun-timer-menu` 单行菜单（Speedrun / 1h / 2h / 4h / Pause / Reset），也可直接敲如 `25m` |
+| `Super + Shift + s` | 计时器暂停 / 继续 | 执行 `speedrun-timer toggle`，全局一键切换跑表或倒计时的暂停与继续 |
+| `Super + Shift + l` | 立即锁屏 | 启动 `slock` 黑屏锁屏，盲打用户密码回车解锁 |
+| `Super + Shift + c` | 关闭当前窗口 | 类似 Windows 的 `Alt + F4` |
+| `Super + b` | 显示 / 隐藏顶栏 | 切换顶部 `slstatus` 状态栏可见性 |
+| `Super + Shift + q` | 退出 DWM 桌面 | 结束 X11 会话返回 TTY（Teletype，纯文本控制台） |
+
+### 2. 布局、焦点与工作区 (Tags 1~6)
+| 快捷键 | 功能 | 说明 |
+| :--- | :--- | :--- |
+| `Super + t` / `f` / `m` | 切换布局 | 平铺 `[]=`（Tile）/ 浮动 `><>`（Float）/ 单窗全屏 `[M]`（Monocle） |
+| `Super + Space` | 切回上一布局 | 在最近两种布局间快速切换 |
+| `Super + Shift + Space` | 单窗口浮动开关 | 仅切换当前窗口的浮动 / 平铺状态 |
+| `Super + j` / `k` | 切换窗口焦点 | 在当前工作区窗口间顺 / 逆时针切换 |
+| `Super + Return` | 提升至主屏 (Zoom) | 把当前窗口换到左侧 Master 主屏区 |
+| `Super + h` / `l` | 调整主屏宽度 | 主屏宽度每次步进 `±5%` |
+| `Super + i` / `d` | 增减主屏窗口数 | 调整左侧 Master 区同时显示的窗口数 |
+| `Super + 1` ~ `6` | 切换工作区 | 跳转至 1~6 号虚拟桌面 |
+| `Super + Shift + 1` ~ `6` | 移动窗口至工作区 | 把当前聚焦窗口发送到指定虚拟桌面 |
+| `Super + 0` / `Shift + 0` | 查看全部 / 跨区置顶 | 同屏查看所有标签 / 把当前窗口钉在所有标签 |
+| `Super + Tab` | 返回上一工作区 | 两个工作区间一键往返 |
+
+### 3. 鼠标与顶栏交互
+| 鼠标操作 | 区域 | 效果 |
+| :--- | :--- | :--- |
+| `Super + 左键拖动` | 窗口内 | 转为浮动并任意拖动窗口位置 |
+| `Super + 右键拖动` | 窗口内 | 自由缩放浮动窗口尺寸 |
+| `Super + 中键点击` | 窗口内 | 切换该窗口的浮动 / 平铺状态 |
+| `左键点击` / `中键点击` | 顶栏数字 / 标题 / 右侧状态区 | 切工作区 / 提升至主屏 / 新开 Alacritty 终端 |
+
+---
+
+## 二、 松下硬件 Fn 热键、截图与自动背光
+
+| 按键 / 事件 | 后端命令 / 工具 | 功能 |
+| :--- | :--- | :--- |
+| `Fn + F1` / `Fn + F2` | `brightnessctl set 5%-` / `5%+` | 屏幕背光降低 / 提高 5% |
+| **拔电 / 插电自动背光** | `udev` + `brightnessctl set 65%` / `100%` | 拔掉电源自动降至 **65%** 省电，插回自动恢复 **100%**（随时可用 Fn 键手动覆盖） |
+| `Fn + F4` | PipeWire (`wpctl` / WirePlumber Control) | 静音切换 |
+| `Fn + F5` / `Fn + F6` | PipeWire (`wpctl` / WirePlumber Control) | 音量降 / 升 5%（上限 150%，顶栏事件驱动自动区分外放 `󰕾` 与有线/蓝牙耳机 `󰋋`） |
+| 麦克风静音键 | PipeWire (`wpctl` / WirePlumber Control) | 麦克风一键静音切换 |
+| `PrtSc` (`Print Screen`) | `dwm-screenshot region` (`maim` + `satty` + `xclip`) | 框选区域截图 → Satty 标注 → 自动复制并存至 `~/Pictures/Screenshots` |
+| `Shift + PrtSc` | `dwm-screenshot full` (`maim` + `satty` + `xclip`) | 全屏截图并进入 Satty 标注归档 |
+
+---
+
+## 三、 松下圆形触摸板手势
+
+由 `xf86-input-synaptics` 驱动（`CircScrollDelta = "0.4"`，配置见 [hosts/sv8/sv8.nix](../hosts/sv8/sv8.nix)）：
+
+| 手势 | 效果 |
+| :--- | :--- |
+| **边缘顺时针 / 逆时针画圈** | 无极向下 / 向上平滑滚动（在 MPV 内联动调音量） |
+| **单指 / 双指 / 三指轻触** | 左键 / 右键 / 中键（中键可粘贴选区、浏览器中键新标签打开链接） |
+| **双指平移** | 标准上下滚动（与边缘画圈共存） |
+
+---
+
+## 四、 Linux 终端快捷键（新手必背）
+
+> [!TIP]
+> 这一节的快捷键在绝大多数 Linux 终端（Bash / SSH / Python REPL）里通用，记住它们能少走 90% 的弯路。配置见 [modules/terminal.nix](../modules/terminal.nix) 与 [dotfiles/alacritty/alacritty.toml](../dotfiles/alacritty/alacritty.toml)。
+
+### 1. 进程控制与救命键（必背！）
+| 快捷键 | 功能 | 新手场景说明 |
+| :--- | :--- | :--- |
+| **`Ctrl + C`** | 强制终止当前命令 (`SIGINT`) | 程序卡住、输出刷屏或命令输错了不想执行，按它立刻中断 |
+| **`Ctrl + D`** | 退出终端 / 结束输入 (`EOF`, End Of File) | 关掉当前终端窗口，或退出 `python` / `bluetoothctl` / SSH 会话 |
+| **`Ctrl + L`** | 清屏 | 等价于输入 `clear`，但保留历史输出可往上翻 |
+| **`Ctrl + Z`** | 暂停并挂起到后台 (`SIGTSTP`) | 临时把正在跑的程序挂起回到命令行；输入 `fg`（`foreground`，前台）拉回，`bg`（`background`，后台）续跑 |
+| **`Ctrl + Q`** | **解除终端冻结** | 新手大坑：不小心按到 `Ctrl + S` 会锁住终端画面以为死机，按 **`Ctrl + Q`** 秒解冻 |
+
+### 2. 命令行极速编辑（告别狂按方向键与退格）
+| 快捷键 | 功能 | 实用说明 |
+| :--- | :--- | :--- |
+| **`Ctrl + A`** / **`Ctrl + E`** | 跳到行首 / 行尾 | 忘加 `sudo` 时按 `Ctrl + A` 立刻到最前面补上 |
+| **`Ctrl + U`** | 清空光标到行首 | 输错一长串命令或密码时一键清空重来 |
+| **`Ctrl + K`** | 清空光标到行尾 | 删掉光标后面的多余参数 |
+| **`Ctrl + W`** | 向前删除一个词 | 比连按 Backspace 快十倍 |
+| **`Alt + B`** / **`Alt + F`** | 按单词左移 / 右移光标 | 等效 `Ctrl + ←` / `Ctrl + →` |
+| **`Alt + .`**（点号） | 插入上条命令的最后参数 | 例：先 `mkdir test`，再敲 `cd ` 按 `Alt + .` 自动补成 `cd test` |
+| **`!!`** / **`sudo !!`** | 重复上一条完整命令 | Bash 历史展开：跑命令报错 `Permission denied` 时直接敲 `sudo !!` 自动在前面补 `sudo` 重跑 |
+
+### 3. 本机专属搜索与补全增强（已内置配置）
+| 快捷键 | 驱动工具 | 功能说明 |
+| :--- | :--- | :--- |
+| **`Ctrl + R`** | `fzf` (Fuzzy Finder) | **神技**：输入以前敲过命令的任意关键词（无需连续），模糊筛选回车重跑 |
+| **`Ctrl + T`** | `fzf` (Fuzzy Finder) | 模糊搜索当前目录树中的文件，回车直接把路径插到光标处 |
+| **`↑` / `↓`** | Bash Readline | **按前缀搜历史**：先敲 `sudo ` 再按 `↑`，只翻 `sudo` 开头的历史命令 |
+| **`Tab`** | Bash Completion | 自动补全命令/路径（已开启**忽略大小写**；连按两次看所有候选） |
+
+### 4. Alacritty 窗口操作
+| 快捷键 / 操作 | 功能 | 说明 |
+| :--- | :--- | :--- |
+| **鼠标左键划选** | 自动复制 | 已开启 `save_to_clipboard = true`，划完自动进系统剪贴板 |
+| **`Ctrl + Shift + C` / `V`** | 复制 / 粘贴 | 终端里的复制粘贴要多按一个 `Shift`（因为 `Ctrl+C` 是中断程序） |
+| **`Shift + PageUp` / `PageDown`** | 翻看历史输出 | 支持 10000 行回滚缓冲 |
+| **`Ctrl + Shift + +` / `-`** | 临时放大 / 缩小字号 | 按 `Ctrl + 0` 恢复默认 13pt |
+
+---
+
+## 五、 日常高效命令、别名全称、回收站与急救
+
+> [!NOTE]
+> 下表中的所有自定义缩写/别名均定义在 [modules/terminal.nix](../modules/terminal.nix) 中；可随时在终端运行 `alias` 查看当前全部别名定义。
+
+### 1. 回收站安全管理（告别高危 `rm -rf` / `remove --recursive --force`）
+系统已预装 `trash-cli` 并配置每周自动清理 **14 天前**的旧垃圾（`trash-clean.timer`，实际执行 `trash-empty 14`）：
+
+| 缩写命令 | 对应完整命令 | 功能说明 |
+| :--- | :--- | :--- |
+| **`tp <文件/目录>`** | `trash-put <文件/目录>` | 安全丢进回收站（强烈推荐替代 `rm`，删错可找回） |
+| **`tl`** | `trash-list` | 查看回收站里的全部文件与删除时间 |
+| **`tu`** | `trash-restore` | 交互式按编号一键还原误删文件（`u` = undo） |
+| **`te`** | `trash-empty` | **一键清空回收站**（也可敲 `te 7` 等价于 `trash-empty 7`，仅清 7 天前的文件） |
+
+### 2. 系统管理、文件查看与现代 CLI 别名全称对照
+| 缩写 / 命令 | 对应完整命令 / 工具全称 | 用途说明与示例 |
+| :--- | :--- | :--- |
+| **`rebuild`** | `sudo nixos-rebuild switch --flake ~/nixos-config#$(hostname)` | 一键按当前主机名重建并切换 NixOS 配置，自动打印包版本 Diff |
+| **`ls`** | `eza --icons --group-directories-first` | 带图标列出当前目录文件（文件夹置顶） |
+| **`ll`** | `eza -la --icons --group-directories-first` | 详细列表（含隐藏文件、权限、大小与修改时间） |
+| **`la`** | `eza -a --icons --group-directories-first` | 简洁列表（含以 `.` 开头的隐藏文件） |
+| **`lt`** | `eza --tree --level=2 --icons` | 以 2 层彩色目录树展示结构 |
+| **`cat <文件>`** | `bat --paging=never <文件>` | 语法高亮 + 行号查看文件内容（直接输出不分页） |
+| **`z <关键词>`** | `zoxide`（Bash 集成跳转函数） | 智能跳目录（只要去过一次，任何位置敲 `z nixos` 秒进 `~/nixos-config`） |
+| **`rg <关键词>`** | `ripgrep` | 极速递归搜索文件内容（自动跳过 `.git` 与忽略文件） |
+| **`fd <文件名>`** | `fd`（`fd-find`） | 极速按文件名查找文件（替代语法繁琐的 `find`） |
+| **`cd -`** / **`cd ~`** | `change directory`（Bash 内置） | 返回上一个目录 / 回到用户主目录 `/home/flynn` |
+| **`pwd`** | `print working directory`（Bash 内置） | 打印当前所在的完整绝对路径 |
+| **`btop`** | `btop`（资源监视器） | 终端彩色动态任务管理器，查看 CPU/内存/磁盘/进程（按 `q` 退出） |
+| **`df -h`** | `disk free --human-readable` | 以 GB / MB 易读单位查看各分区磁盘占用与剩余空间 |
+| **`fastfetch`** | `fastfetch` | 查看系统版本、内核、CPU、内存与桌面环境概要 |
+
+### 3. 桌面卡死紧急自救 (TTY / Teletype 纯文本控制台切换)
+| 快捷键 | 功能 | 说明 |
+| :--- | :--- | :--- |
+| **`Ctrl + Alt + F2`** ~ **`F6`** | 切换到纯文本控制台 | 万一图形界面卡死，切过来登录后可 `pkill <程序名>`（`process kill`）、`btop` 或 `sudo reboot` |
+| **`Ctrl + Alt + F1`** | 切回 DWM 图形桌面 | 返回 `tty1` 桌面会话 |
+
+---
+
+## 六、 Speedrun 计时器与番茄钟
+
+终端快捷命令 **`timer`** 是 **`speedrun-timer`** 的快捷包装（定义于 [modules/desktop-dwm.nix](../modules/desktop-dwm.nix)，源码位于 [scripts/dwm/speedrun-timer.sh](../scripts/dwm/speedrun-timer.sh)，空闲零后台进程，仅运行时每秒更新顶栏）：
+
+| 命令（`timer` = `speedrun-timer`） | 状态栏显示 | 说明 |
+| :--- | :--- | :--- |
+| `timer run` | `[󰐕 00:00:01]` | 启动正向跑表 |
+| `timer 25m`（或 `timer 25`） | `[󰍴 00:24:59]` | 启动 25 分钟倒计时，到期归零 `[󰄬 00:00:00]` 并弹窗提醒 |
+| `timer 1h30m` | `[󰍴 01:29:59]` | 支持 `h` / `m` / `s` 自由组合 |
+| `timer pause` / `resume` / `toggle` | `[󰏤 ...]` | 暂停 / 恢复 / 切换 |
+| `timer stop`（或 `reset`） | `[00:00:00]` | 归零复位 |
+
+---
+
+## 七、 MPV 播放器快捷键
+
+已集成 **`uosc`** 现代悬浮界面与 **`thumbfast`** 进度条缩略图，配置见 [dotfiles/mpv/mpv.conf](../dotfiles/mpv/mpv.conf) 与 [dotfiles/mpv/input.conf](../dotfiles/mpv/input.conf)。
+
+| 快捷键 | 功能 | 说明 |
+| :--- | :--- | :--- |
+| `SPACE` | 暂停 / 恢复 | — |
+| `f` | 切换全屏 / 浮动窗口 | — |
+| `ESC` / `q` | 保存进度并退出 | `Q` 为不保存进度直接退出（仅记忆进度与音/字幕轨） |
+| `←` / `→` / `Shift + ←/→` | 快退 / 快进 5s / 30s | — |
+| `滚轮 / 圆盘画圈` / `↑` `↓` | 音量 ±2% | 适配松下圆盘触摸板；`m` 静音 |
+| `Ctrl + ←` / `Ctrl + →` | 按台词逐句跳转 | `sub-seek -1 / 1`，刷番与外语学习利器 |
+| `[` / `]` / `{` / `}` / `Backspace` | 倍速调节 / 复位 1.0x | 自动开启变速不变调 |
+| `v` / `j` / `J` / `#` | 字幕显隐 / 切字幕 / 切音轨 | 16:9 视频字幕优先落在 16:10 下黑边 |
+| `s` / `S` / `Ctrl + s` | 含字幕 / 纯画面 / 窗口截图 | 无损 PNG 存至 `~/Pictures/mpv` |
+| `Shift + I` | 实时性能统计面板 | 查看 VA-API 硬解状态与掉帧数 |
+
+---
+
+## 八、 网络与蓝牙管理 (Wi-Fi & Bluetooth)
+
+### 1. Wi-Fi (`nmtui` = NetworkManager TUI / `nmcli` = NetworkManager CLI)
+* **交互式管理（推荐）**：终端运行 `nmtui` → 选择「激活连接」。
+* **命令行直连**：`nmcli dev wifi connect "WiFi名称" password "密码"`（`dev` = `device`）
+* **查看当前连接**：`nmcli connection show --active`（顶栏通过原生 `wifi_essid` 零开销直显 SSID）。
+
+### 2. 蓝牙 (`bluetuith` / `bluetoothctl` = Bluetooth Control)
+* **TUI 图形管理（推荐）**：运行 `bluetuith`
+  * `s` 扫描 · `↑`/`↓` 选择 · `Shift+P` 配对 · `Enter` 设 **Trust（开盖自动回连）** · `c` 连接 · `d` 断开 · `i` 看电量/编码 · `q` 退出
+* **命令行速查**：
+  ```bash
+  bluetoothctl devices                  # 查看已配对设备 MAC
+  bluetoothctl connect <MAC>            # 手动回连
+  bluetoothctl disconnect [MAC]         # 断开连接
+  bluetoothctl info                     # 查看电量与音频编码
+  ```
+
+---
+
+## 九、 防困生存键 (`less` / `man` / `nvim`)
+
+Linux 新手最常遇到“看日志或打开编辑器后不知道怎么退出”，记住这几个键永不卡壳：
+
+| 程序（全称） | 常用按键 | 说明 |
+| :--- | :--- | :--- |
+| **`less`**（分页查看器）/ **`man`**（`manual`，命令手册）/ **`git log`** / **`journalctl`**（系统日志查看器） | **`q`** 退出 · `j`/`k` 上下滚 · `Space` 翻页 · **`/关键词`** 搜索 · `n` 下一个 | 任何占满屏幕的分页浏览界面，按 **`q`** 都能直接退出 |
+| **`nvim`**（Neovim）/ **`vim`** | `i` 进入输入 · **`Esc`** 退回命令模式 · **`:w`** 保存 · **`:q`** 退出 · **`:wq`** 保存并退出 · **`:q!`** 强制不保存退出 | 输完 `:wq` 或 `:q!` 后按回车即可安全脱身 |
