@@ -12,7 +12,7 @@ static const char unknown_str[] = "n/a";
 static const struct arg args[] = {
 	/* function     format               argument */
 	{ run_command,   "[VOL %s] ",         "@getVolumeCmd@" },
-	{ run_command,   "[WIFI %s] ",        "nmcli -t -f name,type c show --active | awk -F: '$NF==\"802-11-wireless\"{sub(/:802-11-wireless$/, \"\"); print; found=1; exit} END{if(!found) print \"✗\"}'" },
+	{ wifi_essid,    "[WIFI %s] ",        "@wifiInterface@" },
 	{ battery_perc,  "[BAT %s%%] ",       "@batteryName@" },
 	{ run_command,   "%s",                "@getTimerCmd@" },
 	{ datetime,      "[%s]",              "%H:%M" },

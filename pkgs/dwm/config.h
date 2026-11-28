@@ -7,7 +7,6 @@ static const unsigned int snap      = 32;       /* snap pixel */
 static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 1;        /* 0 means bottom bar */
 static const char *fonts[]          = { "JetBrainsMono Nerd Font:size=11", "Noto Sans CJK SC:size=11" };
-static const char dmenufont[]       = "JetBrainsMono Nerd Font:size=11";
 static const char col_gray1[]       = "#1e1e2e";
 static const char col_gray2[]       = "#313244";
 static const char col_gray3[]       = "#cdd6f4";
@@ -42,7 +41,7 @@ static const float mfact     = 0.55; /* factor of master area size [0.05..0.95] 
 static const int nmaster     = 1;    /* number of clients in master area */
 static const int resizehints = 0;    /* 0 means ignore size hints (prevents gap/misalignment in terminals) */
 static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen window */
-static const int refreshrate = 120;  /* refresh rate (per second) for client move/resize */
+static const int refreshrate = 60;   /* 对齐 60Hz 屏幕，消除拖拽窗口多余重绘 */
 
 static const Layout layouts[] = {
 	/* symbol     arrange function */
@@ -64,7 +63,7 @@ static const Layout layouts[] = {
 
 /* commands */
 static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() */
-static const char *dmenucmd[]    = { "dmenu_run", "-i", "-m", dmenumon, "-fn", dmenufont, "-nb", col_gray1, "-nf", col_gray3, "-sb", col_cyan, "-sf", col_gray1, NULL };
+static const char *dmenucmd[]    = { "dmenu_run", "-i", "-m", dmenumon, NULL }; /* 配色与字体统一由 pkgs/dmenu/config.h 管理 */
 static const char *termcmd[]     = { "alacritty", NULL };
 static const char *slockcmd[]    = { "slock", NULL };
 static const char *volupcmd[]    = { "wpctl", "set-volume", "-l", "1.5", "@DEFAULT_AUDIO_SINK@", "5%+", NULL };

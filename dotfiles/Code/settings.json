@@ -1,6 +1,6 @@
 {
     "workbench.startupEditor": "none",
-    "workbench.colorTheme": "Catppuccin Mocha",
+    "workbench.colorTheme": "Noctis Lux",
     "explorer.confirmDelete": false,
     "editor.fontSize": 18,
     "files.simpleDialog.enable": true,
@@ -12,5 +12,8 @@
     "code-runner.executorMap": {
         "c": "cd $dir && gcc \"$fileName\" -o \"$fileNameWithoutExt\" && \"$dir$fileNameWithoutExt\"",
         "cpp": "cd $dir && g++ \"$fileName\" -o \"$fileNameWithoutExt\" && \"$dir$fileNameWithoutExt\""
-    }
+    },
+    "git.enableSmartCommit": true,
+    "workbench.editor.empty.hint": "hidden",
+    "chat.disableAIFeatures": true
 }
