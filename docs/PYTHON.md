@@ -1,6 +1,14 @@
 # NixOS 极简现代化 Python 开发工作流手册 (PYTHON.md)
 
-本文档面向日常开发实战，详细梳理了在 NixOS 上如何通过 **`uv` + `direnv` + `nix flake`** 搭建并高效使用现代化 Python 工作流，覆盖**终端（Terminal）**与 **VSCode** 两大核心工作场景。
+本文档面向日常开发实战，梳理了在 NixOS 上使用 **`uv` + `ruff` + `direnv` + `nix flake`** 的现代化 Python 工作流，覆盖**终端**与 **VS Code** 两大场景。
+
+## 目录索引
+
+- [一、 核心架构：三层楼玩具屋](#一-核心架构三层楼玩具屋eli5-极简理解)
+- [二、 终端完全使用指南](#二-终端terminal完全使用指南)
+- [三、 代码检查与格式化 (`ruff`)](#三-代码检查与格式化-ruff)
+- [四、 VSCode 深度集成与调试](#四-vscode-深度集成与高效开发)
+- [五、 核心排错速查表](#五-核心排错与最佳实践速查表)
 
 ---
 
@@ -124,7 +132,19 @@ uv run --with requests python script.py
 
 ---
 
-## 三、 VSCode 深度集成与高效开发
+## 三、 代码检查与格式化 (`ruff`)
+
+系统底座已预装 Rust 编写的极速 Python Linter / Formatter **`ruff`**，可毫秒级完成语法检查、导包排序与代码格式化：
+
+```bash
+ruff check .          # 静态代码检查（未用导入、潜在 Bug、代码风格）
+ruff check --fix .    # 自动修复可安全修正的问题
+ruff format .         # 按 Black 风格统一格式化代码
+```
+
+---
+
+## 四、 VSCode 深度集成与高效开发
 
 VSCode 是开发 Python 的图形化利器。通过以下配置，你可以让 VSCode 完美识别环境，拥有完整的代码补全（IntelliSense）、语法跳转与单步断点调试。
 
@@ -178,7 +198,7 @@ VSCode 是开发 Python 的图形化利器。通过以下配置，你可以让 V
 
 ---
 
-## 四、 核心排错与最佳实践速查表
+## 五、 核心排错与最佳实践速查表
 
 | 疑问 / 现象 | 产生原因 | 正确应对方案 |
 | :--- | :--- | :--- |

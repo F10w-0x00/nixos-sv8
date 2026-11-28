@@ -1,197 +1,166 @@
 ---
 name: sv8-shortcuts-and-skills
-description: Panasonic Let's Note CF-SV8 NixOS + DWM 桌面核心快捷键、触控板圆盘手势与极客应用（DWM 窗口管理、Zathura PDF 阅读器、Alacritty 终端、硬件 Fn 键）高效操作技能手册。
+description: Panasonic Let's Note CF-SV8 NixOS + DWM 桌面快捷键、松下圆盘手势、现代化终端技巧、MPV 播放器与网络/蓝牙操作速查手册。
 ---
 
-# Panasonic Let's Note CF-SV8 桌面操作与快捷键技能手册 (SKILL)
+# Panasonic Let's Note CF-SV8 操作与快捷键手册 (SKILL)
 
-本文档汇总了 Panasonic Let's Note CF-SV8 运行 NixOS + DWM 平铺桌面环境下的全部核心快捷键、松下独占圆盘触控板手势以及日常高效操作技能。
+本文档集中收录日常高频操作与快捷键，所有条目均与当前仓库配置严格同步。
+
+## 目录索引
+
+- [一、 DWM 平铺窗口管理器](#一-dwm-平铺窗口管理器)
+- [二、 松下硬件 Fn 热键与截图](#二-松下硬件-fn-热键与截图)
+- [三、 松下圆形触摸板手势](#三-松下圆形触摸板手势)
+- [四、 Speedrun 计时器与番茄钟](#四-speedrun-计时器与番茄钟)
+- [五、 Alacritty 与现代化终端技巧](#五-alacritty-与现代化终端技巧)
+- [六、 MPV 播放器快捷键](#六-mpv-播放器快捷键)
+- [七、 网络与蓝牙管理 (Wi-Fi & Bluetooth)](#七-网络与蓝牙管理-wi-fi--bluetooth)
 
 ---
 
-## 一、 DWM 极简平铺窗口管理器快捷键
+## 一、 DWM 平铺窗口管理器
 
 > [!NOTE]
-> 系统的修饰主键（`MODKEY`）已统一配置为键盘上的 **`Super` 键**（即带有 Windows 徽标的徽标键）。
+> 修饰主键（`MODKEY`）为 **`Super` 键**（Windows 徽标键），定义位于 [pkgs/dwm/config.h](../pkgs/dwm/config.h)。
 
-### 1. 核心应用呼出与会话控制
-| 快捷键 | 功能操作 | 说明 |
+### 1. 应用呼出与会话控制
+| 快捷键 | 功能 | 说明 |
 | :--- | :--- | :--- |
-| `Super + Shift + Return` | 启动极速终端 | 打开 Alacritty 终端（无边框，已配置 12px 舒适边距与 Catppuccin 主题） |
-| `Super + p` | 打开应用启动器 | 呼出顶部 `dmenu` 启动条，输入应用名首字母按回车启动 |
-| `Super + s` | 竞速计时器 / 倒计时菜单 | 呼出 `dmenu` 极简单行选单（󰐊 Speedrun / 󰔛 Timer 1h / 2h / 4h / 󰏤 Pause / 󰦛 Reset），全 Nerd Font 矢量图标 |
-| `Super + Shift + s` | 计时器暂停 / 继续 | 盲打一键暂停或继续当前 Speedrun 跑表与倒计时，状态栏实时更新为 `[󰏤]` / `[󱎫]` |
-| `Super + Shift + l` | 极简安全锁屏 | 调用 `slock` 立即黑屏锁定系统；盲打当前用户登录密码按回车解锁 |
-| `Super + Shift + c` | 关闭当前窗口 | 安全销毁当前获得焦点的窗口客户端（Kill Client） |
-| `Super + b` | 显示 / 隐藏状态栏 | 切换顶部 `slstatus` 状态栏的可见性，进入沉浸式全屏视图 |
-| `Super + Shift + q` | 退出 DWM 桌面 | 结束 X11 会话并安全退出至 TTY 终端 |
+| `Super + Shift + Return` | 打开终端 | 启动 Alacritty（Catppuccin Mocha 配色，无边框 12px 边距） |
+| `Super + p` | 应用启动器 | 呼出顶部 `dmenu`，忽略大小写模糊匹配 |
+| `Super + s` | 计时器选单 | 呼出单行 `dmenu` 选单（Speedrun / 1h / 2h / 4h / Pause / Reset），也可直接输入如 `25m` |
+| `Super + Shift + s` | 计时器暂停 / 继续 | 全局一键切换跑表或倒计时的暂停与继续 |
+| `Super + Shift + l` | 安全锁屏 | 启动 `slock` 黑屏锁屏，盲打用户密码回车解锁 |
+| `Super + Shift + c` | 关闭当前窗口 | 销毁当前聚焦窗口 |
+| `Super + b` | 显示 / 隐藏顶栏 | 切换 `slstatus` 顶栏显示 |
+| `Super + Shift + q` | 退出 DWM | 结束 X11 会话返回 TTY |
 
-### 2. 窗口平铺布局切换
-| 快捷键 | 布局模式 | 说明 |
+### 2. 布局、焦点与工作区 (Tags 1~6)
+| 快捷键 | 功能 | 说明 |
 | :--- | :--- | :--- |
-| `Super + t` | 平铺模式 (`[]=`) | **默认主从平铺**：左侧为 Master 主屏区，右侧为 Stack 从属区 |
-| `Super + f` | 浮动模式 (`><>`) | 自由浮动窗口，允许窗口重叠与自由移动（类似传统桌面） |
-| `Super + m` | 单窗模式 (`[M]`) | 单窗口最大化展示（Monocle），所有其他窗口隐于底层 |
-| `Super + Space` | 循环切换上一布局 | 在当前布局与上一次使用的布局之间快速往返切换 |
-| `Super + Shift + Space` | 切换窗口浮动状态 | 将当前活动窗口单独在“平铺”与“自由浮动”之间切换 |
+| `Super + t` / `f` / `m` | 切换布局 | 平铺 `[]=` / 浮动 `><>` / 单窗全屏 `[M]` |
+| `Super + Space` | 切回上一布局 | 在最近两种布局间快速往返 |
+| `Super + Shift + Space` | 单窗口浮动开关 | 仅切换当前窗口的浮动/平铺状态 |
+| `Super + j` / `k` | 切换焦点 | 在当前工作区窗口栈中顺/逆时针切换 |
+| `Super + Return` | 提升至主屏 (Zoom) | 与左侧 Master 主屏对调 |
+| `Super + h` / `l` | 调整主屏宽度 | Master 区域宽窄步进 `±5%` |
+| `Super + i` / `d` | 增减主屏窗口数 | 调整左侧 Master 区容纳窗口数量 |
+| `Super + 1` ~ `6` | 切换工作区 | 跳转至 1~6 号虚拟桌面 |
+| `Super + Shift + 1` ~ `6` | 移动窗口至工作区 | 将当前窗口移入对应虚拟桌面 |
+| `Super + 0` / `Shift + 0` | 全局视图 / 跨区置顶 | 查看全部标签 / 将当前窗口钉在所有标签 |
+| `Super + Tab` | 返回上一工作区 | 两个工作区间秒切 |
 
-### 3. 窗口焦点流转与主从屏调度 (Master / Stack)
-| 快捷键 | 功能操作 | 说明 |
+### 3. 鼠标与顶栏交互
+| 操作 | 区域 | 效果 |
 | :--- | :--- | :--- |
-| `Super + j` | 焦点向下移动 | 顺时针流转选中同工作区内的下一个窗口 |
-| `Super + k` | 焦点向上移动 | 逆时针流转选中同工作区内的上一个窗口 |
-| `Super + Return` | 提升至主屏 (Zoom) | 将当前焦点窗口对调至左侧 Master 主屏区；若已在主屏则与第一从屏对调 |
-| `Super + h` | 缩小主屏区域宽度 | 主屏占比每次缩减 5%（`mfact -0.05`），为右侧从属区域留出空间 |
-| `Super + l` | 增大主屏区域宽度 | 主屏占比每次增大 5%（`mfact +0.05`），放大主干工作视野 |
-| `Super + i` | 增加主屏窗口容量 | 增加 Master 主屏内允许容纳的窗口数量 (`incnmaster +1`) |
-| `Super + d` | 减少主屏窗口容量 | 减少 Master 主屏内允许容纳的窗口数量 (`incnmaster -1`) |
-
-### 4. 虚拟工作区 (Tags 1~6) 调度
-| 快捷键 | 功能操作 | 说明 |
-| :--- | :--- | :--- |
-| `Super + 1` ~ `Super + 6` | 切换至指定标签 | 快速跳转至第 1 到第 6 虚拟工作区 |
-| `Super + Shift + 1` ~ `6` | 移动窗口至指定标签 | 将当前选中的活动窗口发送并绑定至第 1 到第 6 工作区 |
-| `Super + 0` | 查看全部工作区 | 聚合全标签视图，同时展示所有工作区内的所有窗口 |
-| `Super + Shift + 0` | 窗口贴合至所有标签 | 将当前活动窗口设为跨标签全局驻留（在任何工作区均可见） |
-| `Super + Tab` | 往返历史标签 | 快速返回上一次浏览的虚拟工作区 |
-
-### 5. 鼠标与窗口交互手势
-| 鼠标操作 | 适用区域 | 动作效果 |
-| :--- | :--- | :--- |
-| `Super + 鼠标左键拖动` | 任意窗口内部 | 瞬间将窗口转为浮动并按鼠标轨迹任意拖拽位置 |
-| `Super + 鼠标右键拖动` | 任意窗口内部 | 自由拉伸调整浮动窗口的物理宽高尺寸 |
-| `Super + 鼠标中键点击` | 任意窗口内部 | 快速切换该窗口的浮动 / 平铺约束 |
-| `鼠标左键点击` | 顶部工作区数字 (1~6) | 瞬时切换至该工作区 |
-| `鼠标中键点击` | 顶部窗口标题区 | 将当前标题对应的窗口一键提升至 Master 主屏 |
-| `鼠标中键点击` | 顶部右侧状态文本区 | 一键呼出新的 Alacritty 终端 |
+| `Super + 左键拖动` | 窗口内 | 转为浮动并拖动位置 |
+| `Super + 右键拖动` | 窗口内 | 自由缩放浮动窗口大小 |
+| `Super + 中键点击` | 窗口内 | 切换浮动 / 平铺 |
+| `左键点击` / `中键点击` | 顶栏标签 / 标题 / 右侧状态区 | 切标签 / 提升主屏 / 新开 Alacritty |
 
 ---
 
-## 二、 松下硬件专属 Fn 热键与多媒体控制
+## 二、 松下硬件 Fn 热键与截图
 
-松下 Let's Note CF-SV8 的机身 Fn 热键通过标准 AT PS/2 键盘控制器直出标准 XF86 键码，系统已完成原生无缝对接：
-
-| 硬件物理按键 | 对应 XF86 符号 | 联动后端 | 功能说明 |
-| :--- | :--- | :--- | :--- |
-| `Fn + F1` | `XF86MonBrightnessDown` | `brightnessctl` | 屏幕背光平滑降低 5% |
-| `Fn + F2` | `XF86MonBrightnessUp` | `brightnessctl` | 屏幕背光平滑提升 5% |
-| `Fn + F4` | `XF86AudioMute` | PipeWire (`wpctl`) | 扬声器 / 耳机一键静音 / 恢复切换 |
-| `Fn + F5` | `XF86AudioLowerVolume` | PipeWire (`wpctl`) | 系统主音量平滑降低 5% |
-| `Fn + F6` | `XF86AudioRaiseVolume` | PipeWire (`wpctl`) | 系统主音量平滑提高 5%（限制上限 150% 防爆音） |
-| 麦克风静音键 | `XF86AudioMicMute` | PipeWire (`wpctl`) | 硬件录音麦克风一键静音切换 |
-| `PrtSc` (Fn + PrtSc) | `XK_Print` | `maim` + `Satty` | 交互式框选区域，启动 Satty 极速标注（画框、箭头、文字、马赛克），回车/复制即自动归档保存并写入剪贴板 |
-| `Shift + PrtSc` | `Shift + XK_Print` | `maim` + `Satty` | 全屏截图捕获并交由 Satty 进行标注与自动归档保存 |
-
----
-
-## 三、 松下经典圆形触摸板手势 (くるくるスクロール)
-
-系统搭载了专为松下 `Synaptics TM3136-020` 调校的专属 Synaptics 旋转驱动，手感顺滑自然：
-
-| 触摸板手势 | 动作与轨迹 | 实际效果与操作技巧 |
+| 按键 | 后端 | 功能 |
 | :--- | :--- | :--- |
-| **边缘顺时针旋转** | 沿圆形触摸板边缘顺时针画圈 | **平滑向下无极滚动**（长文档浏览旋钮，手腕无需反复抬起） |
-| **边缘逆时针旋转** | 沿圆形触摸板边缘逆时针画圈 | **平滑向上无极滚动**（步进灵敏度 `0.2`，微操定位精准） |
-| **单指轻触** | 触摸板表面单指点按 | 触发鼠标左键单击（支持轻触拖拽） |
-| **双指轻触** | 触摸板表面双指同时点按 | 触发鼠标右键菜单 |
-| **三指轻触** | 触摸板表面三指同时点按 | 触发鼠标中键粘贴 / 新标签页打开链接 |
-| **双指平移** | 触摸板表面双指同向滑动 | 传统上下平移滚动（与边缘画圈滚动完美共存） |
+| `Fn + F1` / `Fn + F2` | `brightnessctl` | 屏幕背光降低 / 提高 5% |
+| `Fn + F4` | PipeWire (`wpctl`) | 静音切换 |
+| `Fn + F5` / `Fn + F6` | PipeWire (`wpctl`) | 音量降 / 升 5%（上限 150%，顶栏自动区分外放 `󰕾` 与有线/蓝牙耳机 `󰋋`） |
+| 麦克风静音键 | PipeWire (`wpctl`) | 麦克风静音切换 |
+| `PrtSc` | `maim` + `satty` + `xclip` | 框选区域截图 → Satty 标注 → 自动复制并存至 `~/Pictures/Screenshots` |
+| `Shift + PrtSc` | `maim` + `satty` + `xclip` | 全屏截图并进入 Satty 标注归档 |
 
 ---
 
-## 四、 Speedrun 极简计时器与命令行交互 (timer)
+## 三、 松下圆形触摸板手势
 
-顶部状态栏右侧常驻有 `00:00:00` 极简计时器，支持正向竞速跑表、番茄钟倒计时与桌面通知提醒。
+由 `xf86-input-synaptics` 驱动（`CircScrollDelta = "0.4"`，配置见 [hosts/sv8/sv8.nix](../hosts/sv8/sv8.nix)）：
 
-### 1. 快捷键与 dmenu 菜单
-- 按下 <kbd>Super + s</kbd>：唤起 dmenu 极简单行选单（`󰐊 Speedrun`、`󰔛 Timer 1h`、`󰔛 Timer 2h`、`󰔛 Timer 4h`、`󰏤 Pause`、`󰦛 Reset`），全量适配 Material Design Nerd Font 实心矢量图标，顶栏单行一览无余，无需按右键翻页。也可直接键盘输入任意时长（如敲 `45m` 或 `10` 回车开启倒计时）。
-- 按下 <kbd>Super + Shift + s</kbd>：全局盲打切换暂停与继续。
+| 手势 | 效果 |
+| :--- | :--- |
+| **边缘顺时针 / 逆时针画圈** | 无极向下 / 向上平滑滚动（在 MPV 内联动调音量） |
+| **单指 / 双指 / 三指轻触** | 左键 / 右键 / 中键 |
+| **双指平移** | 标准上下滚动（与边缘画圈共存） |
 
-### 2. 命令行快捷指令 (`timer` / `speedrun-timer`)
-可以在 Alacritty 终端随时执行以下指令：
-| 命令 | 功能作用 | 说明 |
+---
+
+## 四、 Speedrun 计时器与番茄钟
+
+脚本位于 [scripts/dwm/speedrun-timer.sh](../scripts/dwm/speedrun-timer.sh)，顶栏常驻 `[00:00:00]`：
+
+| 命令 | 状态栏显示 | 说明 |
 | :--- | :--- | :--- |
-| `timer run` | 启动正向竞速跑表 | 状态栏显示 `[󰐕 00:00:01]` 开始正向递增跳动 |
-| `timer 25m` (或 `timer 25`) | 启动 25 分钟倒计时 | 开启专注番茄钟，状态栏显示 `[󰍴 00:24:59]` 倒数，到期归零显示 `[󰄬 00:00:00]` 并弹窗提醒 |
-| `timer 1h30m` | 启动长倒计时 | 支持 `h`、`m`、`s` 自由组合输入 |
-| `timer pause` | 暂停计时 | 状态栏图标切换为 `[󰏤]` 锁定时间 |
-| `timer resume` | 恢复计时 | 继续计时进程 |
-| `timer toggle` | 切换暂停 / 继续 | 适合脚本或快捷键快速触发 |
-| `timer stop` (或 `reset`) | 复位计时器 | 归零重置并恢复常驻初始态 `[00:00:00]` |
+| `timer run` | `[󰐕 00:00:01]` | 启动正向跑表 |
+| `timer 25m`（或 `timer 25`） | `[󰍴 00:24:59]` | 启动 25 分钟倒计时，归零显示 `[󰄬 00:00:00]` 并弹窗提醒 |
+| `timer 1h30m` | `[󰍴 01:29:59]` | 支持 `h` / `m` / `s` 自由组合 |
+| `timer pause` / `resume` / `toggle` | `[󰏤 ...]` | 暂停 / 恢复 / 切换 |
+| `timer stop`（或 `reset`） | `[00:00:00]` | 归零复位 |
 
 ---
 
-## 五、 Alacritty 极简终端日常操作技巧
+## 五、 Alacritty 与现代化终端技巧
 
-| 快捷键 / 操作 | 功能作用 | 说明 |
+终端配置见 [dotfiles/alacritty/alacritty.toml](../dotfiles/alacritty/alacritty.toml) 与 [modules/terminal.nix](../modules/terminal.nix)。
+
+### 1. Alacritty 与 Readline 快捷键
+| 快捷键 / 操作 | 功能 | 说明 |
 | :--- | :--- | :--- |
-| `Ctrl + Shift + c` | 复制选中文本至剪贴板 | 显式写入系统剪贴板（CLIPBOARD） |
-| `Ctrl + Shift + v` | 从剪贴板粘贴文本 | 粘贴系统剪贴板内容至命令行 |
-| `鼠标左键拖拽选词` | 文本即选即拷 | X11 原生直通机制，划选文字即自动暂存至 PRIMARY 选区 |
-| `鼠标中键单击` | 极速粘贴选区 | 瞬间将 PRIMARY 选区文本粘贴至光标所在位置 |
-| `Shift + PageUp` / `PageDown` | 终端历史回滚浏览 | 快速查看历史命令输出上下文 |
-| `Ctrl + Shift + +` / `-` | 动态增大 / 缩小终端字体 | 临时放大查看紧凑代码或日志，按 `Ctrl + 0` 恢复默认 13pt |
+| `鼠标划选` | 自动复制 | 已开启 `save_to_clipboard = true`，划选即进系统剪贴板；打字自动隐藏光标 |
+| `Ctrl + Shift + c` / `v` | 复制 / 粘贴 | 系统剪贴板显式复制粘贴 |
+| `Shift + PageUp` / `PageDown` | 回滚历史 | 支持 10000 行滚动缓冲 |
+| `Ctrl + Shift + +` / `-` / `Ctrl + 0` | 缩放字号 | 动态调整字体大小，默认 13pt |
+| `↑` / `↓` | 按前缀搜历史 | 例如输入 `sudo` 后按 `↑`，仅翻找 `sudo` 开头的历史命令 |
+| `Tab` | 忽略大小写补全 | 路径与命令补全不区分大小写 |
+| `Ctrl + R` | `fzf` 模糊搜历史 | 瞬间检索 10000 条去重命令历史 |
+| `Ctrl + T` | `fzf` 模糊找文件 | 快速插入当前目录树中的文件路径 |
+
+### 2. 现代 CLI 效率工具与内置别名
+| 命令 / 别名 | 对应工具 | 用途示例 |
+| :--- | :--- | :--- |
+| `z <关键词>` | `zoxide` | 智能目录跳转（如 `z nixos` 秒进 `~/nixos-config`） |
+| `ls` / `ll` / `la` / `lt` | `eza` | 带 Nerd Font 图标的列表 / 详情 / 2 层目录树 |
+| `cat <文件>` | `bat` | 语法高亮查看文件内容（不分页） |
+| `rg <关键词>` | `ripgrep` | 极速递归全文搜索（自动忽略 `.git` / `.gitignore`） |
+| `fd <文件名>` | `fd` | 极速文件查找 |
+| `rebuild` | `nixos-rebuild` | 一键 `sudo nixos-rebuild switch --flake ~/nixos-config#$(hostname)` 并输出包 Diff |
 
 ---
 
-## 六、 网络与蓝牙无线连接管理 (WiFi & Bluetooth)
+## 六、 MPV 播放器快捷键
 
-系统搭载 Intel Wireless-AC 9560 双频 WiFi 与蓝牙 5.0 硬件，均已原生免驱托管。
+MPV 已集成 **`uosc`** 现代悬浮界面与 **`thumbfast`** 进度条缩略图预览，配置见 [dotfiles/mpv/mpv.conf](../dotfiles/mpv/mpv.conf) 与 [dotfiles/mpv/input.conf](../dotfiles/mpv/input.conf)。
 
-### 1. WiFi 无线网络连接 (`nmtui` / `nmcli`)
-- **TUI 界面图形连接（推荐）**：
-  在终端中输入 `nmtui`，选择 **“激活连接 (Activate a connection)”**，方向键选择要连接的 WiFi 并输入密码回车即可。
-- **CLI 命令行极速直连**：
+| 快捷键 | 功能 | 说明 |
+| :--- | :--- | :--- |
+| `SPACE` | 暂停 / 恢复 | — |
+| `f` | 切换全屏 / 浮动窗口 | — |
+| `ESC` / `q` | 保存进度并退出 | `Q` 为不保存进度直接退出（仅记忆进度与音/字幕轨） |
+| `←` / `→` / `Shift + ←/→` | 快退 / 快进 5s / 30s | — |
+| `滚轮 / 圆盘画圈` / `↑` `↓` | 音量 ±2% | 深度适配松下圆盘触摸板；`m` 静音 |
+| `Ctrl + ←` / `Ctrl + →` | 按台词逐句跳转 | `sub-seek -1 / 1`，刷番与外语学习常用 |
+| `[` / `]` / `{` / `}` / `Backspace` | 倍速调节 / 复位 1.0x | 自动开启变速不变调 |
+| `v` / `j` / `J` / `#` | 字幕显隐 / 切字幕 / 切音轨 | 16:9 视频字幕优先落在 16:10 下黑边 |
+| `s` / `S` / `Ctrl + s` | 含字幕 / 纯画面 / 窗口截图 | 无损 PNG 存至 `~/Pictures/mpv` |
+| `Shift + I` | 实时性能统计面板 | 查看 VA-API 硬解状态与掉帧数 |
+
+---
+
+## 七、 网络与蓝牙管理 (Wi-Fi & Bluetooth)
+
+### 1. Wi-Fi (`nmtui` / `nmcli`)
+* **交互式管理（推荐）**：终端运行 `nmtui` → 选择「激活连接」。
+* **命令行直连**：`nmcli dev wifi connect "WiFi名称" password "密码"`
+* **查看当前连接**：`nmcli connection show --active`（顶栏已通过原生 `wifi_essid` 零开销直显 SSID）。
+
+### 2. 蓝牙 (`bluetuith` / `bluetoothctl`)
+* **TUI 图形管理（推荐）**：运行 `bluetuith`
+  * `s` 扫描开关 · `↑`/`↓` 选择 · `Shift+P` 配对 · `Enter` 设 **Trust（自动回连）** · `c` 连接 · `d` 断开 · `i` 看电量/编码 · `q` 退出
+* **命令行速查**：
   ```bash
-  nmcli dev wifi connect "WiFi名称" password "WiFi密码"
+  bluetoothctl devices                  # 查看已配对设备 MAC
+  bluetoothctl connect <MAC>            # 手动回连
+  bluetoothctl disconnect [MAC]         # 断开连接
+  bluetoothctl info                     # 查看电量与音频编码
   ```
-- **查看当前网络连接状态**：
-  ```bash
-  nmcli connection show --active
-  ```
-
-### 2. 蓝牙设备配对与连接 (`bluetuith` / `bluetoothctl`)
-蓝牙服务与适配器供电开机默认启动，原生支持 PipeWire 无损音频（SBC / AAC / aptX / LDAC 等）。
-
-#### A. 类似 nmtui 的终端 TUI 图形管理 (`bluetuith`，推荐)
-在终端中直接运行：
-```bash
-bluetuith
-```
-终端将弹出类似 `nmtui` 的直观光标操作界面，支持方向键与全键盘控制：
-| 快捷键 | 对应操作 | 功能说明 |
-| :--- | :--- | :--- |
-| `↑` / `↓` 或 `k` / `j` | 移动光标 | 浏览上下发现的周围蓝牙设备与本地适配器 |
-| `Enter` | 交互选单 | 呼出该设备的操作上下文菜单 |
-| `s` | 扫描切换 | 开启或停止周围蓝牙设备扫描 |
-| `c` | 极速连接 | 一键连接（Connect）光标所在的蓝牙设备 |
-| `d` | 断开连接 | 挂断（Disconnect）当前设备 |
-| `Shift + p` (`P`) | 配对设备 | 向新设备发起配对握手（Pair） |
-| `i` | 设备详情 | 查看连接信号强度 (RSSI)、音频编码与耳机电量百分比 |
-| `?` | 帮助手册 | 唤起内置所有快捷键说明 |
-| `q` | 退出 | 退出 TUI 界面返回终端 |
-
-#### B. 命令行原生交互配对 (`bluetoothctl`)
-打开终端运行 `bluetoothctl` 进入交互模式：
-```text
-power on                 # 确保蓝牙供电开启
-scan on                  # 开启扫描周围蓝牙设备（此时耳机/手柄长按进入配对状态）
-```
-终端打印出设备名称与 MAC 地址后：
-```text
-pair XX:XX:XX:XX:XX:XX      # 1. 执行配对
-trust XX:XX:XX:XX:XX:XX     # 2. 设为信任（关键！开启后设备开机/开盖自动秒级回连，无需重复配对）
-connect XX:XX:XX:XX:XX:XX   # 3. 立即连接
-scan off                    # 关闭扫描以节省笔记本电量
-exit                        # 退出交互模式
-```
-
-#### C. 日常极速回连与管理（单行命令）
-在终端中无需进入交互模式，单行即可秒级操作（支持按 <kbd>Tab</kbd> 自动补全设备名）：
-| 操作需求 | 执行命令 | 说明 |
-| :--- | :--- | :--- |
-| **手动重连设备** | `bluetoothctl connect <MAC>` | 唤醒并秒连已信任设备 |
-| **断开当前连接** | `bluetoothctl disconnect [MAC]` | 断开当前或指定设备的蓝牙连接 |
-| **查看已配对设备** | `bluetoothctl devices` | 列出本机所有已信任/配对的设备及 MAC 地址 |
-| **查看连接详情与电量** | `bluetoothctl info` | 查看当前连接设备的电量百分比、蓝牙音频编码器与信号质量 |
-| **移除/取消配对** | `bluetoothctl remove <MAC>` | 从系统配对记录中彻底删除该设备 |

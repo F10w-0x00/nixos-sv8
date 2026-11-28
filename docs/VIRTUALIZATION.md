@@ -2,6 +2,13 @@
 
 本文档为 Panasonic Let's Note CF-SV8 (Intel Core i7-8665U / 16GB RAM) 在 NixOS 下使用 KVM + Libvirt + Virt-Manager 运行 Windows 10 IoT Enterprise LTSC 2021 虚拟机的完整配置与运维手册。
 
+## 目录索引
+
+- [一、 虚拟化架构与驱动核心认知](#一-虚拟化架构与驱动核心认知)
+- [二、 虚拟化环境就绪验证](#二-虚拟化环境就绪验证)
+- [三、 Windows 10 LTSC 虚拟机创建全流程](#三-windows-10-ltsc-虚拟机创建全流程)
+- [四、 虚拟机常用运维管理速查](#四-虚拟机常用运维管理速查)
+
 ---
 
 ## 一、 虚拟化架构与驱动核心认知
@@ -41,7 +48,7 @@
 
 ## 二、 虚拟化环境就绪验证
 
-系统已在 [modules/virtualisation.nix](../modules/virtualisation.nix) 中固化了完整支持：
+系统已在 [modules/virtualisation.nix](../modules/virtualisation.nix) 中固化了完整支持（`libvirtd` 已设为 `onBoot = "ignore"` + Socket 按需拉起，开机零拖慢，打开 `virt-manager` 或执行 `virsh` 时自动启动）：
 
 1. **确认 VirtIO 驱动光盘软链接**：
    ```bash

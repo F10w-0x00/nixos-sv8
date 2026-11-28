@@ -1,6 +1,15 @@
 # NixOS Docker 容器引擎操作手册 (Docker Manual)
 
-本文档为 NixOS 下 Docker 容器引擎与 Docker Compose 的快速上手与日常运维手册，专为初学者与日常开发设计。
+本文档为 NixOS 下 Docker 容器引擎与 Docker Compose 的按需启用与日常运维速查手册。
+
+## 目录索引
+
+- [一、 Docker 核心理念与架构](#一-docker-核心理念与架构)
+- [二、 环境准备与按需开启方式](#二-环境准备与开启方式)
+- [三、 五分钟极速实战](#三-五分钟极速实战零基础入门)
+- [四、 日常高频命令速查表](#四-日常高频核心命令速查表-cheat-sheet)
+- [五、 Docker Compose 多容器编排](#五-docker-compose-多容器编排)
+- [六、 终端可视化面板：Lazydocker](#六-终端可视化面板推荐lazydocker)
 
 ---
 
@@ -25,7 +34,7 @@ Docker 是一种轻量级的应用容器引擎。与完整虚拟化（如 KVM �
 
 > [!NOTE]
 > 为精简系统资源与消除不必要的后台常驻守护进程，当前系统的 Docker 引擎默认处于未启用状态。
-> 若您未来需要使用 Docker，只需在 [`modules/virtualisation.nix`](file:///home/flynn/nixos-config/modules/virtualisation.nix) 中重新取消注释或添加：
+> 若您未来需要使用 Docker，只需在 [`modules/virtualisation.nix`](../modules/virtualisation.nix) 中重新取消注释或添加：
 > ```nix
 > virtualisation.docker.enable = true;
 > users.users.flynn.extraGroups = [ "libvirtd" "docker" ];
@@ -80,7 +89,7 @@ docker run -d -p 8080:80 --name my-web nginx
   * `-p 8080:80`：端口映射，将本机的 `8080` 端口映射到容器内部的 `80` Web 端口。
   * `--name my-web`：给该容器赋予一个友好的名字 `my-web`。
 * **验证效果**：
-  打开 Chrome 或 Firefox 浏览器，访问：
+  打开 Chrome 浏览器，访问：
   👉 `http://localhost:8080`
   屏幕上即刻呈现 Nginx 的欢迎页面！
 
@@ -134,11 +143,9 @@ docker run -it --rm -v /home/flynn/my_project:/workspace ubuntu bash
 
 ## 五、 Docker Compose 多容器编排
 
-系统已预装 `docker-compose`。在项目根目录下创建一个 `docker-compose.yml` 文件：
+启用 Docker（按需加入 `docker-compose`）后，在项目根目录创建 `compose.yml`：
 
 ```yaml
-version: '3.8'
-
 services:
   web:
     image: nginx:alpine
