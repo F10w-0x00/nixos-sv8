@@ -1,8 +1,15 @@
-# Speedrun 极简竞速跑表与倒计时提醒脚本
-STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/speedrun-timer"
+# Speedrun 极简竞速跑表与倒计时提醒脚本（零空转：仅 running 状态后台每秒刷新缓存文件）
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/1000}"
+STATE_DIR="${RUNTIME_DIR}/speedrun-timer"
 STATE_FILE="$STATE_DIR/state"
+TICKER_PID_FILE="$STATE_DIR/ticker.pid"
+OUT_FILE="${RUNTIME_DIR}/slstatus-timer"
 
 mkdir -p "$STATE_DIR"
+
+write_out() {
+  printf '%s\n' "$1" > "${OUT_FILE}.tmp" && mv -f "${OUT_FILE}.tmp" "$OUT_FILE"
+}
 
 format_time() {
   local total="$1"
@@ -42,48 +49,92 @@ load_state() {
   . "$STATE_FILE" 2>/dev/null
 }
 
+stop_ticker() {
+  if [ -f "$TICKER_PID_FILE" ]; then
+    local pid
+    pid=$(cat "$TICKER_PID_FILE" 2>/dev/null || true)
+    if [ -n "$pid" ] && [ "$pid" != "$$" ]; then
+      kill "$pid" 2>/dev/null || true
+    fi
+    rm -f "$TICKER_PID_FILE"
+  fi
+}
+
+render_status() {
+  if [ ! -f "$STATE_FILE" ]; then
+    printf "[00:00:00]"
+    return 0
+  fi
+
+  load_state || { printf "[00:00:00]"; return 0; }
+  local now="${EPOCHSECONDS}"
+
+  if [ "$status" = "running" ]; then
+    if [ "$mode" = "stopwatch" ]; then
+      local elapsed=$((now - start_ts + paused_accum))
+      printf "[󰐕 %s]" "$(format_time "$elapsed")"
+    elif [ "$mode" = "countdown" ]; then
+      local elapsed=$((now - start_ts))
+      local remaining=$((target_secs - elapsed))
+      if [ "$remaining" -gt 0 ]; then
+        printf "[󰍴 %s]" "$(format_time "$remaining")"
+      else
+        if [ "$notified" -eq 0 ]; then
+          sed -i 's/^notified=0/notified=1/' "$STATE_FILE" 2>/dev/null || true
+          notify-send -u critical -a "Timer" "⏰ 时间到！" "您设定的倒计时已完成！" 2>/dev/null || true
+        fi
+        printf "[󰄬 00:00:00]"
+        return 2
+      fi
+    else
+      printf "[00:00:00]"
+    fi
+  elif [ "$status" = "paused" ]; then
+    if [ "$mode" = "stopwatch" ]; then
+      printf "[󰏤 %s]" "$(format_time "$paused_accum")"
+    elif [ "$mode" = "countdown" ]; then
+      printf "[󰏤 %s]" "$(format_time "$target_secs")"
+    else
+      printf "[󰏤 00:00:00]"
+    fi
+  else
+    printf "[00:00:00]"
+  fi
+  return 0
+}
+
+start_ticker() {
+  stop_ticker
+  (
+    echo "$BASHPID" > "$TICKER_PID_FILE"
+    while [ -f "$STATE_FILE" ]; do
+      load_state || break
+      [ "$status" = "running" ] || break
+      out=""
+      rc=0
+      out=$(render_status) || rc=$?
+      write_out "$out"
+      [ "$rc" -eq 2 ] && break
+      sleep 1
+    done
+    rm -f "$TICKER_PID_FILE"
+  ) </dev/null >/dev/null 2>&1 &
+}
+
 cmd="${1:-}"
 
 case "$cmd" in
+  init)
+    out=$(render_status) || true
+    write_out "$out"
+    if [ -f "$STATE_FILE" ] && load_state && [ "$status" = "running" ]; then
+      start_ticker
+    fi
+    ;;
+
   status)
-    if [ ! -f "$STATE_FILE" ]; then
-      printf "[00:00:00] "
-      exit 0
-    fi
-
-    load_state || { printf "[00:00:00] "; exit 0; }
-    now="${EPOCHSECONDS}"
-
-    if [ "$status" = "running" ]; then
-      if [ "$mode" = "stopwatch" ]; then
-        elapsed=$((now - start_ts + paused_accum))
-        printf "[󰐕 %s] " "$(format_time "$elapsed")"
-      elif [ "$mode" = "countdown" ]; then
-        elapsed=$((now - start_ts))
-        remaining=$((target_secs - elapsed))
-        if [ "$remaining" -gt 0 ]; then
-          printf "[󰍴 %s] " "$(format_time "$remaining")"
-        else
-          if [ "$notified" -eq 0 ]; then
-            sed -i 's/^notified=0/notified=1/' "$STATE_FILE" 2>/dev/null || true
-            notify-send -u critical -a "Timer" "⏰ 时间到！" "您设定的倒计时已完成！" 2>/dev/null || true
-          fi
-          printf "[󰄬 00:00:00] "
-        fi
-      else
-        printf "[00:00:00] "
-      fi
-    elif [ "$status" = "paused" ]; then
-      if [ "$mode" = "stopwatch" ]; then
-        printf "[󰏤 %s] " "$(format_time "$paused_accum")"
-      elif [ "$mode" = "countdown" ]; then
-        printf "[󰏤 %s] " "$(format_time "$target_secs")"
-      else
-        printf "[󰏤 00:00:00] "
-      fi
-    else
-      printf "[00:00:00] "
-    fi
+    out=$(render_status) || true
+    printf "%s " "$out"
     ;;
 
   run|start)
@@ -96,6 +147,8 @@ paused_accum=0
 target_secs=0
 notified=0
 EOF
+    write_out "[󰐕 00:00:00]"
+    start_ticker
     echo "Speedrun stopwatch started."
     ;;
 
@@ -103,6 +156,7 @@ EOF
     if [ -f "$STATE_FILE" ]; then
       load_state || exit 0
       if [ "$status" = "running" ]; then
+        stop_ticker
         now="${EPOCHSECONDS}"
         if [ "$mode" = "stopwatch" ]; then
           paused_accum=$((now - start_ts + paused_accum))
@@ -118,6 +172,8 @@ paused_accum=${paused_accum}
 target_secs=${target_secs}
 notified=${notified}
 EOF
+        out=$(render_status) || true
+        write_out "$out"
         echo "Timer paused."
       fi
     fi
@@ -136,6 +192,9 @@ paused_accum=${paused_accum}
 target_secs=${target_secs}
 notified=${notified}
 EOF
+        out=$(render_status) || true
+        write_out "$out"
+        start_ticker
         echo "Timer resumed."
       fi
     fi
@@ -156,7 +215,9 @@ EOF
     ;;
 
   stop|reset)
+    stop_ticker
     rm -f "$STATE_FILE"
+    write_out "[00:00:00]"
     echo "Timer reset to 00:00:00."
     ;;
 
@@ -173,6 +234,8 @@ paused_accum=0
 target_secs=${secs}
 notified=0
 EOF
+        write_out "[󰍴 $(format_time "$secs")]"
+        start_ticker
         echo "Countdown timer started for $(format_time "$secs")."
       else
         echo "Usage: timer [run|start|pause|resume|toggle|stop|reset|<duration>]"

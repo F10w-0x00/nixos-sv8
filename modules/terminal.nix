@@ -14,6 +14,11 @@
       lt = "eza --tree --level=2 --icons";
       cat = "bat --paging=never";
       rebuild = "sudo nixos-rebuild switch --flake ~/nixos-config#$(hostname)";
+      # 回收站快捷管理（替代手动 rm -rf ~/.local/share/Trash）
+      tp = "trash-put";
+      tl = "trash-list";
+      tu = "trash-restore";
+      te = "trash-empty";
     };
 
     interactiveShellInit = ''
@@ -86,7 +91,26 @@
     fzf
     ripgrep # rg: 极速递归全文搜索
     fd      # fd: 极速文件查找
-    bat     # bat: 语法高亮版 cat
-    eza     # eza: 带 Nerd Font 图标的现代 ls
+    bat       # bat: 语法高亮版 cat
+    eza       # eza: 带 Nerd Font 图标的现代 ls
+    trash-cli # 命令行安全回收站管理 (tp/tl/tu/te)
   ];
+
+  # ── 5. 回收站自动定期清理（每周清理 14 天前旧垃圾，保留 14 天后悔药） ──
+  systemd.user.services.trash-clean = {
+    description = "Clean Trash items older than 14 days";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.trash-cli}/bin/trash-empty 14";
+    };
+  };
+
+  systemd.user.timers.trash-clean = {
+    description = "Weekly Trash cleanup timer";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "weekly";
+      Persistent = true;
+    };
+  };
 }

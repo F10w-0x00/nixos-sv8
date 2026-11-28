@@ -1,6 +1,6 @@
 # modules/power.nix — 通用电源管理与能效调度
 # 包含：UPower 监控、logind 电源事件响应与 TLP 软硬件级节能策略
-{ ... }:
+{ pkgs, ... }:
 
 let
   # ── EPP 能效与调频策略 ────────────────────────
@@ -54,4 +54,11 @@ in
       USB_AUTOSUSPEND = 1;
     };
   };
+
+  # ── 3. 插拔电源自动背光调节（零常驻进程，内核 udev 事件直触） ──
+  # 拔电自动降至 65% 显著延长续航，插电自动恢复 100%；随时可用 Fn+F1/F2 手动覆盖
+  services.udev.extraRules = ''
+    ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Mains", ENV{POWER_SUPPLY_ONLINE}=="0", RUN+="${pkgs.brightnessctl}/bin/brightnessctl -q set 65%%"
+    ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Mains", ENV{POWER_SUPPLY_ONLINE}=="1", RUN+="${pkgs.brightnessctl}/bin/brightnessctl -q set 100%%"
+  '';
 }

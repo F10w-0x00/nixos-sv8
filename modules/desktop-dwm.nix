@@ -21,6 +21,16 @@ let
     text = builtins.readFile ../scripts/dwm/get-volume-status.sh;
   };
 
+  volumeWatchScript = pkgs.writeShellApplication {
+    name = "volume-watch";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.pulseaudio
+      getVolumeScript
+    ];
+    text = builtins.readFile ../scripts/dwm/volume-watch.sh;
+  };
+
   screenshotScript = pkgs.writeShellApplication {
     name = "dwm-screenshot";
     runtimeInputs = with pkgs; [
@@ -66,8 +76,6 @@ let
     conf = pkgs.replaceVars ../pkgs/slstatus/config.h.in {
       batteryName = config.my.batteryName;
       wifiInterface = config.my.wifiInterface;
-      getVolumeCmd = "${getVolumeScript}/bin/get-volume-status";
-      getTimerCmd = "${speedrunTimerScript}/bin/speedrun-timer status";
     };
   };
 in
@@ -130,7 +138,11 @@ in
         # 可移动存储设备自动挂载
         ${pkgs.udiskie}/bin/udiskie --no-notify &
 
-        # 启动顶部状态栏
+        # 初始化零空转状态栏缓存（事件驱动音量监听 + 计时器初态）
+        ${speedrunTimerScript}/bin/speedrun-timer init
+        ${volumeWatchScript}/bin/volume-watch &
+
+        # 启动顶部状态栏（全原生 C 零 fork 轮询）
         ${customSlstatus}/bin/slstatus &
       '';
     };
@@ -161,6 +173,7 @@ in
 
     environment.systemPackages = with pkgs; [
       getVolumeScript
+      volumeWatchScript
       screenshotScript
       speedrunTimerScript
       speedrunTimerMenu
