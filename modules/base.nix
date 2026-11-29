@@ -148,4 +148,15 @@ in
   security.pki.caCertificateBlacklist = [
     "emSign Root CA - G1"
   ];
+
+  # ── 8. 快速安全关机超时保护 ──────────────────
+  # 将系统/用户服务停机等待上限从默认 90s 收紧至 10s / 5s，杜绝个别卡死进程拖慢关机
+  systemd.settings.Manager = {
+    DefaultTimeoutStopSec = "10s";
+    DefaultDeviceTimeoutSec = "10s";
+  };
+
+  systemd.user.settings.Manager = {
+    DefaultTimeoutStopSec = "5s";
+  };
 }

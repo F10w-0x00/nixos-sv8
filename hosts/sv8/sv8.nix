@@ -49,9 +49,15 @@ in
     enable = true;
     configFile = "${pkgs.thermald}/etc/thermald/thermal-conf.xml";
   };
+  # [SV8] thermald 为无状态温控守护，关机时直接速退，消除其 2s 轮询睡眠拖慢关机
+  systemd.services.thermald.serviceConfig.KillSignal = "SIGKILL";
 
-  # [SV8] 开机自动关闭不使用的内置 4G WWAN 网卡 (Sierra Wireless EM7430)，降低待机功耗
-  services.tlp.settings.DEVICES_TO_DISABLE_ON_STARTUP = "wwan";
+  # [SV8] 开机自动关闭不使用的内置 4G WWAN 网卡 (Sierra Wireless EM7430)，降低待机功耗；
+  # 排除 00:15.0（I2C 触摸板控制器，防唤醒跳变）与 00:1f.6（e1000e 有线网卡，根除关机 3s+ "Failed to disable ULP" 卡顿）
+  services.tlp.settings = {
+    DEVICES_TO_DISABLE_ON_STARTUP = "wwan";
+    RUNTIME_PM_DENYLIST = "00:15.0 00:1f.6";
+  };
 
   # ── 3. 显示与 Intel 核显 ──────────────────────
   # [SV8] Intel Whiskey Lake Gen9 UHD 620 核显 VA-API 硬件解码器；AMD/Nvidia 机器不适用
@@ -66,33 +72,47 @@ in
   # [SV8] 松下 CF-SV8 12.1 英寸 1920x1200 屏幕定制 1.5x 视觉缩放 (144 DPI)；通用模块默认回退 96
   services.xserver.dpi = 144;
 
-  # ── 4. 松下经典圆盘触摸板 ────────────────────
-  # [SV8] 禁用通用 libinput，改用 synaptics 驱动以原生支持圆盘边缘顺时针/逆时针旋转滚动
-  services.libinput.enable = false;
+  # ── 4. 现代鼠标驱动 (libinput) + 松下经典圆盘触摸板 (synaptics 共存) ──
+  # [SV8] 启用 libinput 接管外接 2.4G 鼠标与键盘（替代老旧 evdev，消除暴力加速度与光标飞跳）；
+  # 仅对内置触摸板覆写加载 xf86-input-synaptics，完整保留松下圆盘边缘旋转滚动
+  services.libinput.enable = true;
 
-  services.xserver.synaptics = {
-    enable = true;
-    tapButtons = true; # 轻触点击
-    fingersMap = [
-      1
-      3
-      2
-    ]; # 单指左键、双指右键、三指中键
-    buttonsMap = [
-      1
-      3
-      2
-    ];
-    twoFingerScroll = true; # 保留标准双指平移滚动
-    palmDetect = true; # 开启掌压防误触
-    additionalOptions = ''
+  services.xserver.modules = [ pkgs.xf86-input-synaptics.out ];
+  environment.etc."X11/xorg.conf.d/70-synaptics.conf".source =
+    "${pkgs.xf86-input-synaptics.out}/share/X11/xorg.conf.d/70-synaptics.conf";
+
+  services.xserver.extraConfig = ''
+    Section "InputClass"
+      Identifier "Panasonic CF-SV8 Synaptics Circular Touchpad"
+      MatchIsTouchpad "on"
+      Driver "synaptics"
+      Option "MinSpeed" "0.6"
+      Option "MaxSpeed" "1.0"
+      Option "AccelFactor" "0.001"
+      Option "MaxTapTime" "180"
+      Option "MaxTapMove" "220"
+      Option "TapButton1" "1"
+      Option "TapButton2" "3"
+      Option "TapButton3" "2"
+      Option "ClickFinger1" "1"
+      Option "ClickFinger2" "3"
+      Option "ClickFinger3" "2"
+      Option "VertTwoFingerScroll" "1"
+      Option "HorizTwoFingerScroll" "1"
+      Option "VertEdgeScroll" "0"
+      Option "HorizEdgeScroll" "0"
       Option "CircularPad" "on"
       Option "CircularScrolling" "on"
       Option "CircScrollTrigger" "0"
       Option "CircScrollDelta" "0.4"
       Option "CoastingSpeed" "0"
-    '';
-  };
+    EndSection
+  '';
+
+  # [SV8] 硬件不上报手指宽度导致 PalmDetect 失效，使用零轮询 XRecord 模式的 syndaemon 打字防误触
+  services.xserver.displayManager.startx.extraCommands = ''
+    ${pkgs.xf86-input-synaptics}/bin/syndaemon -i 0.8 -K -R -d
+  '';
 
   # ── 5. 睡眠策略与内核参数 ────────────────────
   # [SV8] 专有内核参数统一注入（保持原厂基线顺序：睡眠在前、显示防闪屏在后）

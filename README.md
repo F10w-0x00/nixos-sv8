@@ -30,7 +30,7 @@
 ### 2. 最容易踩坑的 3 个红线
 1. **不要把 `dwm` 加进 `environment.systemPackages`**：DWM 通过 `modules/desktop-dwm.nix` 源码 `.override` 注入，重复写入会覆盖定制的 `pkgs/dwm/config.h`。修改 `config.h` 后需执行 `rebuild` 重新编译生效。
 2. **新增文件必须先 `git add`**：Nix Flake 只读取 Git 追踪的文件；新建 `.nix`、脚本或图片后未 `git add` 会直接报错找不到文件。
-3. **禁止开启 `services.libinput.enable`**：CF-SV8 圆盘边缘旋转滚动依赖 `xf86-input-synaptics`，`hosts/sv8/sv8.nix` 中必须保持 `services.libinput.enable = false`。
+3. **不要同时启用 `services.xserver.synaptics.enable` 与 `services.libinput.enable`**：NixOS 对两者互斥断言。`hosts/sv8/sv8.nix` 已采用共存方案——启用 `services.libinput.enable = true` 接管外接鼠标与键盘，同时通过 `70-synaptics.conf` 与 `InputClass` (`MatchIsTouchpad "on"`) 仅让内置圆盘触摸板走 `xf86-input-synaptics`（配合 `syndaemon` 防误触）。
 
 ---
 
