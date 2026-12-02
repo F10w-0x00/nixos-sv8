@@ -9,6 +9,7 @@
 | 文档 | 内容速览 |
 | :--- | :--- |
 | **[docs/APP.md](docs/APP.md)** | 系统全量软件清单、职责定位、启动方式与模块映射 |
+| **[docs/NEOVIM.md](docs/NEOVIM.md)** | 声明式 Neovim 专业 IDE 新手全指南（4 大模式、文本对象、LSP/补全/Git 快捷键与 7 天上手路线） |
 | **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)** | DWM 快捷键、Fn 热键、松下圆盘手势、终端效率技巧、MPV 与蓝牙/Wi-Fi 手册 |
 | **[docs/PYTHON.md](docs/PYTHON.md)** | Python 三层开发工作流（`uv` + `ruff` + `direnv` + VS Code） |
 | **[docs/VIRTUALIZATION.md](docs/VIRTUALIZATION.md)** | KVM + Libvirt + Virt-Manager 与 Windows 虚拟机完整指南 |
@@ -43,10 +44,11 @@
 ├── CHECKLIST.md / NOTES.md           # 阶段验证清单与硬件实测/决策归档
 ├── docs/                             # 专项使用手册（见上方文档导航）
 ├── wallpapers/                       # 自包含桌面壁纸资源
-├── dotfiles/                         # 用户级应用配置（软链至 ~/.config/）
+├── dotfiles/                         # 用户级应用配置（软链或构建期注入）
 │   ├── alacritty/alacritty.toml      # Alacritty 终端配置（Catppuccin Mocha / 热加载）
 │   ├── fastfetch/config.jsonc        # Fastfetch 系统信息看板
 │   ├── mpv/{mpv.conf,input.conf}     # MPV 播放器画质、uosc 与圆盘滚轮配置
+│   ├── nvim/{init.lua,lua/}          # 声明式 Neovim 模块化 Lua 配置（由 modules/neovim.nix 打包）
 │   └── Code/settings.json            # VS Code 用户设置
 ├── scripts/
 │   ├── measure-power.sh              # 电池放电功率标准化采样脚本
@@ -69,6 +71,7 @@
 │   ├── default.nix                   # 通用模块统一入口
 │   ├── base.nix                      # Nix 定时优化/GC、切换 Diff、引导超时、ZRAM、用户与基础开发包
 │   ├── terminal.nix                  # Bash 补全与历史、Starship、fzf、zoxide 与 Rust CLI 套件
+│   ├── neovim.nix                    # 声明式 Neovim IDE（31 门 Treesitter、Blink.cmp、全栈 LSP/格式化、LazyGit）
 │   ├── graphics.nix                  # 通用图形栈与 autorandr 外接显示器管理
 │   ├── input.nix                     # 美式 US 键盘与控制台键位
 │   ├── peripherals.nix               # 个人随身外设适配（2.4G 鼠标接收器防休眠与输入过滤）
@@ -94,6 +97,7 @@
 | **Nix 自动清理、去重与切换 Diff** | [modules/base.nix](modules/base.nix) | `nix.gc`、`nix.optimise`、`system.activationScripts.diff` |
 | **用户组与基础开发工具链** | [modules/base.nix](modules/base.nix) | `users.users.flynn`、`environment.systemPackages` |
 | **终端体验与回收站自动清理** | [modules/terminal.nix](modules/terminal.nix) | Bash、Starship、`fzf`、`zoxide`、`trash-cli` (`tp/tl/tu/te`)、14 天定时清垃圾 |
+| **Neovim 专业 IDE、LSP 与键位** | [modules/neovim.nix](modules/neovim.nix) | 插件/LSP 声明见模块，Lua 源码见 [dotfiles/nvim/](dotfiles/nvim/)，教程见 [docs/NEOVIM.md](docs/NEOVIM.md) |
 | **Alacritty 字体、字号与剪贴板** | [dotfiles/alacritty/alacritty.toml](dotfiles/alacritty/alacritty.toml) | 软链至 `~/.config/alacritty.toml`（热加载） |
 | **通用电源、TLP 与插拔电自动背光** | [modules/power.nix](modules/power.nix) | `CPU_BOOST_ON_BAT = 0`、`SATA_LINKPWR_ON_BAT`、拔电 65% / 插电 100% udev |
 | **EC 静音温控、thermald 与 WWAN 关停** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `panasonicFanQuietScript`、`services.thermald`、`DEVICES_TO_DISABLE_ON_STARTUP` `[SV8]` |

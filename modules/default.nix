@@ -6,6 +6,7 @@
   imports = [
     ./base.nix
     ./terminal.nix
+    ./neovim.nix
     ./graphics.nix
     ./input.nix
     ./peripherals.nix

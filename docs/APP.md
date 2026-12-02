@@ -21,6 +21,7 @@
 | 软件 | 核心职责 | 启动方式 | 模块与配置 |
 | :--- | :--- | :--- | :--- |
 | **`google-chrome`** | 全局默认浏览器兼默认 PDF 阅读器 | `Super + p` → `google-chrome` | [modules/base.nix](../modules/base.nix) · MIME: [modules/services.nix](../modules/services.nix) |
+| **`onlyoffice-desktopeditors`** | 开源办公套件（原生 OOXML 引擎，高保真查看/编辑 `.docx`/`.doc`/`.xlsx`/`.pptx`，内置中文宋体及 Office 度量兼容字体） | `Super + p` → `onlyoffice-desktopeditors` 或文件关联 | [modules/services.nix](../modules/services.nix) · 字体: [modules/fonts-ime.nix](../modules/fonts-ime.nix) |
 | **`mpv`** (`uosc` + `thumbfast`) | 极简音视频播放器，VA-API 硬件解码，含现代悬浮控制条与进度条缩略图 | `mpv <文件>` 或文件关联 | [modules/services.nix](../modules/services.nix) · [mpv.conf](../dotfiles/mpv/mpv.conf) · [input.conf](../dotfiles/mpv/input.conf) |
 | **`pcmanfm`** | 轻量级图形文件管理器 | `Super + p` → `pcmanfm` | [modules/services.nix](../modules/services.nix) |
 | **`ayugram-desktop`** | Telegram 增强型桌面客户端 | `Super + p` → `ayugram-desktop` | [modules/services.nix](../modules/services.nix) |
@@ -73,7 +74,8 @@
 
 | 工具 | 核心职责 | 启动方式 | 模块与配置 |
 | :--- | :--- | :--- | :--- |
-| **`neovim`** & **`vim`** | 终端主力编辑器 (`nvim`) 与轻量救援编辑器 (`vim`) | `nvim` / `vim` | [modules/base.nix](../modules/base.nix) |
+| **`neovim`** & **`vim`** | 声明式专业终端 IDE (`nvim`，含 Catppuccin Mocha、Treesitter、Blink.cmp、12 个全栈 LSP/格式化器，详见 [docs/NEOVIM.md](NEOVIM.md)) 与轻量救援编辑器 (`vim`) | `nvim` / `vim` | [modules/neovim.nix](../modules/neovim.nix) · [dotfiles/nvim/](../dotfiles/nvim/) · `vim`: [modules/base.nix](../modules/base.nix) |
+| **`lazygit`** | 终端 Git 专业 TUI 界面（可在 Neovim 内按 `Space + g g` 浮窗呼出） | `lazygit` 或 `Space + g g` | [modules/neovim.nix](../modules/neovim.nix) |
 | **`vscode`** | 图形化全功能 IDE | `Super + p` → `code` | [modules/base.nix](../modules/base.nix) · [settings.json](../dotfiles/Code/settings.json) |
 | **`gcc`, `gdb`, `gnumake`, `cmake`** | C/C++ 编译、调试与构建工具链 | 终端调用 | [modules/base.nix](../modules/base.nix) |
 | **`cargo`, `rustc`** | Rust 编译器与包管理工具链 | 终端调用 | [modules/base.nix](../modules/base.nix) |

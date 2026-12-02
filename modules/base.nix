@@ -138,7 +138,7 @@ in
     uv  #Python 现代包与虚拟环境管理
     ruff  #Python 极速 linter 与代码格式化
     alacritty
-    neovim
+    # neovim 已移交 modules/neovim.nix 通过 programs.neovim 声明式定制
     vscode
     google-chrome
   ];
