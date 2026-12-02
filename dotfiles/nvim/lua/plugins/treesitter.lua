@@ -20,11 +20,14 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- ── 2. Treesitter-Context 顶部吸顶函数/代码块名（类似 VS Code Sticky Scroll） ──
+-- ── 2. Treesitter-Context 顶部吸顶函数/代码块名（仅对代码生效，排除 Markdown 防 jk 滚动重绘卡顿） ──
 require("treesitter-context").setup({
   enable = true,
   max_lines = 3,
   trim_scope = "outer",
+  on_attach = function(buf)
+    return not vim.tbl_contains({ "markdown", "text", "help" }, vim.bo[buf].filetype)
+  end,
 })
 
 -- ── 3. Treesitter-Textobjects 代码语法文本对象（af/if 函数、ac/ic 类、aa/ia 参数） ──

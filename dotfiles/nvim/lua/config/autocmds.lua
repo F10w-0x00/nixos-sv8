@@ -102,7 +102,7 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- 8. Markdown / 纯文本文件自动开启软折行；Markdown 自动开启 conceallevel=2 实现 Obsidian 级实时渲染
+-- 8. Markdown / 纯文本文件自动开启软折行；Markdown 关闭 Treesitter 动态折叠计算以保证 jk 极速滚动
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup("wrap_text"),
   pattern = { "markdown", "text", "gitcommit" },
@@ -110,6 +110,8 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.wrap = true
     if vim.bo[event.buf].filetype == "markdown" then
       vim.opt_local.conceallevel = 2
+      vim.opt_local.concealcursor = "nc"
+      vim.opt_local.foldmethod = "manual"
     end
   end,
 })

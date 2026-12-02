@@ -19,8 +19,21 @@ snacks.setup({
   indent = {
     enabled = true,
     animate = { enabled = false }, -- 零动画延迟，响应更跟手
+    filter = function(buf)
+      return vim.g.snacks_indent ~= false
+        and vim.b[buf].snacks_indent ~= false
+        and vim.bo[buf].buftype == ""
+        and not vim.tbl_contains({ "markdown", "text", "help" }, vim.bo[buf].filetype)
+    end,
   },
-  words = { enabled = true },
+  words = {
+    enabled = true,
+    filter = function(buf)
+      return vim.g.snacks_words ~= false
+        and vim.b[buf].snacks_words ~= false
+        and not vim.tbl_contains({ "markdown", "text", "help" }, vim.bo[buf].filetype)
+    end,
+  },
   lazygit = { enabled = true },
   terminal = {
     enabled = true,
@@ -158,18 +171,14 @@ wk.add({
 
 -- ── 6. Markdown 双模式实时阅览：终端内 Obsidian 渲染 + 浏览器实时预览 ──
 require("render-markdown").setup({
-  preset = "obsidian", -- Obsidian Live Preview 风格：全模式实时渲染，仅光标所在行展开源码
+  preset = "obsidian", -- Obsidian 风格全模式实时渲染
   render_modes = true,
-  anti_conceal = {
-    enabled = true,
-    ignore = {
-      code_background = true,
-      sign = true,
-    },
-  },
+  -- 普通模式 jk 翻阅时关闭行级 anti_conceal，杜绝表格/链接行宽突变造成的整屏跳动与重绘卡顿；
+  -- 配合 concealcursor="nc"：阅读全程丝滑渲染，按 i 进入插入模式时当前行自动展开源码方便编辑
+  anti_conceal = { enabled = false },
   win_options = {
     conceallevel = { default = 0, rendered = 2 }, -- 自动隐藏 **加粗** / `代码` / [文本](链接) 原始符号
-    concealcursor = { default = "", rendered = "" },
+    concealcursor = { default = "", rendered = "nc" },
   },
   heading = {
     enabled = true,
