@@ -23,22 +23,25 @@ parse_duration() {
   local input="$1"
   local total=0
   if [[ "$input" =~ ^[0-9]+$ ]]; then
-    total=$((input * 60))
-  else
+    total=$((10#$input * 60))
+  elif [[ "$input" =~ ^([0-9]+[hHmMsS])+[0-9]*$ ]]; then
     local num=""
     local i char
     for (( i=0; i<${#input}; i++ )); do
       char="${input:$i:1}"
       case "$char" in
         [0-9]) num="${num}${char}" ;;
-        h|H) total=$((total + num * 3600)); num="" ;;
-        m|M) total=$((total + num * 60)); num="" ;;
-        s|S) total=$((total + num)); num="" ;;
+        h|H) total=$((total + 10#$num * 3600)); num="" ;;
+        m|M) total=$((total + 10#$num * 60)); num="" ;;
+        s|S) total=$((total + 10#$num)); num="" ;;
       esac
     done
     if [ -n "$num" ]; then
-      total=$((total + num * 60))
+      total=$((total + 10#$num * 60))
     fi
+  else
+    echo "0"
+    return 0
   fi
   echo "$total"
 }
@@ -80,7 +83,7 @@ render_status() {
         printf "[󰍴 %s]" "$(format_time "$remaining")"
       else
         if [ "$notified" -eq 0 ]; then
-          sed -i 's/^notified=0/notified=1/' "$STATE_FILE" 2>/dev/null || true
+          sed -i -e 's/^notified=0/notified=1/' -e 's/^status=running/status=done/' "$STATE_FILE" 2>/dev/null || true
           notify-send -u critical -a "Timer" "⏰ 时间到！" "您设定的倒计时已完成！" 2>/dev/null || true
         fi
         printf "[󰄬 00:00:00]"
@@ -89,6 +92,8 @@ render_status() {
     else
       printf "[00:00:00]"
     fi
+  elif [ "$status" = "done" ]; then
+    printf "[󰄬 00:00:00]"
   elif [ "$status" = "paused" ]; then
     if [ "$mode" = "stopwatch" ]; then
       printf "[󰏤 %s]" "$(format_time "$paused_accum")"

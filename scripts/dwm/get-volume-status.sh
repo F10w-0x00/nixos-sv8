@@ -10,10 +10,14 @@ read -r _ raw_vol rest <<< "$vol_line"
 is_muted=0
 [[ "$rest" == *MUTED* ]] && is_muted=1
 
-# 0.75 -> 75（纯 Bash 整数解析，避免每秒 fork awk）
-raw_int="${raw_vol%%.*}"
-raw_frac="${raw_vol#*.}"
-raw_frac="${raw_frac}00"
+# 0.75 -> 75（纯 Bash 整数解析，避免每秒 fork awk，同时兼容无小数点整数）
+if [[ "$raw_vol" == *.* ]]; then
+  raw_int="${raw_vol%%.*}"
+  raw_frac="${raw_vol#*.}00"
+else
+  raw_int="$raw_vol"
+  raw_frac="00"
+fi
 vol_pct=$(( 10#${raw_int:-0} * 100 + 10#${raw_frac:0:2} ))
 
 route_out=$(wpctl get-route @DEFAULT_AUDIO_SINK@ 2>/dev/null || true)

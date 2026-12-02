@@ -75,7 +75,11 @@ in
   # ── 4. 现代鼠标驱动 (libinput) + 松下经典圆盘触摸板 (synaptics 共存) ──
   # [SV8] 启用 libinput 接管外接 2.4G 鼠标与键盘（替代老旧 evdev，消除暴力加速度与光标飞跳）；
   # 仅对内置触摸板覆写加载 xf86-input-synaptics，完整保留松下圆盘边缘旋转滚动
-  services.libinput.enable = true;
+  services.libinput = {
+    enable = true;
+    # 关闭 NixOS 默认给鼠标下发的 twofinger 滚动选项，消除 Xorg 启动时的 (EE) Failed to set scroll to twofinger 报错
+    mouse.scrollMethod = "none";
+  };
 
   services.xserver.modules = [ pkgs.xf86-input-synaptics.out ];
   environment.etc."X11/xorg.conf.d/70-synaptics.conf".source =
@@ -110,8 +114,9 @@ in
   '';
 
   # [SV8] 硬件不上报手指宽度导致 PalmDetect 失效，使用零轮询 XRecord 模式的 syndaemon 打字防误触
+  # 不用 -d 双重 fork 脱离会话，保持在 xinitrc 进程组内以便注销 X11 时随 kill 0 干净回收
   services.xserver.displayManager.startx.extraCommands = ''
-    ${pkgs.xf86-input-synaptics}/bin/syndaemon -i 0.8 -K -R -d
+    ${pkgs.xf86-input-synaptics}/bin/syndaemon -i 0.8 -K -R &
   '';
 
   # ── 5. 睡眠策略与内核参数 ────────────────────
