@@ -12,7 +12,7 @@ static const char unknown_str[] = "n/a";
 static const struct arg args[] = {
 	/* function     format               argument */
 	{ cat,           "[VOL %s] ",         "/run/user/1000/slstatus-vol" },
-	{ wifi_essid,    "[WIFI %s] ",        "@wifiInterface@" },
+	{ cat,           "[WIFI %s] ",        "/run/user/1000/slstatus-net" },
 	{ battery_perc,  "[BAT %s%%] ",       "@batteryName@" },
 	{ cat,           "%s ",               "/run/user/1000/slstatus-timer" },
 	{ datetime,      "[%s]",              "%H:%M" },

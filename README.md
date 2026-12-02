@@ -56,6 +56,7 @@
 │   └── dwm/                          # DWM 独立 Shell 脚本（构建期自动 shellcheck）
 │       ├── get-volume-status.sh      # 音量/蓝牙与有线耳机状态检测（纯 Bash）
 │       ├── volume-watch.sh           # PipeWire 事件驱动音量守护（零轮询刷新顶栏缓存）
+│       ├── wifi-watch.sh             # NetworkManager 事件驱动网络/Wi-Fi 守护（零轮询刷新顶栏缓存）
 │       ├── dwm-screenshot.sh         # maim + satty + xclip 截图标注流
 │       ├── speedrun-timer.sh         # 竞速跑表与倒计时主逻辑
 │       └── speedrun-timer-menu.sh    # 计时器 dmenu 快捷菜单

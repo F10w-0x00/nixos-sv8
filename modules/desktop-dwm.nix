@@ -31,6 +31,15 @@ let
     text = builtins.readFile ../scripts/dwm/volume-watch.sh;
   };
 
+  wifiWatchScript = pkgs.writeShellApplication {
+    name = "wifi-watch";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.networkmanager
+    ];
+    text = builtins.readFile ../scripts/dwm/wifi-watch.sh;
+  };
+
   screenshotScript = pkgs.writeShellApplication {
     name = "dwm-screenshot";
     runtimeInputs = with pkgs; [
@@ -75,7 +84,6 @@ let
   customSlstatus = pkgs.slstatus.override {
     conf = pkgs.replaceVars ../pkgs/slstatus/config.h.in {
       batteryName = config.my.batteryName;
-      wifiInterface = config.my.wifiInterface;
     };
   };
 in
@@ -90,7 +98,7 @@ in
     wifiInterface = lib.mkOption {
       type = lib.types.str;
       default = "wlan0";
-      description = "无线网卡接口名称，用于 slstatus 原生 wifi_essid 显示";
+      description = "主无线网卡接口名称（主机硬件元信息；顶栏现由事件驱动 wifi-watch 自动识别全接口）";
     };
   };
 
@@ -138,9 +146,10 @@ in
         # 可移动存储设备自动挂载
         ${pkgs.udiskie}/bin/udiskie --no-notify &
 
-        # 初始化零空转状态栏缓存（事件驱动音量监听 + 计时器初态）
+        # 初始化零空转状态栏缓存（事件驱动音量/网络监听 + 计时器初态）
         ${speedrunTimerScript}/bin/speedrun-timer init
         ${volumeWatchScript}/bin/volume-watch &
+        ${wifiWatchScript}/bin/wifi-watch &
 
         # 启动顶部状态栏（全原生 C 零 fork 轮询）
         ${customSlstatus}/bin/slstatus &
@@ -174,6 +183,7 @@ in
     environment.systemPackages = with pkgs; [
       getVolumeScript
       volumeWatchScript
+      wifiWatchScript
       screenshotScript
       speedrunTimerScript
       speedrunTimerMenu
