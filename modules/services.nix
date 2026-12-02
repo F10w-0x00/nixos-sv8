@@ -37,7 +37,7 @@
 
   services.udisks2.enable = true; # 存储设备管理守护进程
 
-  # 统一默认浏览器关联至 Google Chrome，PDF 阅读同样交由 Chrome 接管
+  # 统一默认浏览器与 PDF 阅读关联至 Google Chrome，Office 文档关联至 ONLYOFFICE
   xdg.mime.defaultApplications = {
     "text/html" = "google-chrome.desktop";
     "x-scheme-handler/http" = "google-chrome.desktop";
@@ -45,6 +45,19 @@
     "x-scheme-handler/about" = "google-chrome.desktop";
     "x-scheme-handler/unknown" = "google-chrome.desktop";
     "application/pdf" = "google-chrome.desktop";
+    "application/msword" = "onlyoffice-desktopeditors.desktop";
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document" =
+      "onlyoffice-desktopeditors.desktop";
+    "application/vnd.oasis.opendocument.text" = "onlyoffice-desktopeditors.desktop";
+    "application/rtf" = "onlyoffice-desktopeditors.desktop";
+    "application/vnd.ms-excel" = "onlyoffice-desktopeditors.desktop";
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" =
+      "onlyoffice-desktopeditors.desktop";
+    "application/vnd.oasis.opendocument.spreadsheet" = "onlyoffice-desktopeditors.desktop";
+    "application/vnd.ms-powerpoint" = "onlyoffice-desktopeditors.desktop";
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation" =
+      "onlyoffice-desktopeditors.desktop";
+    "application/vnd.oasis.opendocument.presentation" = "onlyoffice-desktopeditors.desktop";
   };
 
   environment.sessionVariables = {
@@ -92,6 +105,14 @@
     ayugram-desktop # Telegram 增强型桌面客户端
     anki # 记忆卡片学习软件
     qbittorrent-enhanced # 增强版 BT 下载客户端
+    (onlyoffice-desktopeditors.override {
+      extraFontPackages = [
+        noto-fonts-cjk-serif
+        liberation_ttf
+        carlito
+        caladea
+      ];
+    }) # 开源办公套件（原生 OOXML 引擎，高保真查看与编辑 Word/Excel/PPT）
   ];
 
   # ── 7. 游戏平台 (Steam 原生运行环境) ──────────────────

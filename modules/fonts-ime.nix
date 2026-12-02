@@ -9,6 +9,9 @@
       noto-fonts-cjk-sans # Google Noto 黑体 (中日韩，简体优先)
       noto-fonts-cjk-serif # Google Noto 宋体
       noto-fonts-color-emoji # 彩色 Emoji 表情
+      liberation_ttf # Arial / Times New Roman / Courier New 度量兼容字体
+      carlito # Calibri 度量兼容字体（防止 Word 文档重排）
+      caladea # Cambria 度量兼容字体（防止 Word 文档重排）
     ];
 
     fontconfig = {
