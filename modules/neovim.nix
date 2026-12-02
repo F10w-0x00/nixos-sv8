@@ -118,7 +118,7 @@ in
   };
 
   # ── 2. 配套 LSP 语言服务器、格式化器与 Git TUI ──
-  # (ripgrep / fd / ruff / gcc / rustc / cargo / xclip 已由 base/terminal/desktop 模块提供)
+  # (ripgrep / fd / ruff / gcc / rustc / cargo / go / jdk25 / nodejs / typescript / xclip 已由 base/terminal/desktop 模块提供)
   environment.systemPackages = with pkgs; [
     # C / C++
     clang-tools # clangd (LSP) + clang-format
@@ -130,16 +130,14 @@ in
     # Python (搭配 base.nix 中的 ruff)
     basedpyright
 
-    # Go (SDK + 官方 LSP + 严格格式化器)
-    go
+    # Go (搭配 base.nix 中的 go)
     gopls
     gofumpt
 
-    # Java (与 jdt-language-server 共用 jdk25，内置格式化与诊断，避免多份 JDK 冗余)
-    jdk25
+    # Java (与 base.nix 的 programs.java / Maven / Gradle 9 共用 jdk25)
     jdt-language-server
 
-    # TypeScript / JavaScript
+    # TypeScript / JavaScript (搭配 base.nix 中的 nodejs / typescript / pnpm / tsx)
     typescript-language-server
 
     # Nix (编辑本仓库 nixos-config 专用)

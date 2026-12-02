@@ -118,6 +118,12 @@ in
     nix-direnv.enable = true;
   };
 
+  # Java 开发环境 (OpenJDK 25 + 自动导出全局 JAVA_HOME，与 jdtls / Maven / Gradle 9 共用同一份 JDK)
+  programs.java = {
+    enable = true;
+    package = pkgs.jdk25;
+  };
+
   # 系统常用维护与开发工具
   environment.systemPackages = with pkgs; [
     vim
@@ -137,6 +143,13 @@ in
     python3  #Python
     uv  #Python 现代包与虚拟环境管理
     ruff  #Python 极速 linter 与代码格式化
+    go  #Go 语言工具链 (go / gofmt)
+    (maven.override { jdk_headless = jdk25; })  #Java Maven 构建工具（共用 jdk25）
+    gradle_9  #Java Gradle 9 构建工具（原生共用 jdk25）
+    nodejs  #JavaScript / Node.js 运行时 (node / npm / npx)
+    pnpm  #现代高速 JS/TS 包管理器
+    typescript  #TypeScript 编译器 (tsc)
+    tsx  #直接运行 TypeScript 文件 (tsx app.ts)
     alacritty
     # neovim 已移交 modules/neovim.nix 通过 programs.neovim 声明式定制
     vscode

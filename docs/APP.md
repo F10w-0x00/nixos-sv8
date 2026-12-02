@@ -76,11 +76,13 @@
 | :--- | :--- | :--- | :--- |
 | **`neovim`** & **`vim`** | 声明式专业终端 IDE (`nvim`，含 Catppuccin Mocha、Obsidian 级双模式 Markdown 阅览、38 门 Treesitter、Blink.cmp、19 个全栈 LSP/格式化器，详见 [docs/NEOVIM.md](NEOVIM.md)) 与轻量救援编辑器 (`vim`) | `nvim` / `vim` | [modules/neovim.nix](../modules/neovim.nix) · [dotfiles/nvim/](../dotfiles/nvim/) · `vim`: [modules/base.nix](../modules/base.nix) |
 | **`lazygit`** | 终端 Git 专业 TUI 界面（可在 Neovim 内按 `Space + g g` 浮窗呼出） | `lazygit` 或 `Space + g g` | [modules/neovim.nix](../modules/neovim.nix) |
-| **`go`, `jdk25`** | Go 语言工具链 (`go`/`gopls`/`gofumpt`) 与 OpenJDK 25 (`java`/`javac`/`jdtls`) | 终端或 Neovim LSP | [modules/neovim.nix](../modules/neovim.nix) |
 | **`vscode`** | 图形化全功能 IDE | `Super + p` → `code` | [modules/base.nix](../modules/base.nix) · [settings.json](../dotfiles/Code/settings.json) |
 | **`gcc`, `gdb`, `gnumake`, `cmake`** | C/C++ 编译、调试与构建工具链 | 终端调用 | [modules/base.nix](../modules/base.nix) |
 | **`cargo`, `rustc`** | Rust 编译器与包管理工具链 | 终端调用 | [modules/base.nix](../modules/base.nix) |
 | **`python3`, `uv`, `ruff`** | Python 3 运行时、极速包管理与代码检查/格式化（详见 [docs/PYTHON.md](PYTHON.md)） | `python3` / `uv` / `ruff` | [modules/base.nix](../modules/base.nix) |
+| **`go`** | Go 语言编译与工具链 (`go` / `gofmt`，LSP `gopls` 与 `gofumpt` 由 Neovim 模块提供) | `go` / `gofmt` | [modules/base.nix](../modules/base.nix) · LSP: [modules/neovim.nix](../modules/neovim.nix) |
+| **`jdk25`, `maven`, `gradle_9`** | Java 25 开发套件（自动导出 `JAVA_HOME`）+ Maven & Gradle 9 构建工具（三者与 `jdtls` 共用同一份 `jdk25`） | `java` / `javac` / `mvn` / `gradle` | [modules/base.nix](../modules/base.nix) · LSP: [modules/neovim.nix](../modules/neovim.nix) |
+| **`nodejs`, `pnpm`, `typescript`, `tsx`** | JavaScript / TypeScript 运行时、高速包管理、编译器与直跑工具 (`node`/`npm`/`npx`/`pnpm`/`tsc`/`tsx`) | `node` / `pnpm` / `tsc` / `tsx` | [modules/base.nix](../modules/base.nix) · LSP: [modules/neovim.nix](../modules/neovim.nix) |
 | **`git`** | 分布式版本控制 | `git` | [modules/base.nix](../modules/base.nix) |
 | **`direnv` (`nix-direnv`)** | 目录级自动激活 `nix develop` / `flake` 环境 | 进出目录自动触发 | [modules/base.nix](../modules/base.nix) |
 | **`nix-ld`** | 允许直接运行非 Nix 预编译动态链接二进制 | 系统级透明生效 | [modules/base.nix](../modules/base.nix) |
