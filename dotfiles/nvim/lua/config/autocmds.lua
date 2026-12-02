@@ -79,10 +79,10 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
--- 7. 针对 4 空格惯例语言（Python / C / C++ / Rust）自动切换缩进宽度
+-- 7. 针对 4 空格惯例语言（Python / C / C++ / Rust / Java）自动切换缩进宽度
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup("indent_4"),
-  pattern = { "python", "c", "cpp", "rust" },
+  pattern = { "python", "c", "cpp", "rust", "java" },
   callback = function()
     vim.opt_local.shiftwidth = 4
     vim.opt_local.tabstop = 4
@@ -90,11 +90,26 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- 8. Markdown / 纯文本文件自动开启软折行，阅读更舒适
+-- Go 语言官方规范使用真实 Tab (宽度 4)
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("indent_go"),
+  pattern = { "go" },
+  callback = function()
+    vim.opt_local.expandtab = false
+    vim.opt_local.shiftwidth = 4
+    vim.opt_local.tabstop = 4
+    vim.opt_local.softtabstop = 4
+  end,
+})
+
+-- 8. Markdown / 纯文本文件自动开启软折行；Markdown 自动开启 conceallevel=2 实现 Obsidian 级实时渲染
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup("wrap_text"),
   pattern = { "markdown", "text", "gitcommit" },
-  callback = function()
+  callback = function(event)
     vim.opt_local.wrap = true
+    if vim.bo[event.buf].filetype == "markdown" then
+      vim.opt_local.conceallevel = 2
+    end
   end,
 })

@@ -22,6 +22,7 @@
   - [6. 错误诊断面板与自动格式化 (Trouble & Conform)](#6-错误诊断面板与自动格式化-trouble--conform)
   - [7. Git 版本控制全家桶 (Gitsigns / Diffview / LazyGit)](#7-git-版本控制全家桶-gitsigns--diffview--lazygit)
   - [8. 内置终端、会话恢复与界面开关](#8-内置终端会话恢复与界面开关)
+  - [9. 像 Obsidian 一样实时阅览 Markdown（双模式）](#9-像-obsidian-一样实时阅览-markdown双模式)
 - [五、 预装全栈语言支持清单（开箱即用）](#五-预装全栈语言支持清单开箱即用)
 - [六、 新手 7 天零痛苦上手路线与实战演练](#六-新手-7-天零痛苦上手路线与实战演练)
 - [七、 配置文件地图、个性化修改与排障自检](#七-配置文件地图个性化修改与排障自检)
@@ -32,7 +33,7 @@
 
 与传统教程需要手动折腾 `lazy.nvim`、`mason.nvim`（在 NixOS 上常因动态链接库缺失报错）不同，本机 Neovim 通过 [modules/neovim.nix](../modules/neovim.nix) 采用 **100% NixOS 声明式预构建**：
 
-- **零网络下载 / 零 Mason 报错**：全部插件、31 门 Treesitter 语法解析器、12 个主流语言服务器 (LSP) 与格式化器均随 `rebuild` 预编译进系统，断网秒开，换新机（`hosts/template`）也能一键复现。
+- **零网络下载 / 零 Mason 报错**：全部插件、38 门 Treesitter 语法解析器、19 个主流语言服务器 (LSP) 与格式化器均随 `rebuild` 预编译进系统，断网秒开，换新机（`hosts/template`）也能一键复现。
 - **全局视觉统一**：与 Alacritty、Starship、VS Code 统一的 **Catppuccin Mocha** 配色 + **JetBrainsMono Nerd Font** 图标。
 - **现代 IDE 全部能力**：启动仪表盘、左侧文件树、顶部标签栏、底部 LSP 状态栏、吸顶函数名、Rust 极速补全、保存自动格式化、行内 Git 标记、LazyGit 浮窗、Markdown 美化渲染。
 - **保留原生 `vim`**：全局默认 `EDITOR=nvim`，同时保留轻量原生 `vim` 作为系统救援编辑器，互不干扰。
@@ -272,26 +273,52 @@ Neovim 与普通编辑器最大的区别是**分模式操作**——大多数时
 | **`Space + u m`** | 切换 Markdown 美化渲染 | 在美化排版与纯源码视图间切换 |
 | **`Space + u n`** | 查看历史通知消息 | 没看清右上角闪过的提示？按它回看完整通知记录 |
 
+### 9. 像 Obsidian 一样实时阅览 Markdown（双模式）
+
+本配置为你准备了**两套互补的 Markdown 实时阅览方案**，日常纯文字/表格/代码笔记在终端内秒看，遇到图片/公式/流程图一键开浏览器实时同步：
+
+#### 模式 A（默认开启）：终端内 Obsidian Live Preview 实时渲染
+由 **`render-markdown.nvim`（Obsidian 预设 + `conceallevel=2`）** 与 **`markdown-oxide`（Obsidian 兼容 Rust LSP）** 共同驱动：
+- **打开 `.md` 自动隐藏原始符号**：`**加粗**`、`*斜体*`、`` `行内代码` ``、`[文字](路径)` 的星号/反引号/链接路径自动隐藏，直接呈现实心排版；标题变成带背景色带与图标的标题栏，表格渲染成圆角框线 (`╭─┬─╮`)，`> [!TIP]` / `> [!NOTE]` / `> [!WARNING]` 渲染为彩色提示卡片，`- [ ]` / `- [x]` 显示真实复选框。
+- **实时编辑无割裂（Anti-Conceal）**：无论是阅读还是插入模式，整页始终保持美观渲染；**只有光标当前所在的那一行**会自动展开原始 Markdown 符号方便修改，光标移开立刻恢复美观排版——与 Obsidian 的 Live Preview 体验一致！
+- **Obsidian 双链与跨文档跳转**：输入 `[!` 或 `- [` 自动弹出 Callout/复选框补全；光标放到 `[docs/APP.md](APP.md)` 或 `[[笔记名]]` 上按 **`gd`** 直接跳转，按 **`gr`** 查看所有反向链接！
+- **沉浸阅读小技巧**：在 `.md` 里按 **`Space + u z`** 开启 Zen 专注模式，立刻得到居中、无干扰的 Obsidian 全屏阅读视图。
+
+#### 模式 B（一键呼出）：Chrome 浏览器实时同步预览
+由 **`live-preview.nvim`** 驱动，专门弥补终端无法直接显示**本地图片、Mermaid 流程图、KaTeX 数学公式**的局限：
+
+| 快捷键 | 功能 | 说明 |
+| :--- | :--- | :--- |
+| **`Space + m m`**（或 `Space + u m`） | 开关终端内 Obsidian 实时渲染 | 随时在「Obsidian 渲染视图」和「原始 Markdown 源码」间切换 |
+| **`Space + m p`** | **启动 Chrome 实时同步预览** | 自动拉起本地预览服务并用 Chrome 打开，**Neovim 中边打字 Chrome 毫秒级同步刷新与滚动** |
+| **`Space + m P`** | 关闭浏览器预览服务 | 看完文档后释放本地 5500 端口 |
+
 ---
 
 ## 五、 预装全栈语言支持清单（开箱即用）
 
-以下语言服务器与格式化工具已全部写入 [modules/neovim.nix](../modules/neovim.nix) 与 [modules/base.nix](../modules/base.nix)，无需任何额外安装步骤：
+以下 **19 个语言服务器**、SDK 与格式化工具已全部写入 [modules/neovim.nix](../modules/neovim.nix) 与 [modules/base.nix](../modules/base.nix)，无需任何额外安装步骤：
 
 | 语言 / 文件类型 | LSP 语言服务器 | 自动格式化器 | 使用提示 |
 | :--- | :--- | :--- | :--- |
 | **C / C++** | `clangd` (`clang-tools`) | `clang-format` | 使用 CMake 项目时加 `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` 生成 `compile_commands.json`，即可获得精准跨文件跳转 |
 | **Rust** | `rust-analyzer` | `rustfmt` | 保存时自动运行 `clippy` 静态检查，支持丰富内联类型提示 (`Space + u h`) |
 | **Python** | `basedpyright` + `ruff` | `ruff` (整理 import + 格式化) | 与 [docs/PYTHON.md](PYTHON.md) 的 `uv` 虚拟环境无缝衔接，自动识别项目 `.venv` |
+| **Go** | `gopls`（配套 `go` SDK） | `gofumpt` | 已开启 `staticcheck`、自动补全未导入包、Go 官方真实 Tab 缩进规范与全量内联提示 |
+| **Java** | `jdtls` (`jdt-language-server` + `jdk25`) | `jdtls` 内置格式化 | 自动识别 Maven (`pom.xml`) / Gradle (`build.gradle`) 项目，缓存自动落盘至 `~/.cache/nvim/jdtls` 兼容 NixOS 只读目录 |
+| **TypeScript / JavaScript** | `ts_ls` (`typescript-language-server`) | `prettier` | 完整支持 `.ts` / `.tsx` / `.js` / `.jsx` 类型推断、跳转与内联参数/返回类型提示 |
 | **Nix** | `nil` (`nil_ls`) | `nixfmt` | 编辑 `~/nixos-config` 时直接享受语法检查、自动补全与官方风格格式化 |
 | **Lua** | `lua-language-server` + `lazydev.nvim` | `stylua` | 修改 `dotfiles/nvim/` 配置时完整补全 `vim.*` 与插件 API |
 | **Bash / Shell** | `bash-language-server` + `shellcheck` | `shfmt` | 编辑 `scripts/dwm/*.sh` 时实时标出 ShellCheck 潜在坑点 |
+| **Markdown** | `markdown-oxide` (Obsidian 风格 PKM) | `prettier` | 终端内 `render-markdown` Obsidian 实时渲染 + `Space+mp` Chrome 实时预览 + 双链/标题跳转 |
+| **CMake** | `neocmakelsp` (`neocmake`) | LSP 回退 | 编写 `CMakeLists.txt` 时提供指令补全、跳转与语法检查 |
+| **Dockerfile** | `dockerfile-language-server` (`dockerls`) | LSP 回退 | 编写 `Dockerfile` 时提供指令文档、最佳实践诊断与补全 |
+| **SQL** | `sqls` | LSP 回退 | SQL 语法高亮、补全与结构校验 |
 | **TOML** | `taplo` | `taplo` | 编辑 `alacritty.toml`、`Cargo.toml`、`pyproject.toml` 享受补全与校验 |
 | **JSON / YAML** | `jsonls` / `yamlls` | `prettier` | 编辑 `settings.json`、`config.jsonc` 等配置文件自动高亮与格式化 |
-| **HTML / CSS / JS / TS** | `html` / `cssls` | `prettier` | 完整 Treesitter 语法高亮与 Prettier 格式化 |
-| **Markdown** | Treesitter + `render-markdown.nvim` | `prettier` | 实时渲染标题、表格、代码块与任务复选框（光标移入当前行自动切回源码） |
+| **HTML / CSS** | `html` / `cssls` | `prettier` | 完整 Treesitter 语法高亮与 Prettier 格式化 |
 
-**预编译 31 门 Treesitter 语法清单**：`bash`, `c`, `cmake`, `comment`, `cpp`, `css`, `diff`, `dockerfile`, `git_config`, `gitcommit`, `gitignore`, `html`, `javascript`, `json`, `lua`, `luadoc`, `make`, `markdown`, `markdown_inline`, `nix`, `python`, `query`, `regex`, `rust`, `toml`, `tsx`, `typescript`, `vim`, `vimdoc`, `xml`, `yaml`。
+**预编译 38 门 Treesitter 语法清单**：`bash`, `c`, `cmake`, `comment`, `cpp`, `css`, `diff`, `dockerfile`, `git_config`, `gitcommit`, `gitignore`, `go`, `gomod`, `gosum`, `gowork`, `html`, `java`, `javadoc`, `javascript`, `json`, `lua`, `luadoc`, `make`, `markdown`, `markdown_inline`, `nix`, `python`, `query`, `regex`, `rust`, `sql`, `toml`, `tsx`, `typescript`, `vim`, `vimdoc`, `xml`, `yaml`。
 
 ---
 
@@ -336,7 +363,7 @@ Neovim 与普通编辑器最大的区别是**分模式操作**——大多数时
 
 | 文件路径 | 职责说明 |
 | :--- | :--- |
-| [modules/neovim.nix](../modules/neovim.nix) | NixOS 声明式入口：插件列表、31 门 Treesitter 语法、全栈 LSP/格式化器与 `LazyGit` |
+| [modules/neovim.nix](../modules/neovim.nix) | NixOS 声明式入口：插件列表、38 门 Treesitter 语法、19 个全栈 LSP/格式化器与 `LazyGit` |
 | [dotfiles/nvim/init.lua](../dotfiles/nvim/init.lua) | Lua 总入口：定义 `<Space>` 为 Leader 并按序加载各子模块 |
 | [dotfiles/nvim/lua/config/options.lua](../dotfiles/nvim/lua/config/options.lua) | 基础行为（行号、剪贴板、持久化撤销、缩进、折叠、自动格式化默认开关） |
 | [dotfiles/nvim/lua/config/keymaps.lua](../dotfiles/nvim/lua/config/keymaps.lua) | 基础人体工学键位（窗口移动、标签切换、行搬移、诊断跳转、UI 开关） |
@@ -365,7 +392,7 @@ Neovim 与普通编辑器最大的区别是**分模式操作**——大多数时
   - 临时关闭：按 **`Space + u f`**；永久默认关闭：把 [dotfiles/nvim/lua/config/options.lua](../dotfiles/nvim/lua/config/options.lua) 末尾的 `vim.g.autoformat = true` 改为 `false` 后 `rebuild`。
 - **Q：想把相对行号改回纯绝对行号？**
   - 把 [dotfiles/nvim/lua/config/options.lua](../dotfiles/nvim/lua/config/options.lua) 中的 `opt.relativenumber = true` 改为 `false` 后 `rebuild`。
-- **Q：为什么不装 Mason？以后想加 Go / Java 等新语言怎么加？**
-  - NixOS 非标准 FHS 目录结构会导致 Mason 下载的二进制频繁报 `No such file or directory`。添加新语言只需三步：① 在 [modules/neovim.nix](../modules/neovim.nix) 加上对应 Treesitter 语法和 Nixpkgs LSP 包（如 `gopls`）；② 在 [dotfiles/nvim/lua/plugins/lsp.lua](../dotfiles/nvim/lua/plugins/lsp.lua) 的 `vim.lsp.enable` 列表里加上 `"gopls"`；③ `rebuild` 即刻生效。
+- **Q：为什么不装 Mason？以后想加 Zig / PHP 等小众语言怎么加？**
+  - NixOS 非标准 FHS 目录结构会导致 Mason 下载的二进制频繁报 `No such file or directory`。添加新语言只需三步：① 在 [modules/neovim.nix](../modules/neovim.nix) 加上对应 Treesitter 语法和 Nixpkgs LSP 包（如 `zls`）；② 在 [dotfiles/nvim/lua/plugins/lsp.lua](../dotfiles/nvim/lua/plugins/lsp.lua) 的 `vim.lsp.enable` 列表里加上 `"zls"`；③ `rebuild` 即刻生效。
 - **Q：Neovim 里的 `Ctrl + s` 会不会锁死终端？**
   - 不会。Neovim 运行时会接管终端原始输入模式，在编辑器内按 `Ctrl + s` 会安全保存文件；仅在退出 Neovim 回到纯 Bash 终端时若误按 `Ctrl + s` 导致冻结，按 `Ctrl + q` 即可解锁（详见 [docs/SHORTCUTS.md](SHORTCUTS.md)）。

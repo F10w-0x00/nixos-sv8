@@ -74,8 +74,9 @@
 
 | 工具 | 核心职责 | 启动方式 | 模块与配置 |
 | :--- | :--- | :--- | :--- |
-| **`neovim`** & **`vim`** | 声明式专业终端 IDE (`nvim`，含 Catppuccin Mocha、Treesitter、Blink.cmp、12 个全栈 LSP/格式化器，详见 [docs/NEOVIM.md](NEOVIM.md)) 与轻量救援编辑器 (`vim`) | `nvim` / `vim` | [modules/neovim.nix](../modules/neovim.nix) · [dotfiles/nvim/](../dotfiles/nvim/) · `vim`: [modules/base.nix](../modules/base.nix) |
+| **`neovim`** & **`vim`** | 声明式专业终端 IDE (`nvim`，含 Catppuccin Mocha、Obsidian 级双模式 Markdown 阅览、38 门 Treesitter、Blink.cmp、19 个全栈 LSP/格式化器，详见 [docs/NEOVIM.md](NEOVIM.md)) 与轻量救援编辑器 (`vim`) | `nvim` / `vim` | [modules/neovim.nix](../modules/neovim.nix) · [dotfiles/nvim/](../dotfiles/nvim/) · `vim`: [modules/base.nix](../modules/base.nix) |
 | **`lazygit`** | 终端 Git 专业 TUI 界面（可在 Neovim 内按 `Space + g g` 浮窗呼出） | `lazygit` 或 `Space + g g` | [modules/neovim.nix](../modules/neovim.nix) |
+| **`go`, `jdk25`** | Go 语言工具链 (`go`/`gopls`/`gofumpt`) 与 OpenJDK 25 (`java`/`javac`/`jdtls`) | 终端或 Neovim LSP | [modules/neovim.nix](../modules/neovim.nix) |
 | **`vscode`** | 图形化全功能 IDE | `Super + p` → `code` | [modules/base.nix](../modules/base.nix) · [settings.json](../dotfiles/Code/settings.json) |
 | **`gcc`, `gdb`, `gnumake`, `cmake`** | C/C++ 编译、调试与构建工具链 | 终端调用 | [modules/base.nix](../modules/base.nix) |
 | **`cargo`, `rustc`** | Rust 编译器与包管理工具链 | 终端调用 | [modules/base.nix](../modules/base.nix) |

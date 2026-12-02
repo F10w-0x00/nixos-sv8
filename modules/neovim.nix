@@ -10,7 +10,7 @@ let
     cp -r ${../dotfiles/nvim}/lua $out/lua
   '';
 
-  # 预编译常用 31 门语言 Treesitter 语法与高亮查询（零运行时编译）
+  # 预编译常用 38 门语言 Treesitter 语法与高亮查询（零运行时编译）
   treesitterWithGrammars = pkgs.vimPlugins.nvim-treesitter.withPlugins (
     p:
     with p;
@@ -26,7 +26,13 @@ let
       git_config
       gitcommit
       gitignore
+      go
+      gomod
+      gosum
+      gowork
       html
+      java
+      javadoc
       javascript
       json
       lua
@@ -39,6 +45,7 @@ let
       query
       regex
       rust
+      sql
       toml
       tsx
       typescript
@@ -72,6 +79,7 @@ in
           bufferline-nvim
           which-key-nvim
           render-markdown-nvim
+          live-preview-nvim
           nvim-colorizer-lua
 
           # 文件浏览、搜索、跳转与会话
@@ -122,6 +130,18 @@ in
     # Python (搭配 base.nix 中的 ruff)
     basedpyright
 
+    # Go (SDK + 官方 LSP + 严格格式化器)
+    go
+    gopls
+    gofumpt
+
+    # Java (与 jdt-language-server 共用 jdk25，内置格式化与诊断，避免多份 JDK 冗余)
+    jdk25
+    jdt-language-server
+
+    # TypeScript / JavaScript
+    typescript-language-server
+
     # Nix (编辑本仓库 nixos-config 专用)
     nil
     nixfmt
@@ -134,6 +154,14 @@ in
     bash-language-server
     shfmt
     shellcheck
+
+    # Markdown (Obsidian 风格 Rust PKM LSP，支持双链/标题补全/跨文档跳转)
+    markdown-oxide
+
+    # CMake / Docker / SQL
+    neocmakelsp
+    dockerfile-language-server
+    sqls
 
     # 通用配置文件与前端格式
     taplo                        # TOML LSP + 格式化

@@ -71,7 +71,7 @@
 │   ├── default.nix                   # 通用模块统一入口
 │   ├── base.nix                      # Nix 定时优化/GC、切换 Diff、引导超时、ZRAM、用户与基础开发包
 │   ├── terminal.nix                  # Bash 补全与历史、Starship、fzf、zoxide 与 Rust CLI 套件
-│   ├── neovim.nix                    # 声明式 Neovim IDE（31 门 Treesitter、Blink.cmp、全栈 LSP/格式化、LazyGit）
+│   ├── neovim.nix                    # 声明式 Neovim IDE（38 门 Treesitter、Obsidian Markdown 预览、19 个全栈 LSP、LazyGit）
 │   ├── graphics.nix                  # 通用图形栈与 autorandr 外接显示器管理
 │   ├── input.nix                     # 美式 US 键盘与控制台键位
 │   ├── peripherals.nix               # 个人随身外设适配（2.4G 鼠标接收器防休眠与输入过滤）

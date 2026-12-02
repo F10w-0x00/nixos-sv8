@@ -126,20 +126,79 @@ vim.lsp.config("lua_ls", {
   },
 })
 
--- ── 6. 统一激活全部声明式内置 LSP 服务器 ────────
+vim.lsp.config("gopls", {
+  settings = {
+    gopls = {
+      gofumpt = true,
+      staticcheck = true,
+      completeUnimported = true,
+      usePlaceholders = true,
+      analyses = {
+        unusedparams = true,
+        shadow = true,
+      },
+      hints = {
+        assignVariableTypes = true,
+        compositeLiteralFields = true,
+        constantValues = true,
+        functionTypeParameters = true,
+        parameterNames = true,
+        rangeVariableTypes = true,
+      },
+    },
+  },
+})
+
+vim.lsp.config("ts_ls", {
+  settings = {
+    typescript = {
+      inlayHints = {
+        includeInlayParameterNameHints = "all",
+        includeInlayFunctionParameterTypeHints = true,
+        includeInlayVariableTypeHints = true,
+        includeInlayFunctionLikeReturnTypeHints = true,
+      },
+    },
+    javascript = {
+      inlayHints = {
+        includeInlayParameterNameHints = "all",
+        includeInlayFunctionParameterTypeHints = true,
+        includeInlayVariableTypeHints = true,
+      },
+    },
+  },
+})
+
+-- Markdown-Oxide (Obsidian 风格 PKM LSP)：开启文件监听动态注册以实时索引双链与标题
+vim.lsp.config("markdown_oxide", {
+  capabilities = vim.tbl_deep_extend("force", capabilities, {
+    workspace = {
+      didChangeWatchedFiles = { dynamicRegistration = true },
+    },
+  }),
+})
+
+-- ── 6. 统一激活全部声明式内置 LSP 服务器 (19 门语言/格式) ──
 vim.lsp.enable({
-  "clangd",        -- C / C++
-  "rust_analyzer", -- Rust
-  "basedpyright",  -- Python 类型检查与跳转
-  "ruff",          -- Python 极速 Linter 与自动修复
-  "nil_ls",        -- Nix (NixOS 配置专用)
-  "lua_ls",        -- Lua (Neovim 配置专用)
-  "bashls",        -- Bash / Shell (集成 ShellCheck)
-  "jsonls",        -- JSON / JSONC
-  "yamlls",        -- YAML
-  "taplo",         -- TOML (Alacritty / Cargo / pyproject)
-  "html",          -- HTML
-  "cssls",         -- CSS
+  "clangd",         -- C / C++
+  "rust_analyzer",  -- Rust
+  "basedpyright",   -- Python 类型检查与跳转
+  "ruff",           -- Python 极速 Linter 与自动修复
+  "gopls",          -- Go
+  "jdtls",          -- Java (Eclipse JDT.LS)
+  "ts_ls",          -- TypeScript / JavaScript
+  "nil_ls",         -- Nix (NixOS 配置专用)
+  "lua_ls",         -- Lua (Neovim 配置专用)
+  "bashls",         -- Bash / Shell (集成 ShellCheck)
+  "neocmake",       -- CMake
+  "dockerls",       -- Dockerfile
+  "sqls",           -- SQL
+  "markdown_oxide", -- Markdown (Obsidian 双链/标题跳转/反向链接)
+  "jsonls",         -- JSON / JSONC
+  "yamlls",         -- YAML
+  "taplo",          -- TOML (Alacritty / Cargo / pyproject)
+  "html",           -- HTML
+  "cssls",          -- CSS
 })
 
 -- ── 7. Trouble.nvim VS Code 同款底部问题与诊断面板 ──

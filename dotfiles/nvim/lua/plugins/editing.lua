@@ -8,6 +8,7 @@ conform.setup({
     c = { "clang-format" },
     cpp = { "clang-format" },
     rust = { "rustfmt" },
+    go = { "gofumpt" },
     python = { "ruff_organize_imports", "ruff_format" },
     nix = { "nixfmt" },
     lua = { "stylua" },
