@@ -37,7 +37,7 @@
 
   services.udisks2.enable = true; # 存储设备管理守护进程
 
-  # 统一默认浏览器与 PDF 阅读关联至 Google Chrome，Office 文档关联至 ONLYOFFICE
+  # 统一默认浏览器与 PDF 阅读关联至 Google Chrome，Office 文档关联至 ONLYOFFICE，邮件关联至 Thunderbird，本地音频关联至 Tauon
   xdg.mime.defaultApplications = {
     "text/html" = "google-chrome.desktop";
     "x-scheme-handler/http" = "google-chrome.desktop";
@@ -45,6 +45,20 @@
     "x-scheme-handler/about" = "google-chrome.desktop";
     "x-scheme-handler/unknown" = "google-chrome.desktop";
     "application/pdf" = "google-chrome.desktop";
+    "x-scheme-handler/mailto" = "thunderbird.desktop";
+    "message/rfc822" = "thunderbird.desktop";
+    "audio/flac" = "tauonmb.desktop";
+    "audio/x-flac" = "tauonmb.desktop";
+    "audio/mpeg" = "tauonmb.desktop";
+    "audio/mp4" = "tauonmb.desktop";
+    "audio/x-m4a" = "tauonmb.desktop";
+    "audio/ogg" = "tauonmb.desktop";
+    "audio/opus" = "tauonmb.desktop";
+    "audio/aac" = "tauonmb.desktop";
+    "audio/wav" = "tauonmb.desktop";
+    "audio/x-wav" = "tauonmb.desktop";
+    "audio/x-wavpack" = "tauonmb.desktop";
+    "audio/x-ape" = "tauonmb.desktop";
     "application/msword" = "onlyoffice-desktopeditors.desktop";
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document" =
       "onlyoffice-desktopeditors.desktop";
@@ -69,6 +83,12 @@
   programs.localsend = {
     enable = true;
     openFirewall = true;
+  };
+
+  # 开源全协议邮件客户端（支持 IMAP/POP3/SMTP、OAuth2、原生 Exchange EWS 与 Microsoft 365 Graph API）
+  programs.thunderbird = {
+    enable = true;
+    languagePacks = [ "zh-CN" ];
   };
 
   # ── 5. 网络代理 (Clash Verge Rev，常驻系统代理服务) ────────
@@ -102,6 +122,7 @@
         thumbfast # 进度条悬停实时缩略图预览
       ];
     })
+    tauon # 现代本地音乐播放器（自动识别内嵌歌词 / .lrc 同步滚动、无损音频与 MPRIS2）
     ayugram-desktop # Telegram 增强型桌面客户端
     anki # 记忆卡片学习软件
     qbittorrent-enhanced # 增强版 BT 下载客户端

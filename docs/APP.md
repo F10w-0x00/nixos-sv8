@@ -23,6 +23,8 @@
 | **`google-chrome`** | 全局默认浏览器兼默认 PDF 阅读器 | `Super + p` → `google-chrome` | [modules/base.nix](../modules/base.nix) · MIME: [modules/services.nix](../modules/services.nix) |
 | **`onlyoffice-desktopeditors`** | 开源办公套件（原生 OOXML 引擎，高保真查看/编辑 `.docx`/`.doc`/`.xlsx`/`.pptx`，内置中文宋体及 Office 度量兼容字体） | `Super + p` → `onlyoffice-desktopeditors` 或文件关联 | [modules/services.nix](../modules/services.nix) · 字体: [modules/fonts-ime.nix](../modules/fonts-ime.nix) |
 | **`mpv`** (`uosc` + `thumbfast`) | 极简音视频播放器，VA-API 硬件解码，含现代悬浮控制条与进度条缩略图 | `mpv <文件>` 或文件关联 | [modules/services.nix](../modules/services.nix) · [mpv.conf](../dotfiles/mpv/mpv.conf) · [input.conf](../dotfiles/mpv/input.conf) |
+| **`tauon`** (`Tauon Music Box`) | 现代本地音乐播放器（自动识别内嵌歌词与 `.lrc` 同步滚动、`F5` 沉浸歌词视图、无损音频与 MPRIS2） | `Super + p` → `tauon` 或音频文件关联 | [modules/services.nix](../modules/services.nix) |
+| **`thunderbird`** | 全协议开源邮件客户端（IMAP/POP3/SMTP、OAuth2、原生 Exchange EWS 与 Microsoft 365 Graph API，预置简体中文语言包） | `Super + p` → `thunderbird` 或 `mailto:` 关联 | [modules/services.nix](../modules/services.nix) |
 | **`pcmanfm`** | 轻量级图形文件管理器 | `Super + p` → `pcmanfm` | [modules/services.nix](../modules/services.nix) |
 | **`ayugram-desktop`** | Telegram 增强型桌面客户端 | `Super + p` → `ayugram-desktop` | [modules/services.nix](../modules/services.nix) |
 | **`anki`** | 间隔重复记忆卡片学习软件 | `Super + p` → `anki` | [modules/services.nix](../modules/services.nix) |
