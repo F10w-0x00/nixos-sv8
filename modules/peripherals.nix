@@ -1,15 +1,13 @@
-# modules/peripherals.nix — 个人随身外设适配（2.4G 无线鼠标接收器）
-# 独立于主机硬件层，换机插同一只外设时仍可复用；不需要时可在 modules/default.nix 移除
+# 个人随身外设适配（YICHIP 2.4G 无线鼠标接收器，ADR-06）
 { ... }:
 
 {
-  # ── 1. 2.4G 鼠标接收器防休眠（TLP 统一托管，避免与手写 udev 规则重复） ──
+  # 显式排除 2.4G 鼠标接收器免于 USB 自动休眠
   services.tlp.settings = {
-    USB_DENYLIST = "3151:3020"; # 锁定 2.4G 鼠标接收器，防止休眠丢帧
+    USB_DENYLIST = [ "3151:3020" ];
   };
 
-  # ── 2. X11 输入设备冲突过滤 ──────────────────
-  # 屏蔽 2.4G 接收器附带的多媒体通道被 evdev 误判为第二鼠标，消除双指针焦点争抢导致的瞬间停滞
+  # ADR-06: 接收器副接口 (/dev/input/event4) 上报 REL_HWHEEL/ABS_VOLUME 轴，在 Xorg 中忽略以防幽灵指针输入
   services.xserver.extraConfig = ''
     Section "InputClass"
       Identifier "YICHIP Consumer Control Ignore Pointer"

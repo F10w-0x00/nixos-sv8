@@ -1,11 +1,6 @@
 # modules/base.nix — 基础系统与包管理器设置
-# 包含：Nix 设置、引导加载器、通用固件、存储维护、时区语言、用户与基础工具
 { config, pkgs, ... }:
 
-let
-  # 引导菜单保留代数上限（防止 /boot 分区被旧内核撑满）
-  bootLimit = 3;
-in
 {
   # ── 1. Nix 包管理器与 Flakes ──────────────────
   nix.settings = {
@@ -15,13 +10,13 @@ in
     ];
   };
 
-  # 每周后台自动硬链接去重，避免每次 rebuild 同步扫盘拖慢构建速度
+  # 每周后台硬链接去重，避免每次 rebuild 同步扫盘拖慢构建
   nix.optimise = {
     automatic = true;
     dates = [ "weekly" ];
   };
 
-  # 切换系统代数时自动输出包版本变更 Diff（零第三方依赖）
+  # 切换代数时自动输出闭包包版本 Diff（零第三方依赖）
   system.activationScripts.diff = {
     supportsDryActivation = true;
     text = ''
@@ -33,7 +28,6 @@ in
     '';
   };
 
-  # 定期自动清理超过 7 天的旧包与构建缓存
   nix.gc = {
     automatic = true;
     dates = "weekly";
@@ -42,28 +36,31 @@ in
 
   # ── 2. 引导加载器 ────────────────────────────
   boot.loader = {
-    timeout = 1; # 缩短引导等待（开机按空格/方向键仍可呼出菜单）
+    timeout = 1; # 缩短等待，开机按空格/方向键仍可呼出菜单
     systemd-boot = {
       enable = true;
-      configurationLimit = bootLimit;
+      configurationLimit = 3; # 防止 /boot 被旧内核撑满
     };
-    efi.canTouchEfiVariables = true; # 允许向主板 NVRAM 注册启动项
+    efi.canTouchEfiVariables = true;
   };
 
-  # ── 3. 通用固件与存储优化 ────────────────────
-  # 启用通用可再分发固件（现代笔记本无线网卡、蓝牙等通用硬件必需）
+  # ── 3. 通用固件与 ZRAM 内存调度 ───────────────
+  # ADR-07: 上游 all-firmware.nix 默认 false，显式开启确保未导入 not-detected.nix 的 hosts/template 仍具通用固件支持
   hardware.enableRedistributableFirmware = true;
 
-  # 启用 ZRAM 压缩内存交换，避免磁盘磨损并提升系统响应
+  # ZRAM 无磁盘磨损且空闲零占用；100% 为未压缩逻辑上限（zstd ~3:1 下物理上限约 5 GiB）
+  # （定期 SSD TRIM 由 NixOS 上游 services.fstrim 默认 enable = true / weekly 自动提供）
   zramSwap = {
     enable = true;
-    memoryPercent = 50; # 使用最多 50% 内存作为动态压缩 swap
+    memoryPercent = 100;
   };
 
-  # 每周对固态硬盘执行 TRIM 清理，延长写入寿命
-  services.fstrim = {
-    enable = true;
-    interval = "weekly";
+  # 针对纯 ZRAM 交换（无磁盘 swap）的内核 VM 调优：消除机械盘预读浪费并减少冷页换出抖动
+  boot.kernel.sysctl = {
+    "vm.page-cluster" = 0; # ZRAM 无寻道开销，关闭 2^3=8 页预读避免白解压 7 个无关页
+    "vm.swappiness" = 150; # 高压时优先压缩冷匿名页入 ZRAM，保护热文件页缓存免于 SATA 重读
+    "vm.watermark_boost_factor" = 0; # 禁用内存碎片突增水位提升，避免 kswapd 过早抖动
+    "vm.watermark_scale_factor" = 125; # 预留约 1.25% 异步回收缓冲，降低直接回收卡顿
   };
 
   # ── 4. 时区与语言环境 ────────────────────────
@@ -135,36 +132,36 @@ in
     tree
     btop
     fastfetch
-    gcc  #C
+    gcc # C
     gdb
     gnumake
     cmake
-    cargo  #Rust
+    cargo # Rust
     rustc
-    python3  #Python
-    uv  #Python 现代包与虚拟环境管理
-    ruff  #Python 极速 linter 与代码格式化
-    go  #Go 语言工具链 (go / gofmt)
-    (maven.override { jdk_headless = jdk25; })  #Java Maven 构建工具（共用 jdk25）
-    gradle_9  #Java Gradle 9 构建工具（原生共用 jdk25）
-    nodejs  #JavaScript / Node.js 运行时 (node / npm / npx)
-    pnpm  #现代高速 JS/TS 包管理器
-    typescript  #TypeScript 编译器 (tsc)
-    tsx  #直接运行 TypeScript 文件 (tsx app.ts)
+    python3 # Python
+    uv # Python 现代包与虚拟环境管理
+    ruff # Python 极速 linter 与代码格式化
+    go # Go 语言工具链 (go / gofmt)
+    (maven.override { jdk_headless = jdk25; }) # Java Maven 构建工具（共用 jdk25）
+    gradle_9 # Java Gradle 9 构建工具（原生共用 jdk25）
+    nodejs # JavaScript / Node.js 运行时 (node / npm / npx)
+    pnpm # 现代高速 JS/TS 包管理器
+    typescript # TypeScript 编译器 (tsc)
+    tsx # 直接运行 TypeScript 文件 (tsx app.ts)
     alacritty
     # neovim 已移交 modules/neovim.nix 通过 programs.neovim 声明式定制
     vscode
     google-chrome
   ];
 
-  # ── 7. PKI 证书安全与吊销黑名单 ────────────────
-  # 剔除 eMudhra (emSign) 根证书（Mozilla NSS 已在上游移除 C1/C3/G3，保留 G1 在黑名单中以防 TLS 伪造）
+  # ── 7. PKI 证书安全黑名单（ADR-07） ──────────
+  # 锁定 nixpkgs 的 nss-cacert-3.131.1 仍默认信任 emSign Root CA - G1，显式拉黑防 TLS 伪造
   security.pki.caCertificateBlacklist = [
     "emSign Root CA - G1"
   ];
 
   # ── 8. 快速安全关机超时保护 ──────────────────
-  # 将系统/用户服务停机等待上限从默认 90s 收紧至 10s / 5s，杜绝个别卡死进程拖慢关机
+  # 将停机/设备等待上限从默认 90s 收紧至 10s / 5s，防个别卡死进程拖慢关机
   systemd.settings.Manager = {
     DefaultTimeoutStopSec = "10s";
     DefaultDeviceTimeoutSec = "10s";

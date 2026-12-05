@@ -37,48 +37,47 @@ echo "=========================================================="
 
 SAMPLES=()
 
-for i in $(seq 1 "$COUNT"); do
+for ((i = 1; i <= COUNT; i++)); do
   TIMESTAMP=$(date +"%H:%M:%S")
-  
+
   # 优先读取 power_now (µW)，若无则使用 current_now (µA) * voltage_now (µV) / 10^6
   if [ -f "$BAT_DIR/power_now" ]; then
     P_UW=$(cat "$BAT_DIR/power_now")
   elif [ -f "$BAT_DIR/current_now" ] && [ -f "$BAT_DIR/voltage_now" ]; then
     C_UA=$(cat "$BAT_DIR/current_now")
     V_UV=$(cat "$BAT_DIR/voltage_now")
-    P_UW=$(awk "BEGIN { printf \"%.0f\", ($C_UA * $V_UV) / 1000000 }")
+    P_UW=$(awk -v c="$C_UA" -v v="$V_UV" 'BEGIN { printf "%.0f", (c * v) / 1000000 }')
   else
     echo "[$TIMESTAMP] 错误: 无法读取放电功率数据" >&2
     exit 1
   fi
-  
-  P_W=$(awk "BEGIN { printf \"%.3f\", $P_UW / 1000000 }")
+
+  P_W=$(awk -v p="$P_UW" 'BEGIN { printf "%.3f", p / 1000000 }')
   echo "[$TIMESTAMP] 样本 #$i / $COUNT: ${P_W} W"
   SAMPLES+=("$P_UW")
-  
+
   if [ "$i" -lt "$COUNT" ]; then
     sleep "$INTERVAL"
   fi
 done
 
 # 计算中位数与极值
-printf "%s\n" "${SAMPLES[@]}" | sort -n | awk -v count="$COUNT" '
-BEGIN {
-  min = 999999999;
-  max = 0;
-  sum = 0;
-}
+printf "%s\n" "${SAMPLES[@]}" | sort -n | awk '
 {
   arr[NR] = $1;
   sum += $1;
-  if ($1 < min) min = $1;
-  if ($1 > max) max = $1;
+  if (NR == 1 || $1 < min) min = $1;
+  if (NR == 1 || $1 > max) max = $1;
 }
 END {
-  median_idx = int(NR / 2) + 1;
-  median = arr[median_idx];
+  if (NR == 0) exit 1;
+  if (NR % 2 == 1) {
+    median = arr[(NR + 1) / 2];
+  } else {
+    median = (arr[NR / 2] + arr[NR / 2 + 1]) / 2;
+  }
   avg = sum / NR;
-  
+
   printf "\n================ 测量结果统计 ================\n";
   printf "有效样本数 : %d\n", NR;
   printf "中位数功率 : \033[1;32m%.2f W\033[0m (Median)\n", median / 1000000;

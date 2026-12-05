@@ -320,7 +320,7 @@ def main():
     parser.add_argument("--stop-on-ac", action="store_true", help="检测到插回电源时自动停止并生成最终报告")
     parser.add_argument("--duration", type=float, default=0.0, help="最长记录秒数 (0 表示不限时)")
     parser.add_argument("--out-dir", default=os.path.expanduser("~/power-logs"), help="日志与报告输出目录")
-    parser.add_argument("--pid-file", default="/tmp/power-profile.pid", help="PID 文件路径")
+    parser.add_argument("--pid-file", default=str(Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "power-profile.pid"), help="PID 文件路径")
     args = parser.parse_args()
 
     signal.signal(signal.SIGTERM, handle_signal)
