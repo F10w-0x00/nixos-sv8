@@ -50,15 +50,17 @@
 
 系统已在 [modules/virtualisation.nix](../modules/virtualisation.nix) 中固化了完整支持（`libvirtd` 已设为 `onBoot = "ignore"` + Socket 按需拉起，开机零拖慢，打开 `virt-manager` 或执行 `virsh` 时自动启动）：
 
-1. **确认 VirtIO 驱动光盘软链接**：
-   ```bash
-   ls -la /run/current-system/sw/share/virtio-win/virtio-win.iso
-   ```
-2. **确认主用户已加入 `libvirtd` 组**：
+1. **确认主用户已加入 `libvirtd` 组**：
    ```bash
    groups | grep libvirtd
    ```
    > 若当前终端刚配置完尚未生效，可执行一次 `newgrp libvirtd` 立即获得免 root 提权权限。
+2. **按需准备 `virtio-win.iso` 驱动光盘**（为避免每次系统更新重复下载 ~840MB 镜像与解压 1.5GB，本仓库不再常驻内置 `virtio-win`）：
+   - 方式 A（通过 Nix 临时拉取并打印路径，用完随 GC 自动回收）：
+     ```bash
+     nix build --no-link --print-out-paths nixpkgs#virtio-win.src
+     ```
+   - 方式 B：直接从 Fedora 官方归档下载最新 `virtio-win.iso` 存至本地 ISO 目录。
 
 ---
 
@@ -97,8 +99,7 @@
 5. **挂载 VirtIO 驱动光盘**：
    - 点击窗口左下角 **“添加硬件” -> “存储”**。
    - 设备类型选择 **`CDROM 设备`**。
-   - 路径浏览选择系统提供的镜像文件：
-     `/run/current-system/sw/share/virtio-win/virtio-win.iso`
+   - 路径浏览选择上面按需准备好的本地 `virtio-win.iso`（或 `nix build --no-link --print-out-paths nixpkgs#virtio-win.src` 返回的 `/nix/store/...-virtio-win.iso` 路径）。
 6. **显示与显卡协议**：
    - **Display Spice**：保持默认 Spice 协议。
    - **Video**：推荐选择 **`QXL`**（若选择 `Virtio`，切勿勾选 3D 加速）。

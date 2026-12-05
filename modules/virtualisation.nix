@@ -1,5 +1,5 @@
 # modules/virtualisation.nix — 硬件虚拟化支持 (KVM + Libvirt + Virt-Manager)
-# 提供硬件级虚拟化加速、UEFI 固件、虚拟 TPM 2.0、Virt-Manager 图形管理器与 VirtIO 驱动
+# 提供硬件级虚拟化加速、UEFI 固件、虚拟 TPM 2.0 与 Virt-Manager 图形管理器
 { lib, pkgs, ... }:
 
 {
@@ -29,15 +29,11 @@
   ];
 
   # ── 5. 虚拟化配套客户端工具 ────────────────────────
+  # 注：不常驻预装 virtio-win（每次上游更新会拉取 ~840MB ISO 并解压 1.5GB）；
+  # 重装 Windows VM 时按需执行 `nix build --no-link --print-out-paths nixpkgs#virtio-win.src` 获取即可
   environment.systemPackages = with pkgs; [
     virt-viewer # SPICE / VNC 客户端
     spice # SPICE 协议核心
     spice-gtk # GTK SPICE 客户端支持库
-    virtio-win # Windows VirtIO 驱动解压目录
-    # 提供直接可挂载的 virtio-win.iso 软链接，位于 /run/current-system/sw/share/virtio-win/virtio-win.iso
-    (runCommand "virtio-win-iso" { } ''
-      mkdir -p $out/share/virtio-win
-      ln -s ${pkgs.virtio-win.src} $out/share/virtio-win/virtio-win.iso
-    '')
   ];
 }

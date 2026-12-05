@@ -53,7 +53,6 @@
 | **`libvirtd` (`qemu_kvm`, `swtpm`)** | KVM 硬件虚拟化与虚拟 TPM 2.0 守护进程 | Socket 按需自动拉起 | [modules/virtualisation.nix](../modules/virtualisation.nix) |
 | **`virt-manager`** | 虚拟机图形控制台 | `Super + p` → `virt-manager` | [modules/virtualisation.nix](../modules/virtualisation.nix) |
 | **`virt-viewer` & `spice`** | 低延迟 SPICE 桌面显示、USB 重定向与双向剪贴板 | 随 Virt-Manager 自动调用 | [modules/virtualisation.nix](../modules/virtualisation.nix) |
-| **`virtio-win`** | Windows VirtIO 驱动光盘（`/run/current-system/sw/share/virtio-win/virtio-win.iso`） | 虚拟机光驱挂载 | [modules/virtualisation.nix](../modules/virtualisation.nix) |
 
 ---
 
@@ -145,3 +144,4 @@
 | **`fwupd` 常驻服务** | 开机扫描耗时 ~10.5s 且 CF-SV8 无 LVFS 固件支持，已设为 `false` | 偶尔需要检查时直接执行 `nix run nixpkgs#fwupd -- get-updates` |
 | **Docker 容器引擎** | 近期无容器使用场景，精简后台守护进程 | 见 [docs/DOCKER.md](DOCKER.md) 第二节按需启用 |
 | **Firefox 浏览器** | 已统一由 Google Chrome 负责网页与 PDF 阅读 | 在 [modules/services.nix](../modules/services.nix) 启用 `programs.firefox.enable = true;` |
+| **`virtio-win` 驱动镜像** | 避免每次 `flake update` 重复拉取 ~840MB ISO 并解压 1.5GB 占用 Store | 重装 Windows 虚拟机时按需执行 `nix build --no-link --print-out-paths nixpkgs#virtio-win.src` 或从 Fedora 直接下载 ISO |

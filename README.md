@@ -81,7 +81,7 @@
 │   ├── fonts-ime.nix                 # Noto CJK 与 JetBrainsMono Nerd Font 字体配置
 │   ├── services.nix                  # 网络、蓝牙、PipeWire、MPV、日常套件、Steam 开关与 OpenSSH
 │   ├── appearance.nix                # Adwaita 24px 低延迟光标与 GTK3/4 暗色统一
-│   └── virtualisation.nix            # KVM、Libvirt（按需 Socket 激活）、Virt-Manager 与 VirtIO
+│   └── virtualisation.nix            # KVM、Libvirt（按需 Socket 激活）与 Virt-Manager
 └── pkgs/
     ├── dwm/config.h                  # DWM 按键绑定、规则与 60Hz 刷新配置
     ├── dmenu/config.h                # dmenu 配色与字体（单一事实来源）
@@ -110,7 +110,7 @@
 | **SSH 远程服务与公钥授权** | [modules/services.nix](modules/services.nix) | `services.openssh`（仅公钥认证）；公钥存于本机 `~/.ssh/authorized_keys`（不入库） |
 | **日常图形应用与 MPV 插件** | [modules/services.nix](modules/services.nix) | `mpv.override`（`uosc` + `thumbfast`）、PCManFM、AyuGram 等 |
 | **MPV 画质、字幕与快捷键** | [dotfiles/mpv/mpv.conf](dotfiles/mpv/mpv.conf) | 软链至 `~/.config/mpv/`（含 `input.conf`） |
-| **KVM 虚拟机（按需 Socket 激活）** | [modules/virtualisation.nix](modules/virtualisation.nix) | `onBoot = "ignore"`、`libvirtd.socket`、VirtIO ISO |
+| **KVM 虚拟机（按需 Socket 激活）** | [modules/virtualisation.nix](modules/virtualisation.nix) | `onBoot = "ignore"`、`libvirtd.socket`、`qemu_kvm` / `swtpm` |
 | **DWM 快捷键、规则与脚本** | [pkgs/dwm/config.h](pkgs/dwm/config.h) | 配套脚本位于 [scripts/dwm/](scripts/dwm/) |
 | **dmenu 与 slstatus 定制** | [pkgs/dmenu/config.h](pkgs/dmenu/config.h) | 状态栏模板见 [pkgs/slstatus/config.h.in](pkgs/slstatus/config.h.in) |
 | **光标主题与 GTK 暗色统一** | [modules/appearance.nix](modules/appearance.nix) | `Adwaita` 24px、`Adwaita-dark` |
