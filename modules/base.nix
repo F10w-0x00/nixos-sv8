@@ -82,7 +82,8 @@ in
   };
 
   # ── 5. 用户与权限 ────────────────────────────
-  users.users.flynn = {
+  users.users.${config.my.user} = {
+    uid = config.my.uid;
     isNormalUser = true;
     description = "Flynn";
     extraGroups = [

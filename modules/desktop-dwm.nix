@@ -83,125 +83,109 @@ let
   };
   customSlstatus = pkgs.slstatus.override {
     conf = pkgs.replaceVars ../pkgs/slstatus/config.h.in {
-      batteryName = config.my.batteryName;
+      batteryName = config.my.hardware.batteryName;
     };
   };
 in
 {
-  # ── 自定义通用配置选项 ───────────────────────
-  options.my = {
-    batteryName = lib.mkOption {
-      type = lib.types.str;
-      default = "BAT0";
-      description = "电池设备名称，用于 slstatus 状态栏显示";
-    };
-    wifiInterface = lib.mkOption {
-      type = lib.types.str;
-      default = "wlan0";
-      description = "主无线网卡接口名称（主机硬件元信息；顶栏现由事件驱动 wifi-watch 自动识别全接口）";
-    };
+  # ── 1. 显示与 DPI 设置 ────────────────────────
+  services.xserver = {
+    enable = true;
+    dpi = lib.mkDefault 96;
   };
 
-  config = {
-    # ── 1. 显示与 DPI 设置 ────────────────────────
-    services.xserver = {
-      enable = true;
-      dpi = lib.mkDefault 96;
-    };
+  # ── 2. TTY 自动登录与 startx ────────────────
+  services.getty.autologinUser = config.my.user;
 
-    # ── 2. TTY 自动登录与 startx ────────────────
-    services.getty.autologinUser = "flynn";
+  # 登录 tty1 时自动启动 X11 会话，其余 tty 保持纯终端用于排障
+  environment.loginShellInit = ''
+    if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+      exec startx
+    fi
+  '';
 
-    # 登录 tty1 时自动启动 X11 会话，其余 tty 保持纯终端用于排障
-    environment.loginShellInit = ''
-      if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
-        exec startx
-      fi
+  services.xserver.displayManager.startx = {
+    enable = true;
+    generateScript = true;
+    extraCommands = ''
+      # 导出环境变量给 systemd 用户服务与 D-Bus
+      export XDG_CURRENT_DESKTOP=dwm
+      systemctl --user import-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
+      ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
+
+      # 设定全局渲染 DPI
+      echo "Xft.dpi: ${toString targetDpi}" | ${pkgs.xrdb}/bin/xrdb -merge -
+
+      # 默认光标形状
+      ${pkgs.xsetroot}/bin/xsetroot -cursor_name left_ptr &
+
+      # 加载自包含壁纸
+      ${pkgs.feh}/bin/feh --bg-fill ${wallpaperPath} &
+
+      # 桌面通知守护进程
+      ${pkgs.dunst}/bin/dunst &
+
+      # 空闲与休眠自动锁屏联动 (slock)
+      ${pkgs.xss-lock}/bin/xss-lock --transfer-sleep-lock -- ${pkgs.slock}/bin/slock &
+
+      # 可移动存储设备自动挂载
+      ${pkgs.udiskie}/bin/udiskie --no-notify &
+
+      # 初始化零空转状态栏缓存（事件驱动音量/网络监听 + 计时器初态）
+      ${speedrunTimerScript}/bin/speedrun-timer init
+      ${volumeWatchScript}/bin/volume-watch &
+      ${wifiWatchScript}/bin/wifi-watch &
+
+      # 启动顶部状态栏（全原生 C 零 fork 轮询）
+      ${customSlstatus}/bin/slstatus &
     '';
-
-    services.xserver.displayManager.startx = {
-      enable = true;
-      generateScript = true;
-      extraCommands = ''
-        # 导出环境变量给 systemd 用户服务与 D-Bus
-        export XDG_CURRENT_DESKTOP=dwm
-        systemctl --user import-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
-        ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
-
-        # 设定全局渲染 DPI
-        echo "Xft.dpi: ${toString targetDpi}" | ${pkgs.xrdb}/bin/xrdb -merge -
-
-        # 默认光标形状
-        ${pkgs.xsetroot}/bin/xsetroot -cursor_name left_ptr &
-
-        # 加载自包含壁纸
-        ${pkgs.feh}/bin/feh --bg-fill ${wallpaperPath} &
-
-        # 桌面通知守护进程
-        ${pkgs.dunst}/bin/dunst &
-
-        # 空闲与休眠自动锁屏联动 (slock)
-        ${pkgs.xss-lock}/bin/xss-lock --transfer-sleep-lock -- ${pkgs.slock}/bin/slock &
-
-        # 可移动存储设备自动挂载
-        ${pkgs.udiskie}/bin/udiskie --no-notify &
-
-        # 初始化零空转状态栏缓存（事件驱动音量/网络监听 + 计时器初态）
-        ${speedrunTimerScript}/bin/speedrun-timer init
-        ${volumeWatchScript}/bin/volume-watch &
-        ${wifiWatchScript}/bin/wifi-watch &
-
-        # 启动顶部状态栏（全原生 C 零 fork 轮询）
-        ${customSlstatus}/bin/slstatus &
-      '';
-    };
-
-    # ── 3. DWM 窗口管理器 ────────────────────────
-    services.xserver.windowManager.dwm = {
-      enable = true;
-      package = customDwm;
-    };
-
-    # ── 4. 极简 VSync 合成器 (picom) ─────────────
-    # 仅保留 VSync 防撕裂，关闭阴影/动画/透明，保持最低延迟与功耗
-    services.picom = {
-      enable = true;
-      backend = "glx";
-      vSync = true;
-      shadow = false;
-      fade = false;
-      activeOpacity = 1.0;
-      inactiveOpacity = 1.0;
-      settings = {
-        use-damage = true;
-        unredir-if-possible = true;
-      };
-    };
-
-    programs.slock.enable = true;
-
-    environment.systemPackages = with pkgs; [
-      getVolumeScript
-      volumeWatchScript
-      wifiWatchScript
-      screenshotScript
-      speedrunTimerScript
-      speedrunTimerMenu
-      timerAlias
-      customDmenu
-      customSlstatus
-      brightnessctl
-      maim
-      satty
-      xclip
-      feh
-      dunst
-      libnotify
-      xss-lock
-      udiskie
-      xsetroot
-      xrdb
-      xev
-    ];
   };
+
+  # ── 3. DWM 窗口管理器 ────────────────────────
+  services.xserver.windowManager.dwm = {
+    enable = true;
+    package = customDwm;
+  };
+
+  # ── 4. 极简 VSync 合成器 (picom) ─────────────
+  # 仅保留 VSync 防撕裂，关闭阴影/动画/透明，保持最低延迟与功耗
+  services.picom = {
+    enable = true;
+    backend = "glx";
+    vSync = true;
+    shadow = false;
+    fade = false;
+    activeOpacity = 1.0;
+    inactiveOpacity = 1.0;
+    settings = {
+      use-damage = true;
+      unredir-if-possible = true;
+    };
+  };
+
+  programs.slock.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    getVolumeScript
+    volumeWatchScript
+    wifiWatchScript
+    screenshotScript
+    speedrunTimerScript
+    speedrunTimerMenu
+    timerAlias
+    customDmenu
+    customSlstatus
+    brightnessctl
+    maim
+    satty
+    xclip
+    feh
+    dunst
+    libnotify
+    xss-lock
+    udiskie
+    xsetroot
+    xrdb
+    xev
+  ];
 }

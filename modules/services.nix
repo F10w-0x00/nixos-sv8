@@ -3,9 +3,6 @@
 { config, pkgs, lib, ... }:
 
 {
-  options.my.gaming.enable = lib.mkEnableOption "Steam 原生游戏运行环境";
-
-  config = {
   # ── 1. 网络与蓝牙 ────────────────────────────
   networking.networkmanager.enable = true;
 
@@ -153,6 +150,5 @@
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
     };
-  };
   };
 }

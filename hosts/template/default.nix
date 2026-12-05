@@ -1,12 +1,11 @@
-# hosts/template/default.nix — 新电脑快速接入模板
-# 本文件仅导入通用模块与硬件扫描配置；严禁在此处或 modules/ 中存放任何本机特有配置
+# hosts/template/default.nix — 新机接入模板（兼作 modules/ 硬件隔离求值门禁）
 { ... }:
 
 {
   imports = [
     ./hardware-configuration.nix
     ../../modules
-    # 本机特有配置（如特定显卡驱动、微码、专有触摸板等）请新建 ./<hostname>.nix 并在此处 import
+    # 本机专有硬件配置新建 ./<hostname>.nix 后在此导入（H0 隔离原则）
   ];
 
   networking.hostName = "template";

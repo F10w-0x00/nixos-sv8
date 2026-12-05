@@ -1,6 +1,6 @@
 # modules/virtualisation.nix — 硬件虚拟化支持 (KVM + Libvirt + Virt-Manager)
 # 提供硬件级虚拟化加速、UEFI 固件、虚拟 TPM 2.0 与 Virt-Manager 图形管理器
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   # ── 1. Libvirt 与 QEMU / KVM 守护进程（按需 Socket 激活，不拖慢开机） ──
@@ -24,7 +24,7 @@
 
   # ── 4. 用户组权限 ──────────────────────────────────
   # 赋予主用户管理虚拟机权限（免 sudo 启动与管理 KVM 虚拟机）
-  users.users.flynn.extraGroups = [
+  users.users.${config.my.user}.extraGroups = [
     "libvirtd"
   ];
 

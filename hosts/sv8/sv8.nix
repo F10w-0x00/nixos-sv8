@@ -142,29 +142,20 @@ in
     RebootWatchdogSec = "0s";
   };
 
-  # ── 6. 状态栏硬件节点名称 ────────────────────
-  # [SV8] 松下主板 ACPI 固件将机身电池命名为 BAT1（通用机型通常为 BAT0）
-  my.batteryName = "BAT1";
-  # [SV8] Intel 无线网卡接口名称（供 slstatus 原生 wifi_essid 读取）
-  my.wifiInterface = "wlo1";
-
-  # ── 7. 内置光驱 (DVD+R 刻录支持) ─────────────
+  # ── 6. 内置光驱 (DVD+R 刻录支持) ─────────────
   # [SV8] 松下 CF-SV8 内置 9.5mm 超薄 SATA 刻录光驱 (HL-DT-ST DVDRAM GUD0N)
   # 赋予主用户直接免提权读写光驱设备 (/dev/sr0) 权限
-  users.users.flynn.extraGroups = [ "cdrom" ];
+  users.users.${config.my.user}.extraGroups = [ "cdrom" ];
 
-  # ── 8. 本机特有硬件配套工具 ──────────────────
+  # ── 7. 本机特有硬件配套工具 ──────────────────
   # [SV8] 集中声明本机硬件专属工具（遵循 Nix 属性名唯一性语法要求）
   environment.systemPackages = with pkgs; [
     # §4 松下圆盘触摸板调试工具 (synclient / xinput)
     xf86-input-synaptics
     xinput
-    # §7 内置光驱免提权刻录工具集 (growisofs / cdrkit / xorriso)
+    # §6 内置光驱免提权刻录工具集 (growisofs / cdrkit / xorriso)
     dvdplusrwtools
     cdrkit # 原生提供 mkisofs 与 genisoimage，供 growisofs 实时打包目录直刻
     xorriso
   ];
-
-  # ── 9. 本机按需启用的可选功能模块 ─────────────
-  my.gaming.enable = true;
 }
