@@ -5,6 +5,7 @@
   imports = [
     ./options.nix
     ./base.nix
+    ./dev.nix
     ./terminal.nix
     ./neovim.nix
     ./graphics.nix
@@ -12,8 +13,9 @@
     ./peripherals.nix
     ./power.nix
     ./desktop-dwm.nix
-    ./fonts-ime.nix
+    ./fonts.nix
     ./services.nix
+    ./apps.nix
     ./appearance.nix
     ./virtualisation.nix
   ];

@@ -88,6 +88,7 @@
 
   # ── 4. Rust 现代 CLI 效率套件 ─────────────────
   environment.systemPackages = with pkgs; [
+    alacritty
     fzf
     ripgrep # rg: 极速递归全文搜索
     fd      # fd: 极速文件查找
