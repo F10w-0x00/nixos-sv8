@@ -144,6 +144,6 @@
 | :--- | :--- | :--- |
 | **Yuzu EA-4176 + `appimage-run`** | Switch 模拟在 SV8 10W 静音墙下负载过重，已迁至性能更强的主机；移除后释放 21GB+ 磁盘空间 | 无需在 SV8 恢复 |
 | **`fwupd` 常驻服务** | 开机扫描耗时 ~10.5s 且 CF-SV8 无 LVFS 固件支持，默认保持关闭 | 偶尔需要检查时直接执行 `nix run nixpkgs#fwupd -- get-updates` |
-| **Docker 容器引擎** | 近期无容器使用场景，精简后台守护进程 | 见 [docs/DOCKER.md](DOCKER.md) 第二节按需启用 |
+| **Docker 容器引擎** | 近期无容器使用场景，精简后台守护进程 | 在 [modules/virtualisation.nix](../modules/virtualisation.nix) 启用 `virtualisation.docker.enable = true;` 并将用户加入 `docker` 组 |
 | **Firefox 浏览器** | 已统一由 Google Chrome 负责网页与 PDF 阅读 | 在 [modules/apps.nix](../modules/apps.nix) 启用 `programs.firefox.enable = true;` |
 | **`virtio-win` 驱动镜像** | 避免每次 `flake update` 重复拉取 ~840MB ISO 并解压 1.5GB 占用 Store | 重装 Windows 虚拟机时按需执行 `nix build --no-link --print-out-paths nixpkgs#virtio-win.src` 或从 Fedora 直接下载 ISO |

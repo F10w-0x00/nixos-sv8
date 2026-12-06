@@ -24,7 +24,6 @@
 | **[docs/PYTHON.md](docs/PYTHON.md)** | Python 三层开发工作流（`uv` + `ruff` + `direnv` + VS Code） |
 | **[docs/VIRTUALIZATION.md](docs/VIRTUALIZATION.md)** | KVM + Libvirt + Virt-Manager 与 Windows 虚拟机完整指南 |
 | **[docs/DVD-BURNING.md](docs/DVD-BURNING.md)** | 内置光驱 DVD+R 免提权刻录、防休眠与校验指南 |
-| **[docs/DOCKER.md](docs/DOCKER.md)** | Docker 容器引擎按需启用与常用命令速查 |
 | **[CHECKLIST.md](CHECKLIST.md)** / **[NOTES.md](NOTES.md)** | 工程准则与验收门禁、硬件实测基线与切斯特顿栅栏架构决策录 (ADRs) |
 
 ---
