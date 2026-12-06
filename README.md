@@ -21,6 +21,7 @@
 | **[docs/APP.md](docs/APP.md)** | 系统全量软件清单、职责定位、启动方式与模块映射 |
 | **[docs/NEOVIM.md](docs/NEOVIM.md)** | 声明式 Neovim 专业 IDE 新手全指南（4 大模式、文本对象、LSP/补全/Git 快捷键与 7 天上手路线） |
 | **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)** | DWM 快捷键、Fn 热键、松下圆盘手势、终端效率技巧、MPV 与蓝牙/Wi-Fi 手册 |
+| **[docs/IME.md](docs/IME.md)** | Fcitx5 中文输入法快捷键、进阶技巧、GUI 微调、Neovim 联动与排障手册 |
 | **[docs/PYTHON.md](docs/PYTHON.md)** | Python 三层开发工作流（`uv` + `ruff` + `direnv` + VS Code） |
 | **[docs/VIRTUALIZATION.md](docs/VIRTUALIZATION.md)** | KVM + Libvirt + Virt-Manager 与 Windows 虚拟机完整指南 |
 | **[docs/DVD-BURNING.md](docs/DVD-BURNING.md)** | 内置光驱 DVD+R 免提权刻录、防休眠与校验指南 |

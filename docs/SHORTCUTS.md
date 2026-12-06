@@ -26,7 +26,7 @@
 | :--- | :--- | :--- |
 | `Super + Shift + Return` | 打开终端 | 启动 Alacritty（Catppuccin Mocha 配色，12px 边距） |
 | `Super + p` | 应用启动器 | 呼出顶部 `dmenu`，忽略大小写搜索应用回车启动 |
-| `Ctrl + Space` | 中英文输入法切换 | 切换 Fcitx5 英文 / 拼音（各窗口独立状态，Neovim 按 `Esc` 退回 Normal 自动切英；`fcitx5-configtool` 可图形微调） |
+| `Ctrl + Space` | 中英文输入法切换 | 切换 Fcitx5 英文 / 拼音（各窗口独立状态，Neovim 按 `Esc` 自动切英；完整技巧与 GUI 微调见 [docs/IME.md](IME.md)） |
 | `Super + s` | 计时器选单 | 呼出 `speedrun-timer-menu` 单行菜单（Speedrun / 1h / 2h / 4h / Pause / Reset），也可直接敲如 `25m` |
 | `Super + Shift + s` | 计时器暂停 / 继续 | 执行 `speedrun-timer toggle`，全局一键切换跑表或倒计时的暂停与继续 |
 | `Super + Shift + l` | 立即锁屏 | 启动 `slock` 黑屏锁屏，盲打用户密码回车解锁 |
