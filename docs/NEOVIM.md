@@ -24,8 +24,14 @@
   - [8. 内置终端、会话恢复与界面开关](#8-内置终端会话恢复与界面开关)
   - [9. 像 Obsidian 一样实时阅览 Markdown（双模式）](#9-像-obsidian-一样实时阅览-markdown双模式)
 - [五、 预装全栈语言支持清单（开箱即用）](#五-预装全栈语言支持清单开箱即用)
-- [六、 新手 7 天零痛苦上手路线与实战演练](#六-新手-7-天零痛苦上手路线与实战演练)
-- [七、 配置文件地图、个性化修改与排障自检](#七-配置文件地图个性化修改与排障自检)
+- [六、 算法新手 100x 刷题与竞赛工作流（编译运行、样例测试、对拍、调试与冠军级速度）](#六-算法新手-100x-刷题与竞赛工作流编译运行样例测试对拍调试与冠军级速度)
+  - [1. 1 秒开题、极速模板与双屏布局](#1-1-秒开题极速模板与双屏布局)
+  - [2. 一键编译、喂样例与多语言速跑（不离开 Neovim）](#2-一键编译喂样例与多语言速跑不离开-neovim)
+  - [3. 算法新手调试三层降维打击法（dbg / ASan / GDB）](#3-算法新手调试三层降维打击法dbg--asan--gdb)
+  - [4. 100x 冠军杀手锏：暴力对拍（Stress Testing）](#4-100x-冠军杀手锏暴力对拍stress-testing)
+  - [5. 打造 100x 肌肉记忆的 6 个高频冠军习惯](#5-打造-100x-肌肉记忆的-6-个高频冠军习惯)
+- [七、 新手 7 天零痛苦上手路线与实战演练](#七-新手-7-天零痛苦上手路线与实战演练)
+- [八、 配置文件地图、个性化修改与排障自检](#八-配置文件地图个性化修改与排障自检)
 
 ---
 
@@ -34,6 +40,7 @@
 与传统教程需要手动折腾 `lazy.nvim`、`mason.nvim`（在 NixOS 上常因动态链接库缺失报错）不同，本机 Neovim 通过 [modules/neovim.nix](../modules/neovim.nix) 采用 **100% NixOS 声明式预构建**：
 
 - **零网络下载 / 零 Mason 报错**：全部插件、38 门 Treesitter 语法解析器、19 个主流语言服务器 (LSP) 与格式化器均随 `rebuild` 预编译进系统，断网秒开，换新机（`hosts/template`）也能一键复现。
+- **按需延迟加载**：`render-markdown`、`live-preview`、`trouble`、`aerial`、`diffview`、`colorizer` 与 `todo-comments` 均在对应文件类型或首次按键时按需初始化，保持极速启动。
 - **全局视觉统一**：与 Alacritty、Starship、VS Code 统一的 **Catppuccin Mocha** 配色 + **JetBrainsMono Nerd Font** 图标。
 - **现代 IDE 全部能力**：启动仪表盘、左侧文件树、顶部标签栏、底部 LSP 状态栏、吸顶函数名、Rust 极速补全、保存自动格式化、行内 Git 标记、LazyGit 浮窗、Markdown 美化渲染。
 - **保留原生 `vim`**：全局默认 `EDITOR=nvim`，同时保留轻量原生 `vim` 作为系统救援编辑器，互不干扰。
@@ -302,7 +309,7 @@ Neovim 与普通编辑器最大的区别是**分模式操作**——大多数时
 | 语言 / 文件类型 | LSP 语言服务器 | 自动格式化器 | 使用提示 |
 | :--- | :--- | :--- | :--- |
 | **C / C++** | `clangd` (`clang-tools`) | `clang-format` | 使用 CMake 项目时加 `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` 生成 `compile_commands.json`，即可获得精准跨文件跳转 |
-| **Rust** | `rust-analyzer` | `rustfmt` | 保存时自动运行 `clippy` 静态检查，支持丰富内联类型提示 (`Space + u h`) |
+| **Rust** | `rust-analyzer`（集成 `clippy`） | `rustfmt` | 系统已预装 `clippy`，保存时自动静态检查，支持丰富内联类型提示 (`Space + u h`) |
 | **Python** | `basedpyright` + `ruff` | `ruff` (整理 import + 格式化) | 与 [docs/PYTHON.md](PYTHON.md) 的 `uv` 虚拟环境无缝衔接，自动识别项目 `.venv` |
 | **Go** | `gopls`（配套 `go` SDK） | `gofumpt` | 已开启 `staticcheck`、自动补全未导入包、Go 官方真实 Tab 缩进规范与全量内联提示 |
 | **Java** | `jdtls` (`jdt-language-server` + `jdk25`) | `jdtls` 内置格式化 | 自动识别 Maven (`pom.xml`) / Gradle (`build.gradle`) 项目，缓存自动落盘至 `~/.cache/nvim/jdtls` 兼容 NixOS 只读目录 |
@@ -322,7 +329,221 @@ Neovim 与普通编辑器最大的区别是**分模式操作**——大多数时
 
 ---
 
-## 六、 新手 7 天零痛苦上手路线与实战演练
+## 六、 算法新手 100x 刷题与竞赛工作流（编译运行、样例测试、对拍、调试与冠军级速度）
+
+> [!TIP]
+> **零额外插件，开箱即用**：本节涉及的每一个编译器、调试器与工具（`g++`、`gdb`、`diff`、`python3`、`go`、`cargo`/`rustc`/`clippy`、`java`/`javac`、`tsx`）均已在 [modules/dev.nix](../modules/dev.nix) 预装就绪，每一个快捷键均已在本机 `dotfiles/nvim/` 实测生效。
+
+### 1. 1 秒开题、极速模板与双屏布局
+
+1. **创建做题目录并 1 秒进场**：
+   ```bash
+   mkdir -p ~/algo/cf && cd ~/algo/cf
+   nvim sol.cpp
+   ```
+2. **推荐黄金双屏布局（左代码、右样例、浮窗跑测试）**：
+   - 在 `sol.cpp` 按 **`Space + w v`** 竖分屏，输入 `:e in.txt` 粘贴样例输入（再按 `Ctrl + s` 保存）；
+   - 按 **`Ctrl + h`** / **`Ctrl + l`** 在代码和 `in.txt` 间毫秒级切焦点；
+   - 按 **`Ctrl + \`**（或普通模式 **`Space + t t`**）随时呼出 / 隐藏内置浮动终端，手不离键盘跑完直接看结果！
+   - 写代码时 `clangd` / `basedpyright` + `Blink.cmp` 会实时标出语法错误与类型不匹配（不等编译就红线提醒，按 `]e` / `[e` 秒跳报错行，按 `Space + c d` 看完整报错）。
+
+**极简 C++20 竞赛骨架（含条件编译 `dbg` 调试宏，提交 OJ 零改动）：**
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+using i64 = long long;
+
+#ifdef LOCAL
+#define dbg(x) cerr << "[L" << __LINE__ << "] " << #x << " = " << (x) << '\n'
+#else
+#define dbg(x) ((void)0)
+#endif
+
+void solve() {
+    int n;
+    if (!(cin >> n)) return;
+    vector<i64> a(n);
+    for (auto &x : a) cin >> x;
+    dbg(n);
+    // TODO: 写核心逻辑
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int t = 1;
+    // cin >> t; // 多测题取消此行注释
+    while (t--) solve();
+}
+```
+
+**极简 Python 竞赛骨架（高速读入 + `stderr` 调试）：**
+
+```python
+import sys
+input = sys.stdin.readline
+
+def dbg(*args):
+    print("[DBG]", *args, file=sys.stderr)
+
+def solve():
+    n = int(input())
+    a = list(map(int, input().split()))
+    dbg("n =", n)
+    # TODO: 写核心逻辑
+
+if __name__ == "__main__":
+    solve()
+```
+
+---
+
+### 2. 一键编译、喂样例与多语言速跑（不离开 Neovim）
+
+在代码窗口按 **`Ctrl + s`** 保存后，按 **`Ctrl + \`** 呼出浮窗终端（再按 `Ctrl + \` 瞬间隐藏，后台进程与历史记录全部保留；在终端里按 **`Esc` `Esc`** 可切回普通模式用 `k`/`j` 翻长输出或复制报错）。若想固定在底部一直看着输出，也可直接执行 `:split | terminal`。
+
+#### C++20 黄金编译运行命令（本机 `g++` 已验证原生支持 ASan/UBSan）
+```bash
+g++ -std=c++20 -O2 -Wall -Wextra -fsanitize=address,undefined -g -DLOCAL sol.cpp -o sol && ./sol < in.txt
+```
+
+> [!IMPORTANT]
+> **为什么一定要加 `-fsanitize=address,undefined`（ASan + UBSan）？**
+> 算法新手 90% 的诡异 WA / RE 都来自**数组越界、空指针、未初始化访问、有符号 `int` 溢出**。不加它时程序可能悄无声息算出乱码；加上它后，只要踩雷一瞬间直接打印**红字错误类型 + 源码精确行号**，省下 90% 盲猜时间！
+> *(提示：本地测极限大数据运行时间时去掉 `-fsanitize=...` 和 `-DLOCAL`，只留 `-O2` 即可测真实耗时。)*
+
+#### 自动比对多组样例（零肉眼对比）
+把期望输出保存为 `ans.txt`，运行后直接用 `diff -u` 精确比对每一行差异（完全一致则无输出且返回码 0）：
+```bash
+./sol < in.txt > out.txt && diff -u ans.txt out.txt && echo "AC!"
+```
+
+#### 全栈多语言一行速跑速查表（本机已全部预装）
+
+| 语言 | 一行编译 / 喂样例运行命令 | 备注 |
+| :--- | :--- | :--- |
+| **C++20** | `g++ -std=c++20 -O2 -Wall -Wextra -fsanitize=address,undefined -g -DLOCAL sol.cpp -o sol && ./sol < in.txt` | 竞赛首选；自带越界与溢出检测 |
+| **Python 3** | `python3 sol.py < in.txt` | 写对拍生成器 `gen.py` 或高精度题极快 |
+| **Go** | `go run sol.go < in.txt` | 需 `package main` |
+| **Rust** | `rustc -O sol.rs -o sol && ./sol < in.txt`（或项目内 `cargo run --release < in.txt`） | 自带数组越界 panic 行号 |
+| **Java 25** | `java Sol.java < in.txt` | 本机 JDK 25 支持单源码文件直跑，免手动 `javac` |
+| **TypeScript** | `tsx sol.ts < in.txt` | 本机已装 `tsx` 直接执行 |
+
+#### 1 秒复跑技巧（零额外插件）
+- **最快方式**：在浮窗终端里按 **`↑` + `Enter`**，或按 **`Ctrl + R`** 模糊搜 `g++` 回车复跑；
+- **多题目录复用**：在刷题目录放一份 6 行 `Makefile`，此后任意时刻只需敲 `make` 或 `make test`：
+  ```makefile
+  F ?= sol
+  run:
+  	g++ -std=c++20 -O2 -Wall -Wextra -fsanitize=address,undefined -g -DLOCAL $(F).cpp -o $(F) && ./$(F) < in.txt
+  test: run
+  	./$(F) < in.txt > out.txt && diff -u ans.txt out.txt && echo "AC!"
+  ```
+
+---
+
+### 3. 算法新手调试三层降维打击法（dbg / ASan / GDB）
+
+不要一遇到 Bug 就硬啃复杂调试器，按**投入产出比从高到低**逐层升级：
+
+#### Level 1（解决 80% 逻辑 Bug，最快）：`#ifdef LOCAL` + `stderr` 打印
+- 用上面模板里的 `dbg(x)` 把关键状态输出到 `stderr`（标准错误流）；
+- 评测机只判 `stdout`（且不定义 `-DLOCAL`），所以**调试语句零污染、交题前一行都不用删**！
+
+#### Level 2（秒杀 RE / 数组越界 / 溢出 / 死循环）：ASan + UBSan
+- 用 `-fsanitize=address,undefined -g` 编译运行：
+  - 越界访问 `a[n]` → 瞬间输出 `heap-buffer-overflow` / `stack-buffer-overflow` + 精准行号；
+  - `int` 相乘溢出 → 瞬间输出 `signed integer overflow at sol.cpp:27`；
+  - 死循环无输出 → 按 **`Ctrl + C`** 中断，转入 Level 3 看卡在哪一行。
+
+#### Level 3（攻克复杂指针 / 递归 / DP 转移 / 状态机）：`gdb` 最小 8 命令集
+在 Neovim 浮窗终端里启动 **`gdb -tui ./sol`**（带上下分屏源码窗口，比纯黑屏直观十倍；或纯文本 `gdb ./sol`），只需记住这 **8 个命令**：
+
+| 命令 | 含义 | 新手场景举例 |
+| :--- | :--- | :--- |
+| **`b 24`**（`break`） | 在第 24 行打断点（或 `b solve`） | 让程序停在关键循环/递归入口前 |
+| **`r < in.txt`**（`run`） | 喂入样例 `in.txt` 开始运行 | 自动停在第一个命中的断点 |
+| **`n`**（`next`） | 单步执行下一行（**不钻进**函数内部） | 逐行观察循环变量变化 |
+| **`s`**（`step`） | 单步执行（**钻进**当前调用的函数） | 追踪自定义递归 `dfs()` 内部 |
+| **`c`**（`continue`） | 全速继续跑到下一个断点或结束 | 跳过无关迭代 |
+| **`p x`**（`print`） | 打印变量/表达式的值（如 `p a[i]`、`p dp[0]@5`） | 核对中间状态是否符合预期 |
+| **`bt`**（`backtrace`） | 打印完整函数调用栈 | 程序崩溃或递归爆栈时一眼定位源头 |
+| **`watch ans`** | 监视变量：一旦 `ans` 被改写立刻暂停 | 抓出「到底哪一行偷偷改坏了变量」 |
+
+*(调试结束敲 **`q`** 回车退出 GDB；若 `-O2` 优化导致个别变量显示 `<optimized out>`，把编译参数里的 `-O2` 临时换成 `-O0 -g` 即可 100% 原样查看所有局部变量。)*
+
+---
+
+### 4. 100x 冠军杀手锏：暴力对拍（Stress Testing）
+
+**场景**：样例全过，一交 OJ 就 WA，对着代码瞪眼半小时看不出毛病？
+**冠军做法（3 分钟必出反例）**：写一个 10 行绝对不会错的**傻瓜暴力 `brute.cpp`** + 10 行**随机造小数据 `gen.py`**，让电脑 1 秒钟替你跑 1000 组小数据比对输出，只要抓到一个 `n = 4` 的最小反例，Bug 瞬间现形！
+
+1. **极简随机数据生成器 `gen.py`（尽量造小数据方便人眼追踪）**：
+   ```python
+   import random
+   n = random.randint(1, 8)
+   a = [random.randint(-5, 10) for _ in range(n)]
+   print(n)
+   print(*a)
+   ```
+2. **15 行通用对拍脚本 `stress.sh`（可直接存成模板复用）**：
+   ```bash
+   #!/usr/bin/env bash
+   set -euo pipefail
+   g++ -std=c++20 -O2 -fsanitize=address,undefined -g sol.cpp -o sol
+   g++ -std=c++20 -O2 brute.cpp -o brute
+   for i in $(seq 1 1000); do
+     python3 gen.py > in.txt
+     ./sol < in.txt > sol.out
+     ./brute < in.txt > brute.out
+     if ! diff -q brute.out sol.out >/dev/null; then
+       echo "FOUND HACK on case #$i! Check in.txt / brute.out / sol.out"
+       diff -u brute.out sol.out || true
+       exit 1
+     fi
+   done
+   echo "PASSED 1000 random cases!"
+   ```
+3. **在浮窗终端执行**：`bash stress.sh` —— 发现不一致时脚本自动停下，直接回到 Neovim 打开 `in.txt` 单步追踪这份最小反例即可！
+
+---
+
+### 5. 打造 100x 肌肉记忆的 6 个高频冠军习惯
+
+1. **用文本对象与瞬移彻底告别方向键**：
+   - 改括号/花括号内代码用 **`ci(`** / **`da{`**，复制/改变量名用 **`yiw`** / **`ciw`**；
+   - 光标放变量上按 **`*`** / **`#`** 秒跳同名变量，在括号上按 **`%`** 瞬移匹配括号；
+   - 屏幕任意位置用 **`s`**（Flash 2 键直飞），跳走后随时按 **`Ctrl + o`** / **`Ctrl + i`** 原路往返。
+2. **多文件与报错零切换摩擦**：
+   - **`Space + f f`** 切 `sol.cpp`/`brute.cpp`/`gen.py`/`in.txt`，**`Shift + h` / `Shift + l`** 切顶部标签页；
+   - 长代码按 **`Space + c s`** 开右侧 Aerial 函数大纲，多报错按 **`Space + x x`** 开底部 Trouble 面板回车直达。
+3. **用宏（Macro）1 秒批量改测试数据**：
+   - 例：给 50 行样例每行末尾加逗号 → 普通模式按 **`qa`** 开始录宏 → `A,<Esc>j` → 按 **`q`** 结束录制 → 敲 **`49@a`** 瞬间自动处理剩余 49 行！
+4. **写代码前先估复杂度（1 秒 = 约 $10^8$ 次基础运算速查表）**：
+
+   | 题目数据规模 $n$ | 常见允许最高时间复杂度 | 典型算法方向 |
+   | :--- | :--- | :--- |
+   | $n \le 20$ | $O(2^n)$ / $O(n \cdot 2^n)$ | 状压 DP、折半搜索、DFS 剪枝 |
+   | $n \le 500$ | $O(n^3)$ | Floyd、区间 DP、高斯消元 |
+   | $n \le 5000$ | $O(n^2)$ | 二维 DP、枚举点对 |
+   | $n \le 2 \times 10^5$ | $O(n \log n)$ | 排序、二分、堆、线段树/树状数组、Dijkstra |
+   | $n \le 10^7$ | $O(n)$ | 双指针、单调栈/队列、线性 DP、哈希 |
+   | $n \ge 10^9$ | $O(\log n)$ / $O(\sqrt{n})$ / $O(1)$ | 快速幂、矩阵加速、二分答案、数学结论 |
+
+5. **WA 5 项黄金自检清单（提交前 / WA 后先扫这 5 条）**：
+   - **溢出**：中间乘积或累加和是否超 `int`（$2.1\times 10^9$）？养成默认用 `long long` (`i64`) 的习惯；
+   - **极小边界**：$n = 0$、$n = 1$、全相等、全负数、答案恰为 $0$ 时是否特判正确？
+   - **多测清空**：`while (t--)` 多组数据时，全局数组/图邻接表/`vis` 是否每组清干净？
+   - **下标偏移**：题目是 `1-indexed` 还是 `0-indexed`，循环上界 `< n` 还是 `<= n`？
+   - **输出细节**：是否忘输出换行 `'\n'`、多打末尾空格、或浮点精度未设 `fixed << setprecision(10)`？
+6. **题解笔记与代码归档零割裂**：
+   - 刷完一套题在同目录写 `notes.md`，按 **`Space + m m`** 在终端内直接享 Obsidian 级排版，需要画图/看 LaTeX 公式时按 **`Space + m p`** 呼出 Chrome 实时预览，按 **`Space + g g`** 用 LazyGit 一键提交刷题仓库！
+
+---
+
+## 七、 新手 7 天零痛苦上手路线与实战演练
 
 千万不要试图第一天就把整份手册背完！按下面 3 个阶段循序渐进，一周就能顺手到回不去：
 
@@ -355,7 +576,7 @@ Neovim 与普通编辑器最大的区别是**分模式操作**——大多数时
 
 ---
 
-## 七、 配置文件地图、个性化修改与排障自检
+## 八、 配置文件地图、个性化修改与排障自检
 
 ### 1. 模块化配置结构
 

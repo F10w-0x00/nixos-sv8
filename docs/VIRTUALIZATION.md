@@ -48,7 +48,7 @@
 
 ## 二、 虚拟化环境就绪验证
 
-系统已在 [modules/virtualisation.nix](../modules/virtualisation.nix) 中固化了完整支持（`libvirtd` 已设为 `onBoot = "ignore"` + Socket 按需拉起，开机零拖慢，打开 `virt-manager` 或执行 `virsh` 时自动启动）：
+系统已在 [modules/virtualisation.nix](../modules/virtualisation.nix) 中固化了完整支持（`libvirtd` 已设为 `onBoot = "ignore"` + Socket 按需拉起，并屏蔽 `libvirt-guests.service` 防止空闲宿主机关机时唤醒守护进程；打开 `virt-manager` 或执行 `virsh` 时自动启动，**宿主机关机前请先手动关闭运行中的虚拟机**）：
 
 1. **确认主用户已加入 `libvirtd` 组**：
    ```bash

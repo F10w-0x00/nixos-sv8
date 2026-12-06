@@ -99,6 +99,8 @@
 | **`btop`** | 终端动态资源监控器（CPU / 内存 / ZRAM / 磁盘 / 网络） | 终端执行 `btop` | [modules/base.nix](../modules/base.nix) |
 | **`fastfetch`** | 极速硬件与系统信息看板 | 终端执行 `fastfetch` | [modules/base.nix](../modules/base.nix) · [config.jsonc](../dotfiles/fastfetch/config.jsonc) |
 | **`tree`, `wget`, `curl`, `pciutils`, `usbutils`** | 目录树、网络下载与 PCI/USB 硬件诊断（`lspci` / `lsusb`） | 终端调用 | [modules/base.nix](../modules/base.nix) |
+| **`link-dotfiles.sh`** | 幂等同步用户级 Dotfiles 软链（支持 `--dry-run`，不覆盖已有 VS Code 设置） | `./scripts/link-dotfiles.sh` | [scripts/link-dotfiles.sh](../scripts/link-dotfiles.sh) |
+| **`measure-power.sh` & `power-profile.py`** | 电池放电功率标准化采样与离电耗电进程剖析 | `./scripts/measure-power.sh` / `./scripts/power-profile.py` | [scripts/measure-power.sh](../scripts/measure-power.sh) · [scripts/power-profile.py](../scripts/power-profile.py) |
 
 ---
 
