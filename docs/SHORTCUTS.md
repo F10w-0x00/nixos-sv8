@@ -63,7 +63,7 @@
 | 按键 / 事件 | 后端命令 / 工具 | 功能 |
 | :--- | :--- | :--- |
 | `Fn + F1` / `Fn + F2` | `brightnessctl set 5%-` / `5%+` | 屏幕背光降低 / 提高 5% |
-| **拔电 / 插电自动背光** | `udev` + `brightnessctl set 65%` / `100%` | 拔掉电源自动降至 **65%** 省电，插回自动恢复 **100%**（随时可用 Fn 键手动覆盖） |
+| **拔电 / 插电自动背光** | `udev` + `ac-backlight` (`brightnessctl`) | 兼容圆口 AC 与 65W Type-C PD：拔电时仅在高于 **65%** 时降至 65%（暗光下不强行提亮），插电自动恢复 **100%** |
 | `Fn + F4` | PipeWire (`wpctl` / WirePlumber Control) | 静音切换 |
 | `Fn + F5` / `Fn + F6` | PipeWire (`wpctl` / WirePlumber Control) | 音量降 / 升 5%（上限 150%，顶栏事件驱动自动区分外放 `󰕾` 与有线/蓝牙耳机 `󰋋`） |
 | 麦克风静音键 | PipeWire (`wpctl` / WirePlumber Control) | 麦克风一键静音切换 |
@@ -206,7 +206,7 @@
 ### 1. Wi-Fi (`nmtui` = NetworkManager TUI / `nmcli` = NetworkManager CLI)
 * **交互式管理（推荐）**：终端运行 `nmtui` → 选择「激活连接」。
 * **命令行直连**：`nmcli dev wifi connect "WiFi名称" password "密码"`（`dev` = `device`）
-* **查看当前连接**：`nmcli connection show --active`（顶栏通过原生 `wifi_essid` 零开销直显 SSID）。
+* **查看当前连接**：`nmcli connection show --active`（顶栏通过事件驱动 `wifi-watch` 零轮询直显 SSID，源码见 [scripts/dwm/wifi-watch.sh](../scripts/dwm/wifi-watch.sh)）。
 
 ### 2. 蓝牙 (`bluetuith` / `bluetoothctl` = Bluetooth Control)
 * **TUI 图形管理（推荐）**：运行 `bluetuith`

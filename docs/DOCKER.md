@@ -34,10 +34,10 @@ Docker 是一种轻量级的应用容器引擎。与完整虚拟化（如 KVM �
 
 > [!NOTE]
 > 为精简系统资源与消除不必要的后台常驻守护进程，当前系统的 Docker 引擎默认处于未启用状态。
-> 若您未来需要使用 Docker，只需在 [`modules/virtualisation.nix`](../modules/virtualisation.nix) 中重新取消注释或添加：
+> 若您未来需要使用 Docker，只需在 [`modules/virtualisation.nix`](../modules/virtualisation.nix) 中添加：
 > ```nix
 > virtualisation.docker.enable = true;
-> users.users.flynn.extraGroups = [ "libvirtd" "docker" ];
+> users.users.${config.my.user}.extraGroups = [ "libvirtd" "docker" ];
 > environment.systemPackages = with pkgs; [ docker-compose ... ];
 > ```
 > 随后执行 `nixos-rebuild switch` 即可立即恢复。

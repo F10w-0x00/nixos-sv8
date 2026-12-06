@@ -4,7 +4,7 @@
 
 ## 目录索引
 
-- [一、 硬件规格与设备参数](#一-硬件规格与设备参数-c1--r10-实测数据)
+- [一、 硬件规格与设备参数](#一-硬件规格与设备参数)
 - [二、 核心安全准则](#二-核心安全准则防废盘与防意外)
 - [三、 常用只读与检测指令](#三-常用只读与检测指令安全无风险)
 - [四、 DVD+R 刻录实战指令](#四-dvdr-刻录实战指令-cheat-sheet)
@@ -13,7 +13,7 @@
 
 ---
 
-## 一、 硬件规格与设备参数 (C1 / R10 实测数据)
+## 一、 硬件规格与设备参数
 
 经读取内核 sysfs (`/sys/class/block/sr0/device/`) 与 `/proc/sys/dev/cdrom/info` 确认确切硬件信息：
 
@@ -23,7 +23,7 @@
 | **型号 (Model)** | `DVDRAM GUD0N` | 9.5mm 超薄 SATA 内置托盘式 DVD 刻录机 |
 | **固件版本 (Rev)** | `PB01` | 原厂稳定版固件 |
 | **设备节点** | `/dev/sr0` | 默认只读/读写块设备节点 |
-| **设备权限组** | `cdrom` | 已通过 `sv8.nix` §7 自动赋予普通用户免提权访问权限 |
+| **设备权限组** | `cdrom` | 已通过 [hosts/sv8/sv8.nix](../hosts/sv8/sv8.nix) 自动赋予主用户免提权访问权限 |
 | **介质支持** | CD-R/RW, DVD-R/RW, DVD+R/RW, DVD-RAM | 全格式支持，推荐使用标准 **DVD+R** 介质 |
 | **托盘控制** | 软件电磁弹出 (`eject`)，手动轻推收回 | 电磁弹簧释放卡扣，手推复位（笔记本 9.5mm 超薄光驱标准机械设计） |
 
@@ -127,7 +127,7 @@ head -c $(stat -c %s image.iso) /dev/sr0 | sha256sum
    - 解决：DVD+R 为一次性写入介质，若已封盘（Closed Session）则不可重写；若是 DVD+RW 可重写盘，可加上 `-Z /dev/sr0=...` 强制覆盖，或先运行 `dvd+rw-format -force /dev/sr0` 格式化。
 3. **提示 `unable to execute mkisofs: No such file or directory`**
    - 原因：系统缺少 ISO9660 文件系统生成工具。
-   - 解决：`hosts/sv8/sv8.nix` §8 已纳入 `cdrkit`（原生提供 `mkisofs` 与 `genisoimage`），rebuild 后系统全局开箱即用，无需临时 `nix-shell`。
+   - 解决：[hosts/sv8/sv8.nix](../hosts/sv8/sv8.nix) 已纳入 `cdrkit`（原生提供 `mkisofs` 与 `genisoimage`），rebuild 后系统全局开箱即用，无需临时 `nix-shell`。
 4. **提示 `genisoimage: Volume ID string too long`**
    - 原因：`-V` 卷标长度超过了 ISO 9660 协议硬性规定的 32 字节。
    - 解决：缩短卷标至 32 字符以内（例如从 `A_Place_Further_Than_the_Universe` 缩短为 `Yorimoi`）。

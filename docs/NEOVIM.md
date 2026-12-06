@@ -297,7 +297,7 @@ Neovim 与普通编辑器最大的区别是**分模式操作**——大多数时
 
 ## 五、 预装全栈语言支持清单（开箱即用）
 
-以下 **19 个语言服务器**、SDK 与格式化工具已全部写入 [modules/neovim.nix](../modules/neovim.nix) 与 [modules/base.nix](../modules/base.nix)，无需任何额外安装步骤：
+以下 **19 个语言服务器**、SDK 与格式化工具已全部写入 [modules/neovim.nix](../modules/neovim.nix) 与 [modules/dev.nix](../modules/dev.nix)，无需任何额外安装步骤：
 
 | 语言 / 文件类型 | LSP 语言服务器 | 自动格式化器 | 使用提示 |
 | :--- | :--- | :--- | :--- |
