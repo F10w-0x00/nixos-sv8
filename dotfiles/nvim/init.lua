@@ -14,6 +14,9 @@ vim.g.maplocalleader = "\\"
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
+-- 延迟加载 render-markdown（在 plugins/ui.lua 按 FileType / 快捷键触发其官方 plugin/ 初始化）
+vim.g.loaded_render_markdown = 1
+
 -- 1. 基础编辑器选项、键位与自动命令
 require("config.options")
 require("config.keymaps")

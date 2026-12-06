@@ -1,5 +1,4 @@
-# modules/desktop-dwm.nix — X11 与 DWM 极简平铺桌面环境
-# 包含：DWM 窗口管理器源码定制、Suckless 核心工具链、状态栏、锁屏与桌面配套脚本
+# modules/desktop-dwm.nix — X11 图形栈、输入响应、DWM 桌面环境与状态栏脚本
 {
   config,
   lib,
@@ -8,13 +7,11 @@
 }:
 
 let
-  # 屏幕 DPI（优先读取主机层设定，未设定时安全回落至标准 96 DPI）
+  # 优先读取主机层 DPI（如 SV8 144 DPI），通用主机安全回落标准 96 DPI
   targetDpi = if config.services.xserver.dpi != null then config.services.xserver.dpi else 96;
+  wallpaperPath = ../wallpapers/Kurisu.png;
 
-  # 桌面壁纸（自包含于仓库 wallpapers/ 目录下，随构建打包进系统）
-  wallpaperPath = ../wallpapers/wallpaper.png;
-
-  # ── 桌面辅助脚本（独立维护于 scripts/dwm/，构建期自动执行 shellcheck） ──
+  # 独立脚本经 writeShellApplication 注入最小运行时依赖并在构建期自动 shellcheck
   getVolumeScript = pkgs.writeShellApplication {
     name = "get-volume-status";
     runtimeInputs = [ pkgs.wireplumber ];
@@ -25,7 +22,7 @@ let
     name = "volume-watch";
     runtimeInputs = [
       pkgs.coreutils
-      pkgs.pulseaudio
+      pkgs.pulseaudio # ADR-10: 复用系统闭包已有 pulseaudio 的 pactl subscribe，避免 pw-mon 解析风险
       getVolumeScript
     ];
     text = builtins.readFile ../scripts/dwm/volume-watch.sh;
@@ -74,7 +71,6 @@ let
     exec ${speedrunTimerScript}/bin/speedrun-timer "$@"
   '';
 
-  # ── Suckless 工具链定制编译注入 ───────────────────
   customDwm = pkgs.dwm.override {
     conf = ../pkgs/dwm/config.h;
   };
@@ -84,20 +80,29 @@ let
   customSlstatus = pkgs.slstatus.override {
     conf = pkgs.replaceVars ../pkgs/slstatus/config.h.in {
       batteryName = config.my.hardware.batteryName;
+      uid = toString config.my.uid;
     };
   };
 in
 {
-  # ── 1. 显示与 DPI 设置 ────────────────────────
+  hardware.graphics.enable = true;
+
+  # 外接显示器热插拔自动切换布局（同时提供 autorandr CLI）
+  services.autorandr.enable = true;
+
   services.xserver = {
     enable = true;
     dpi = lib.mkDefault 96;
+    # ADR-10: 显式清空覆盖上游默认 "terminate:ctrl_alt_bksp"，防止误触强杀 X11
+    xkb.options = "";
+    # 收紧默认 660ms / 25Hz 连发至 250ms / 40Hz，优化 Neovim jk 与终端移动手感
+    autoRepeatDelay = 250;
+    autoRepeatInterval = 25;
   };
 
-  # ── 2. TTY 自动登录与 startx ────────────────
   services.getty.autologinUser = config.my.user;
 
-  # 登录 tty1 时自动启动 X11 会话，其余 tty 保持纯终端用于排障
+  # 仅 tty1 自动进 X11，其余 tty 保持纯终端用于排障
   environment.loginShellInit = ''
     if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
       exec startx
@@ -108,55 +113,42 @@ in
     enable = true;
     generateScript = true;
     extraCommands = ''
-      # 导出环境变量给 systemd 用户服务与 D-Bus
+      # ADR-10: 补齐 startx.nix 缺失的 D-Bus 与 systemd 用户会话环境（含光标与 X11 会话类型）
       export XDG_CURRENT_DESKTOP=dwm
-      systemctl --user import-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
-      ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
+      export XDG_SESSION_TYPE=x11
+      ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd         DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XCURSOR_THEME XCURSOR_SIZE
 
-      # 设定全局渲染 DPI
+      # Xorg -dpi 仅设定屏幕物理尺寸，Xft/GTK/Qt 渲染缩放须同步写入 Xft.dpi
       echo "Xft.dpi: ${toString targetDpi}" | ${pkgs.xrdb}/bin/xrdb -merge -
 
-      # 默认光标形状
       ${pkgs.xsetroot}/bin/xsetroot -cursor_name left_ptr &
-
-      # 加载自包含壁纸
       ${pkgs.feh}/bin/feh --bg-fill ${wallpaperPath} &
-
-      # 桌面通知守护进程
       ${pkgs.dunst}/bin/dunst &
 
-      # 空闲与休眠自动锁屏联动 (slock)
-      ${pkgs.xss-lock}/bin/xss-lock --transfer-sleep-lock -- ${pkgs.slock}/bin/slock &
+      # 必须调用 SUID 包装路径 ${config.security.wrapperDir}/slock，直调 store 二进制无权读 /etc/shadow 会静默锁屏失败
+      ${pkgs.xss-lock}/bin/xss-lock --transfer-sleep-lock -- ${config.security.wrapperDir}/slock &
 
-      # 可移动存储设备自动挂载
-      ${pkgs.udiskie}/bin/udiskie --no-notify &
+      # DWM 无系统托盘，显式禁用通知与托盘图标
+      ${pkgs.udiskie}/bin/udiskie --no-notify --no-tray &
 
-      # 初始化零空转状态栏缓存（事件驱动音量/网络监听 + 计时器初态）
+      # ADR-10: 事件驱动状态栏缓存 + 原生 C 零 fork 轮询
       ${speedrunTimerScript}/bin/speedrun-timer init
       ${volumeWatchScript}/bin/volume-watch &
       ${wifiWatchScript}/bin/wifi-watch &
-
-      # 启动顶部状态栏（全原生 C 零 fork 轮询）
       ${customSlstatus}/bin/slstatus &
     '';
   };
 
-  # ── 3. DWM 窗口管理器 ────────────────────────
   services.xserver.windowManager.dwm = {
     enable = true;
     package = customDwm;
   };
 
-  # ── 4. 极简 VSync 合成器 (picom) ─────────────
-  # 仅保留 VSync 防撕裂，关闭阴影/动画/透明，保持最低延迟与功耗
+  # ADR-10: 仅保留 GLX VSync 防撕裂，阴影/淡入淡出/不透明度沿用上游默认关闭以保最低延迟
   services.picom = {
     enable = true;
     backend = "glx";
     vSync = true;
-    shadow = false;
-    fade = false;
-    activeOpacity = 1.0;
-    inactiveOpacity = 1.0;
     settings = {
       use-damage = true;
       unredir-if-possible = true;
@@ -165,10 +157,43 @@ in
 
   programs.slock.enable = true;
 
+  # Catppuccin Mocha 桌面通知样式（对齐 144 DPI 与 DWM 顶栏间距）
+  environment.etc."xdg/dunst/dunstrc".text = ''
+    [global]
+    font = JetBrainsMono Nerd Font 10
+    width = (0, 360)
+    origin = top-right
+    offset = (16, 40)
+    frame_width = 2
+    frame_color = "#89b4fa"
+    separator_color = frame
+    corner_radius = 6
+    padding = 10
+    horizontal_padding = 12
+    gap_size = 6
+
+    [urgency_low]
+    background = "#1e1e2e"
+    foreground = "#cdd6f4"
+    frame_color = "#45475a"
+    timeout = 4
+
+    [urgency_normal]
+    background = "#1e1e2e"
+    foreground = "#cdd6f4"
+    frame_color = "#89b4fa"
+    timeout = 6
+
+    [urgency_critical]
+    background = "#1e1e2e"
+    foreground = "#f38ba8"
+    frame_color = "#f38ba8"
+    timeout = 0
+  '';
+
+  # 仅保留需通过 PATH 交互或快捷键调用的桌面工具；纯 xinitrc 后台守护进程已由完整 store 路径启动
   environment.systemPackages = with pkgs; [
     getVolumeScript
-    volumeWatchScript
-    wifiWatchScript
     screenshotScript
     speedrunTimerScript
     speedrunTimerMenu
@@ -182,9 +207,6 @@ in
     feh
     dunst
     libnotify
-    xss-lock
-    udiskie
-    xsetroot
     xrdb
     xev
   ];

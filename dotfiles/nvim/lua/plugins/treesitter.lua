@@ -1,5 +1,5 @@
 -- lua/plugins/treesitter.lua — Neovim 0.12 原生 Treesitter 高亮、吸顶上下文与语法文本对象
--- 所有 31 门语法解析器已由 NixOS 预编译打包，零运行时编译、离线秒开
+-- 所有预编译语法解析器已由 NixOS 打包注入，零运行时编译、离线秒开
 
 -- ── 1. 自动启用原生 Treesitter 高亮与智能缩进 ───
 vim.api.nvim_create_autocmd("FileType", {

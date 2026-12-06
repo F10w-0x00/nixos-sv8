@@ -201,10 +201,23 @@ vim.lsp.enable({
   "cssls",          -- CSS
 })
 
--- ── 7. Trouble.nvim VS Code 同款底部问题与诊断面板 ──
-require("trouble").setup({
-  focus = true,
-})
+-- ── 7. Trouble.nvim 底部问题与诊断面板（按命令 / 快捷键延迟初始化） ──
+local trouble_loaded = false
+local function ensure_trouble()
+  if trouble_loaded then
+    return
+  end
+  trouble_loaded = true
+  pcall(vim.api.nvim_del_user_command, "Trouble")
+  require("trouble").setup({
+    focus = true,
+  })
+end
+
+vim.api.nvim_create_user_command("Trouble", function(opts)
+  ensure_trouble()
+  vim.cmd("Trouble" .. (opts.args ~= "" and (" " .. opts.args) or ""))
+end, { nargs = "*" })
 
 map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<CR>", { desc = "开关全项目问题诊断面板" })
 map("n", "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<CR>", { desc = "仅查看当前文件诊断" })

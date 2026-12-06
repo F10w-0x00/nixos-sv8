@@ -66,11 +66,28 @@ require("gitsigns").setup({
   end,
 })
 
--- ── 3. Diffview.nvim 专业并排 Git Diff 与历史视图 ─
-require("diffview").setup({})
-map("n", "<leader>gd", "<cmd>DiffviewOpen<CR>", { desc = "打开 Git 并排 Diff 视图" })
-map("n", "<leader>gq", "<cmd>DiffviewClose<CR>", { desc = "关闭 Git Diff 视图" })
-map("n", "<leader>gh", "<cmd>DiffviewFileHistory %<CR>", { desc = "查看当前文件 Git 历史" })
+-- ── 3. Diffview.nvim 专业并排 Git Diff 与历史视图（按命令 / 快捷键延迟初始化） ─
+local diffview_loaded = false
+local function ensure_diffview()
+  if diffview_loaded then
+    return
+  end
+  diffview_loaded = true
+  require("diffview").setup({})
+end
+
+map("n", "<leader>gd", function()
+  ensure_diffview()
+  vim.cmd("DiffviewOpen")
+end, { desc = "打开 Git 并排 Diff 视图" })
+map("n", "<leader>gq", function()
+  ensure_diffview()
+  vim.cmd("DiffviewClose")
+end, { desc = "关闭 Git Diff 视图" })
+map("n", "<leader>gh", function()
+  ensure_diffview()
+  vim.cmd("DiffviewFileHistory %")
+end, { desc = "查看当前文件 Git 历史" })
 
 -- ── 4. 括号自动配对与包裹符号编辑 ───────────────
 require("nvim-autopairs").setup({
@@ -79,9 +96,37 @@ require("nvim-autopairs").setup({
 
 require("nvim-surround").setup({})
 
--- ── 5. TODO / FIXME / NOTE 高亮与全项目检索 ─────
-require("todo-comments").setup({})
-map("n", "<leader>ft", "<cmd>TodoTelescope<CR>", { desc = "搜索全项目 TODO / FIXME" })
-map("n", "<leader>xt", "<cmd>Trouble todo toggle<CR>", { desc = "在 Trouble 面板查看 TODO 列表" })
-map("n", "]t", function() require("todo-comments").jump_next() end, { desc = "跳到下一个 TODO 注释" })
-map("n", "[t", function() require("todo-comments").jump_prev() end, { desc = "跳到上一个 TODO 注释" })
+-- ── 5. TODO / FIXME / NOTE 高亮与全项目检索（首份文件加载或按键时延迟初始化） ──
+local todo_loaded = false
+local function ensure_todo()
+  if todo_loaded then
+    return
+  end
+  todo_loaded = true
+  require("todo-comments").setup({})
+end
+
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
+  group = vim.api.nvim_create_augroup("sv8_lazy_todo", { clear = true }),
+  once = true,
+  callback = function()
+    vim.schedule(ensure_todo)
+  end,
+})
+
+map("n", "<leader>ft", function()
+  ensure_todo()
+  vim.cmd("TodoTelescope")
+end, { desc = "搜索全项目 TODO / FIXME" })
+map("n", "<leader>xt", function()
+  ensure_todo()
+  vim.cmd("Trouble todo toggle")
+end, { desc = "在 Trouble 面板查看 TODO 列表" })
+map("n", "]t", function()
+  ensure_todo()
+  require("todo-comments").jump_next()
+end, { desc = "跳到下一个 TODO 注释" })
+map("n", "[t", function()
+  ensure_todo()
+  require("todo-comments").jump_prev()
+end, { desc = "跳到上一个 TODO 注释" })

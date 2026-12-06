@@ -93,16 +93,37 @@ flash.setup({})
 map({ "n", "x", "o" }, "s", function() flash.jump() end, { desc = "Flash 极速跳转" })
 map({ "n", "x", "o" }, "S", function() flash.treesitter() end, { desc = "Flash 按语法块选中" })
 
--- ── 5. Aerial 右侧代码大纲视图 ──────────────────
-require("aerial").setup({
-  layout = {
-    default_direction = "prefer_right",
-    min_width = 28,
-  },
-  attach_mode = "global",
-  show_guides = true,
-})
-map("n", "<leader>cs", "<cmd>AerialToggle!<CR>", { desc = "开关右侧代码大纲 (Outline)" })
+-- ── 5. Aerial 右侧代码大纲视图（按命令 / 快捷键延迟初始化） ──
+local aerial_loaded = false
+local function ensure_aerial()
+  if aerial_loaded then
+    return
+  end
+  aerial_loaded = true
+  pcall(vim.api.nvim_del_user_command, "AerialToggle")
+  require("aerial").setup({
+    layout = {
+      default_direction = "prefer_right",
+      min_width = 28,
+    },
+    attach_mode = "global",
+    show_guides = true,
+  })
+end
+
+vim.api.nvim_create_user_command("AerialToggle", function(opts)
+  ensure_aerial()
+  local cmd = "AerialToggle" .. (opts.bang and "!" or "")
+  if opts.args ~= "" then
+    cmd = cmd .. " " .. opts.args
+  end
+  vim.cmd(cmd)
+end, { bang = true, nargs = "*" })
+
+map("n", "<leader>cs", function()
+  ensure_aerial()
+  vim.cmd("AerialToggle!")
+end, { desc = "开关右侧代码大纲 (Outline)" })
 
 -- ── 6. Persistence 工作区会话保存与恢复 ─────────
 local persistence = require("persistence")

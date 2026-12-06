@@ -10,11 +10,9 @@ let
     cp -r ${../dotfiles/nvim}/lua $out/lua
   '';
 
-  # 预编译常用 38 门语言 Treesitter 语法与高亮查询（零运行时编译）
+  # 预编译常用语言 Treesitter 语法与高亮查询（零运行时编译，与 nvim-treesitter 查询版本严格对齐）
   treesitterWithGrammars = pkgs.vimPlugins.nvim-treesitter.withPlugins (
-    p:
-    with p;
-    [
+    p: with p; [
       bash
       c
       cmake
@@ -61,7 +59,7 @@ in
   programs.neovim = {
     enable = true;
     defaultEditor = true; # 设为全局默认 EDITOR=nvim
-    viAlias = false;      # 保留原生 vim 作为独立轻量救援编辑器
+    viAlias = false; # 保留原生 vim 作为独立轻量救援编辑器
     vimAlias = false;
 
     configure = {
@@ -162,10 +160,10 @@ in
     sqls
 
     # 通用配置文件与前端格式
-    taplo                        # TOML LSP + 格式化
-    yaml-language-server         # YAML LSP
+    taplo # TOML LSP + 格式化
+    yaml-language-server # YAML LSP
     vscode-langservers-extracted # JSON / HTML / CSS LSP
-    prettier                     # JSON / YAML / Markdown / Web 格式化
+    prettier # JSON / YAML / Markdown / Web 格式化
 
     # 终端 Git 专业图形界面（可在 Neovim 内按 <leader>gg 浮窗呼出）
     lazygit

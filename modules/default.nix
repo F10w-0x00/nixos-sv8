@@ -8,8 +8,6 @@
     ./dev.nix
     ./terminal.nix
     ./neovim.nix
-    ./graphics.nix
-    ./input.nix
     ./peripherals.nix
     ./power.nix
     ./desktop-dwm.nix

@@ -11,9 +11,9 @@ static const char unknown_str[] = "n/a";
 
 static const struct arg args[] = {
 	/* function     format               argument */
-	{ cat,           "[VOL %s] ",         "/run/user/1000/slstatus-vol" },
-	{ cat,           "[WIFI %s] ",        "/run/user/1000/slstatus-net" },
+	{ cat,           "[VOL %s] ",         "/run/user/@uid@/slstatus-vol" },
+	{ cat,           "[WIFI %s] ",        "/run/user/@uid@/slstatus-net" },
 	{ battery_perc,  "[BAT %s%%] ",       "@batteryName@" },
-	{ cat,           "%s ",               "/run/user/1000/slstatus-timer" },
+	{ cat,           "%s ",               "/run/user/@uid@/slstatus-timer" },
 	{ datetime,      "[%s]",              "%H:%M" },
 };

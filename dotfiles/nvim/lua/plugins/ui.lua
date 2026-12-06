@@ -169,67 +169,113 @@ wk.add({
   { "g", group = "跳转与代码操作 (Goto)" },
 })
 
--- ── 6. Markdown 双模式实时阅览：终端内 Obsidian 渲染 + 浏览器实时预览 ──
-require("render-markdown").setup({
-  preset = "obsidian", -- Obsidian 风格全模式实时渲染
-  render_modes = true,
-  -- 普通模式 jk 翻阅时关闭行级 anti_conceal，杜绝表格/链接行宽突变造成的整屏跳动与重绘卡顿；
-  -- 配合 concealcursor="nc"：阅读全程丝滑渲染，按 i 进入插入模式时当前行自动展开源码方便编辑
-  anti_conceal = { enabled = false },
-  win_options = {
-    conceallevel = { default = 0, rendered = 2 }, -- 自动隐藏 **加粗** / `代码` / [文本](链接) 原始符号
-    concealcursor = { default = "", rendered = "nc" },
-  },
-  heading = {
-    enabled = true,
-    sign = true,
-    icons = { "󰲡 ", "󰲣 ", "󰲥 ", "󰲧 ", "󰲩 ", "󰲫 " },
-    width = "full",
-  },
-  code = {
-    enabled = true,
-    style = "full",
-    width = "block",
-    left_pad = 2,
-    right_pad = 2,
-    border = "thin",
-  },
-  pipe_table = {
-    enabled = true,
-    preset = "round", -- 圆角框线表格 (╭─┬─╮ / ╰─┴─╯)
-    style = "full",
-  },
-  checkbox = { enabled = true },
-  bullet = { enabled = true },
-  link = { enabled = true },
-  completions = {
-    blink = { enabled = true }, -- 输入 [! / - [ 时自动补全 Obsidian Callout 与复选框
-  },
+-- ── 6. Markdown 双模式实时阅览（按 FileType / 快捷键延迟初始化以加速冷启动） ──
+local rm_loaded = false
+local function ensure_render_markdown()
+  if rm_loaded then
+    return
+  end
+  rm_loaded = true
+  vim.g.loaded_render_markdown = nil
+  vim.g.render_markdown_config = {
+    preset = "obsidian",
+    render_modes = true,
+    -- ADR-11: 普通模式 jk 翻阅关闭 anti_conceal 杜绝行宽跳动；配合 concealcursor="nc" 仅插入模式展开源码
+    anti_conceal = { enabled = false },
+    win_options = {
+      conceallevel = { default = 0, rendered = 2 },
+      concealcursor = { default = "", rendered = "nc" },
+    },
+    heading = {
+      enabled = true,
+      sign = true,
+      icons = { "󰲡 ", "󰲣 ", "󰲥 ", "󰲧 ", "󰲩 ", "󰲫 " },
+      width = "full",
+    },
+    code = {
+      enabled = true,
+      style = "full",
+      width = "block",
+      left_pad = 2,
+      right_pad = 2,
+      border = "thin",
+    },
+    pipe_table = {
+      enabled = true,
+      preset = "round",
+      style = "full",
+    },
+    checkbox = { enabled = true },
+    bullet = { enabled = true },
+    link = { enabled = true },
+    completions = {
+      blink = { enabled = true },
+    },
+  }
+  vim.cmd.runtime("plugin/render-markdown.lua")
+end
+
+local lp_loaded = false
+local function ensure_live_preview()
+  if lp_loaded then
+    return
+  end
+  lp_loaded = true
+  local ok_lp, livepreview = pcall(require, "livepreview.config")
+  if ok_lp then
+    livepreview.set({
+      port = 5500,
+      browser = "default",
+      dynamic_root = true,
+      sync_scroll = true,
+      picker = "telescope",
+    })
+  end
+end
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("sv8_lazy_markdown", { clear = true }),
+  pattern = { "markdown", "quarto", "rmd", "html" },
+  once = true,
+  callback = function()
+    ensure_render_markdown()
+    ensure_live_preview()
+  end,
 })
 
-map("n", "<leader>mm", "<cmd>RenderMarkdown toggle<CR>", { desc = "开关终端内 Obsidian 实时渲染" })
-map("n", "<leader>um", "<cmd>RenderMarkdown toggle<CR>", { desc = "切换 Markdown 美化渲染" })
-
--- 浏览器实时预览（支持图片、Mermaid 流程图、KaTeX 数学公式与实时同步滚动）
-local ok_lp, livepreview = pcall(require, "livepreview.config")
-if ok_lp then
-  livepreview.set({
-    port = 5500,
-    browser = "default",
-    dynamic_root = true,
-    sync_scroll = true,
-    picker = "telescope",
-  })
+local function toggle_render_markdown()
+  ensure_render_markdown()
+  vim.cmd("RenderMarkdown toggle")
 end
-map("n", "<leader>mp", "<cmd>LivePreview start<CR>", { desc = "在 Chrome 中实时预览 Markdown (图片/公式/Mermaid)" })
-map("n", "<leader>mP", "<cmd>LivePreview close<CR>", { desc = "关闭 Markdown 浏览器预览服务" })
 
--- ── 7. 十六进制颜色实时色块预览 ─────────────────
-local ok_colorizer, colorizer = pcall(require, "colorizer")
-if ok_colorizer then
-  colorizer.setup({
-    user_default_options = {
-      names = false, -- 避免把普通英文单词如 Blue/Red 误高亮
-    },
-  })
-end
+map("n", "<leader>mm", toggle_render_markdown, { desc = "开关终端内 Obsidian 实时渲染" })
+map("n", "<leader>um", toggle_render_markdown, { desc = "切换 Markdown 美化渲染" })
+map("n", "<leader>mp", function()
+  ensure_live_preview()
+  vim.cmd("LivePreview start")
+end, { desc = "在 Chrome 中实时预览 Markdown (图片/公式/Mermaid)" })
+map("n", "<leader>mP", function()
+  ensure_live_preview()
+  vim.cmd("LivePreview close")
+end, { desc = "关闭 Markdown 浏览器预览服务" })
+
+-- ── 7. 十六进制颜色实时色块预览（首份文件加载后延迟挂载，避免拖慢空启动） ──
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
+  group = vim.api.nvim_create_augroup("sv8_lazy_colorizer", { clear = true }),
+  once = true,
+  callback = function(ev)
+    vim.schedule(function()
+      local ok_colorizer, colorizer = pcall(require, "colorizer")
+      if ok_colorizer then
+        colorizer.setup({
+          user_default_options = {
+            names = false, -- 避免把普通英文单词如 Blue/Red 误高亮
+          },
+        })
+        if vim.api.nvim_buf_is_valid(ev.buf) then
+          pcall(colorizer.attach_to_buffer, ev.buf)
+        end
+      end
+    end)
+  end,
+})
