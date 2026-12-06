@@ -89,7 +89,7 @@
 │   ├── peripherals.nix                  # 个人随身外设适配（2.4G 鼠标接收器防休眠与 X11 副接口过滤）
 │   ├── power.nix                        # UPower、logind、精简 TLP 策略与 USB-C PD 暗光安全背光 (ac-backlight)
 │   ├── desktop-dwm.nix                  # X11 + DWM、图形/autorandr/键盘连发、slstatus、picom、SUID slock、Catppuccin dunst
-│   ├── fonts.nix                        # Noto Sans/Serif 拉丁优先 + Noto CJK 回退、JetBrainsMono Nerd Font 与 Office 兼容字体
+│   ├── fonts.nix                        # Noto Sans/Serif 拉丁优先 + CJK 回退、Office 兼容字体与 Fcitx5 中文输入法（zhwiki + Catppuccin Mocha）
 │   ├── services.nix                     # 系统常驻服务：NetworkManager、蓝牙、PipeWire、xdg.portal、udisks2、OpenSSH
 │   ├── apps.nix                         # 桌面应用套件、XDG MIME（含 inode/directory）、BROWSER/TERMINAL 与 Steam 开关
 │   ├── appearance.nix                   # Adwaita 24px 光标、GTK 3/4 暗色统一（dconf + settings.ini）与 Qt 暗色主题
@@ -123,7 +123,7 @@
 | **DWM 桌面、dunst、X11 与脚本** | [modules/desktop-dwm.nix](modules/desktop-dwm.nix) | [pkgs/dwm/config.h](pkgs/dwm/config.h)、[scripts/dwm/](scripts/dwm/)、Catppuccin `dunst`、键盘连发、`Kurisu.png` |
 | **dmenu 与 slstatus 定制** | [pkgs/dmenu/config.h](pkgs/dmenu/config.h) | 状态栏模板见 [pkgs/slstatus/config.h.in](pkgs/slstatus/config.h.in) |
 | **光标、GTK 3/4 与 Qt 暗色统一** | [modules/appearance.nix](modules/appearance.nix) | `Adwaita` 24px、`dconf` + GTK `Adwaita` 暗色、`qt` (`gnome` + `adwaita-dark`) |
-| **字体与拉丁/CJK 回退优先级** | [modules/fonts.nix](modules/fonts.nix) | `Noto Sans/Serif` → `Noto CJK SC`、`JetBrainsMono Nerd Font`、Office 兼容字体 |
+| **字体、CJK 回退与 Fcitx5 中文输入法** | [modules/fonts.nix](modules/fonts.nix) | `Noto Sans/Serif` → `Noto CJK SC`、`fcitx5-chinese-addons`、`zhwiki`、`catppuccin-fcitx5`、`Ctrl+Space` |
 
 ---
 

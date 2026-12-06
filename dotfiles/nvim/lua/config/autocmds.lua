@@ -115,3 +115,40 @@ vim.api.nvim_create_autocmd("FileType", {
     end
   end,
 })
+
+-- 9. Fcitx5 智能中英联动：离开插入/命令行模式自动切回英文防 Normal 快捷键失灵，重进插入模式按需恢复中文
+if vim.fn.executable("fcitx5-remote") == 1 and vim.env.DISPLAY then
+  local ime_group = augroup("fcitx5_auto_switch")
+  local ime_was_active = false
+
+  vim.api.nvim_create_autocmd("InsertLeave", {
+    group = ime_group,
+    callback = function()
+      vim.system({ "fcitx5-remote" }, { text = true }, function(res)
+        if res.code == 0 and vim.trim(res.stdout or "") == "2" then
+          ime_was_active = true
+          vim.system({ "fcitx5-remote", "-c" })
+        else
+          ime_was_active = false
+        end
+      end)
+    end,
+  })
+
+  vim.api.nvim_create_autocmd("InsertEnter", {
+    group = ime_group,
+    callback = function()
+      if ime_was_active then
+        ime_was_active = false
+        vim.system({ "fcitx5-remote", "-o" })
+      end
+    end,
+  })
+
+  vim.api.nvim_create_autocmd("CmdlineLeave", {
+    group = ime_group,
+    callback = function()
+      vim.system({ "fcitx5-remote", "-c" })
+    end,
+  })
+end

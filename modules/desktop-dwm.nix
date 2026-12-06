@@ -116,7 +116,9 @@ in
       # ADR-10: 补齐 startx.nix 缺失的 D-Bus 与 systemd 用户会话环境（含光标与 X11 会话类型）
       export XDG_CURRENT_DESKTOP=dwm
       export XDG_SESSION_TYPE=x11
-      ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd         DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XCURSOR_THEME XCURSOR_SIZE
+      ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd \
+        DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XCURSOR_THEME XCURSOR_SIZE \
+        GTK_IM_MODULE QT_IM_MODULE XMODIFIERS SDL_IM_MODULE
 
       # Xorg -dpi 仅设定屏幕物理尺寸，Xft/GTK/Qt 渲染缩放须同步写入 Xft.dpi
       echo "Xft.dpi: ${toString targetDpi}" | ${pkgs.xrdb}/bin/xrdb -merge -
@@ -124,6 +126,10 @@ in
       ${pkgs.xsetroot}/bin/xsetroot -cursor_name left_ptr &
       ${pkgs.feh}/bin/feh --bg-fill ${wallpaperPath} &
       ${pkgs.dunst}/bin/dunst &
+      ${lib.optionalString (config.i18n.inputMethod.enable && config.i18n.inputMethod.type == "fcitx5") ''
+        # startx 不读取 xdg/autostart，须在 xrdb 合并 Xft.dpi 后拉起 fcitx5 以确保高分屏缩放正确
+        ${config.i18n.inputMethod.package}/bin/fcitx5 -d --replace &
+      ''}
 
       # 必须调用 SUID 包装路径 ${config.security.wrapperDir}/slock，直调 store 二进制无权读 /etc/shadow 会静默锁屏失败
       ${pkgs.xss-lock}/bin/xss-lock --transfer-sleep-lock -- ${config.security.wrapperDir}/slock &

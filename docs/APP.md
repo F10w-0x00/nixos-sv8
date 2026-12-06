@@ -119,6 +119,7 @@
 | **`dwm-screenshot`** (`maim` + `satty` + `xclip`) | 截图标注、剪贴板写入与自动归档（`~/Pictures/Screenshots`） | [dwm-screenshot.sh](../scripts/dwm/dwm-screenshot.sh) |
 | **`speedrun-timer`** (`timer`) | 顶栏正向跑表与倒计时提醒 | [speedrun-timer.sh](../scripts/dwm/speedrun-timer.sh) · [speedrun-timer-menu.sh](../scripts/dwm/speedrun-timer-menu.sh) |
 | **`feh`, `dunst`, `udiskie`, `brightnessctl`, `autorandr`** | 壁纸 ([Kurisu.png](../wallpapers/Kurisu.png))、Catppuccin Mocha 通知 (`/etc/xdg/dunst/dunstrc`)、U 盘无托盘挂载、背光与多屏适配 | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) |
+| **`fcitx5`** (`chinese-addons` + `zhwiki` + `catppuccin-fcitx5`) | 中文拼音输入法（`startx` 自动拉起、`Ctrl+Space` 切中英、窗口独立状态、Catppuccin Mocha Blue 皮肤、`fcitx5-configtool` 图形面板、Neovim 退回 Normal 自动切英） | [modules/fonts.nix](../modules/fonts.nix) · [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) · [autocmds.lua](../dotfiles/nvim/lua/config/autocmds.lua) |
 | **`adwaita-icon-theme` & Qt/GTK 暗色栈** | 原生低延迟 24px Adwaita 光标、GTK 3/4 暗色 (`dconf` + `settings.ini`) 与 Qt 暗色 (`adwaita-dark`) | [modules/appearance.nix](../modules/appearance.nix) · 字体: [modules/fonts.nix](../modules/fonts.nix)（含 `noto-fonts` 拉丁优先） |
 
 ---
