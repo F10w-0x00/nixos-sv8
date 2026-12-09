@@ -55,6 +55,8 @@
 ├── docs/                                # 专项使用手册（见上方文档导航）
 ├── wallpapers/
 │   └── Kurisu.png                       # 自包含桌面壁纸资源
+├── data/
+│   └── pomodoro.tsv                     # 番茄钟历史统计快照（新机由 link-dotfiles.sh 接轨，日常用 timer backup 合并）
 ├── dotfiles/                            # 用户级应用配置（构建期打包或幂等软链）
 │   ├── alacritty/alacritty.toml         # Alacritty 终端配置（Catppuccin Mocha / 热加载）
 │   ├── fastfetch/config.jsonc           # Fastfetch 系统信息看板
@@ -62,16 +64,17 @@
 │   ├── nvim/{init.lua,lua/}             # 声明式 Neovim 模块化 Lua 配置（含按需延迟加载）
 │   └── Code/settings.json               # VS Code 用户设置模板（保持本地可写）
 ├── scripts/
-│   ├── link-dotfiles.sh                 # 幂等软链 dotfiles（支持 --dry-run，不覆盖已有 VS Code 设置）
+│   ├── link-dotfiles.sh                 # 幂等软链 dotfiles 并初始化番茄统计快照（支持 --dry-run）
 │   ├── measure-power.sh                 # 电池放电功率标准化采样脚本
 │   ├── power-profile.py                 # 轻量级离电功耗与耗电进程分析器
-│   └── dwm/                             # DWM 独立 Shell 脚本（构建期自动 shellcheck）
+│   └── dwm/                             # DWM 独立脚本（Shell 构建期自动 shellcheck）
 │       ├── get-volume-status.sh         # 音量/蓝牙与有线耳机状态检测（纯 Bash）
 │       ├── volume-watch.sh              # PipeWire/pactl 事件驱动音量守护（零轮询刷新顶栏缓存）
 │       ├── wifi-watch.sh                # NetworkManager 事件驱动网络/Wi-Fi 守护（零轮询刷新顶栏缓存）
 │       ├── dwm-screenshot.sh            # maim + satty + xclip 截图标注流
-│       ├── speedrun-timer.sh            # 竞速跑表与倒计时主逻辑
-│       └── speedrun-timer-menu.sh       # 计时器 dmenu 快捷菜单
+│       ├── speedrun-timer.sh            # 竞速跑表、25-5 番茄钟循环与持久化主逻辑
+│       ├── speedrun-timer-menu.sh       # 计时器/番茄钟/热力图 dmenu 快捷菜单
+│       └── pomodoro-heatmap.py          # GTK3/Cairo 半年（6 个月）英文番茄钟热力图悬浮窗
 ├── hosts/
 │   ├── sv8/
 │   │   ├── default.nix                  # SV8 主机入口（hostName、stateVersion、my.* 功能开关与电池节点）

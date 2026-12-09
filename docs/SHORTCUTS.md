@@ -27,8 +27,8 @@
 | `Super + Shift + Return` | 打开终端 | 启动 Alacritty（Catppuccin Mocha 配色，12px 边距） |
 | `Super + p` | 应用启动器 | 呼出顶部 `dmenu`，忽略大小写搜索应用回车启动 |
 | `Ctrl + Space` | 中英文输入法切换 | 切换 Fcitx5 英文 / 拼音（各窗口独立状态，Neovim 按 `Esc` 自动切英；完整技巧与 GUI 微调见 [docs/IME.md](IME.md)） |
-| `Super + s` | 计时器选单 | 呼出 `speedrun-timer-menu` 单行菜单（Speedrun / 1h / 2h / 4h / Pause / Reset），也可直接敲如 `25m` |
-| `Super + Shift + s` | 计时器暂停 / 继续 | 执行 `speedrun-timer toggle`，全局一键切换跑表或倒计时的暂停与继续 |
+| `Super + s` | 计时器与番茄钟选单 | 呼出 `speedrun-timer-menu` 单行菜单（`󰐊 Speedrun` / ` Pomodoro` / `󰏤 Pause` / `󰦛 Reset` / `󰃭 Heatmap`），也可直接敲如 `15m` |
+| `Super + Shift + s` | 计时器暂停 / 继续 | 执行 `speedrun-timer toggle`，全局一键切换跑表、倒计时或番茄钟的暂停与继续 |
 | `Super + Shift + l` | 立即锁屏 | 启动 `slock` 黑屏锁屏，盲打用户密码回车解锁 |
 | `Super + Shift + c` | 关闭当前窗口 | 类似 Windows 的 `Alt + F4` |
 | `Super + b` | 显示 / 隐藏顶栏 | 切换顶部 `slstatus` 状态栏可见性 |
@@ -171,15 +171,21 @@
 
 ## 六、 Speedrun 计时器与番茄钟
 
-终端快捷命令 **`timer`** 是 **`speedrun-timer`** 的快捷包装（定义于 [modules/desktop-dwm.nix](../modules/desktop-dwm.nix)，源码位于 [scripts/dwm/speedrun-timer.sh](../scripts/dwm/speedrun-timer.sh)，空闲零后台进程，仅运行时每秒更新顶栏）：
+终端快捷命令 **`timer`** 是 **`speedrun-timer`** 的快捷包装（定义于 [modules/desktop-dwm.nix](../modules/desktop-dwm.nix)，源码位于 [scripts/dwm/speedrun-timer.sh](../scripts/dwm/speedrun-timer.sh) 与 [scripts/dwm/pomodoro-heatmap.py](../scripts/dwm/pomodoro-heatmap.py)，空闲零后台进程，仅运行时每秒更新顶栏；跨午夜由 `speedrun-timer-midnight.timer` 自动刷新今日计数）：
 
 | 命令（`timer` = `speedrun-timer`） | 状态栏显示 | 说明 |
 | :--- | :--- | :--- |
+| *(常态 / 空闲)* | `[ 3]` | 显示今日已完成的番茄钟个数（午夜自动归零） |
+| `timer pomo`（或 `timer pomodoro`） | `[ 24:59]` → `[󰅶 04:59]` | 启动固定 **25 分钟专注 ↔ 5 分钟休息** 不间断循环；专注中途重开或复位则当前未完成番茄直接作废不计数，休息阶段保留已完成计数 |
 | `timer run` | `[󰐕 00:00:01]` | 启动正向跑表 |
-| `timer 25m`（或 `timer 25`） | `[󰍴 00:24:59]` | 启动 25 分钟倒计时，到期归零 `[󰄬 00:00:00]` 并弹窗提醒 |
-| `timer 1h30m` | `[󰍴 01:29:59]` | 支持 `h` / `m` / `s` 自由组合 |
-| `timer pause` / `resume` / `toggle` | `[󰏤 ...]` | 暂停 / 恢复 / 切换 |
-| `timer stop`（或 `reset`） | `[00:00:00]` | 归零复位 |
+| `timer 15m`（或 `timer 1h30m`） | `[󰍴 00:14:59]` | 启动自定义一次性倒计时，到期 `[󰄬 00:00:00]` |
+| `timer pause` / `resume` / `toggle` | `[󰏤 18:32]` | 暂停 / 恢复 / 切换（番茄钟暂停后可续跑，不作废） |
+| `timer stop`（或 `reset`） | `[ 3]` | 停止并回到常态今日番茄计数 |
+| `timer stats`（或 `timer heatmap`） | *(居中悬浮窗)* | 打开半年（6 个月）全英文 GTK3/Cairo 番茄钟仪表盘与圆角热力图：顶部 KPI 卡片 + 鼠标悬停浮泡查每日详情，`←`/`→`（或 `h`/`l`）翻月，`0` 回最新窗口，`q`/`Esc` 关闭 |
+| `timer backup` | *(终端输出)* | 将本地 `~/.local/share/speedrun-timer/pomodoro.tsv` 与仓库 [data/pomodoro.tsv](../data/pomodoro.tsv) 按日取大值无损合并，便于 `git push` 跨机迁移 |
+
+> [!TIP]
+> **通知与提示音**：开始计时触发自动消失的 `dunst` 提示与轻柔单音；番茄专注结束、休息结束或倒计时归零触发 **常驻 `critical` 弹窗**（需手动点掉防漏看）并配 PipeWire 柔和和弦提示音。新电脑执行 `./scripts/link-dotfiles.sh` 即可自动从 [data/pomodoro.tsv](../data/pomodoro.tsv) 接上历史统计。
 
 ---
 

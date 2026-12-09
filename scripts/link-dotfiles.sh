@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 幂等同步 dotfiles 至 ~/.config（匹配现有软链布局；绝不覆盖用户已编辑的 VS Code settings.json）
+# 幂等同步 dotfiles 至 ~/.config 与持久化数据快照至 ~/.local/share（绝不覆盖用户已编辑的 VS Code 设置或本地番茄统计）
 set -euo pipefail
 
 DRY_RUN=0
@@ -20,6 +20,7 @@ done
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 
 run_cmd() {
   if [ "$DRY_RUN" -eq 1 ]; then
@@ -77,3 +78,6 @@ link_item "$REPO_DIR/dotfiles/mpv" "$CONFIG_DIR/mpv"
 
 # ADR-13: VS Code 须可写以兼容图形界面设置修改，仅目标不存在时初始化复制
 copy_if_missing "$REPO_DIR/dotfiles/Code/settings.json" "$CONFIG_DIR/Code/User/settings.json"
+
+# 番茄钟历史快照：新机首次初始化接轨，日常写入本地避免污染仓库（同步回仓库用 `timer backup`）
+copy_if_missing "$REPO_DIR/data/pomodoro.tsv" "$DATA_DIR/speedrun-timer/pomodoro.tsv"

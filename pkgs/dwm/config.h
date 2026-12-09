@@ -34,6 +34,7 @@ static const Rule rules[] = {
 	{ "org.satty.satty",          NULL,       NULL,       0,            1,           -1 },
 	{ "satty",                    NULL,       NULL,       0,            1,           -1 },
 	{ "Satty",                    NULL,       NULL,       0,            1,           -1 },
+	{ "PomoHeatmap",              NULL,       NULL,       0,            1,           -1 },
 };
 
 /* layout(s) */

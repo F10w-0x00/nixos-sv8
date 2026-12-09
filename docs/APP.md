@@ -99,7 +99,7 @@
 | **`btop`** | 终端动态资源监控器（CPU / 内存 / ZRAM / 磁盘 / 网络） | 终端执行 `btop` | [modules/base.nix](../modules/base.nix) |
 | **`fastfetch`** | 极速硬件与系统信息看板 | 终端执行 `fastfetch` | [modules/base.nix](../modules/base.nix) · [config.jsonc](../dotfiles/fastfetch/config.jsonc) |
 | **`tree`, `wget`, `curl`, `pciutils`, `usbutils`** | 目录树、网络下载与 PCI/USB 硬件诊断（`lspci` / `lsusb`） | 终端调用 | [modules/base.nix](../modules/base.nix) |
-| **`link-dotfiles.sh`** | 幂等同步用户级 Dotfiles 软链（支持 `--dry-run`，不覆盖已有 VS Code 设置） | `./scripts/link-dotfiles.sh` | [scripts/link-dotfiles.sh](../scripts/link-dotfiles.sh) |
+| **`link-dotfiles.sh`** | 幂等同步用户级 Dotfiles 软链与番茄历史快照（支持 `--dry-run`，不覆盖已有 VS Code 设置或本地统计） | `./scripts/link-dotfiles.sh` | [scripts/link-dotfiles.sh](../scripts/link-dotfiles.sh) |
 | **`measure-power.sh` & `power-profile.py`** | 电池放电功率标准化采样与离电耗电进程剖析 | `./scripts/measure-power.sh` / `./scripts/power-profile.py` | [scripts/measure-power.sh](../scripts/measure-power.sh) · [scripts/power-profile.py](../scripts/power-profile.py) |
 
 ---
@@ -117,7 +117,7 @@
 | **`picom`** | GLX 后端纯 VSync 合成器（关阴影/动画/透明，零延迟防撕裂） | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) |
 | **`slock` & `xss-lock`** | 黑屏锁屏（SUID `/run/wrappers/bin/slock`）与合盖/空闲自动锁屏联动 | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) |
 | **`dwm-screenshot`** (`maim` + `satty` + `xclip`) | 截图标注、剪贴板写入与自动归档（`~/Pictures/Screenshots`） | [dwm-screenshot.sh](../scripts/dwm/dwm-screenshot.sh) |
-| **`speedrun-timer`** (`timer`) | 顶栏正向跑表与倒计时提醒 | [speedrun-timer.sh](../scripts/dwm/speedrun-timer.sh) · [speedrun-timer-menu.sh](../scripts/dwm/speedrun-timer-menu.sh) |
+| **`speedrun-timer`** (`timer`) & **`pomodoro-heatmap`** | 顶栏正向跑表、25-5 不间断番茄钟循环（常态 `[ N]` + 常驻结束提醒/PipeWire 提示音 + 跨午夜刷新）、GTK3/Cairo 半年（6 个月）英文番茄钟热力图与 `timer backup` 跨机数据同步 | [speedrun-timer.sh](../scripts/dwm/speedrun-timer.sh) · [speedrun-timer-menu.sh](../scripts/dwm/speedrun-timer-menu.sh) · [pomodoro-heatmap.py](../scripts/dwm/pomodoro-heatmap.py) · [pomodoro.tsv](../data/pomodoro.tsv) |
 | **`feh`, `dunst`, `udiskie`, `brightnessctl`, `autorandr`** | 壁纸 ([Kurisu.png](../wallpapers/Kurisu.png))、Catppuccin Mocha 通知 (`/etc/xdg/dunst/dunstrc`)、U 盘无托盘挂载、背光与多屏适配 | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) |
 | **`fcitx5`** (`chinese-addons` + `zhwiki` + `catppuccin-fcitx5`) | 中文拼音输入法（`startx` 自动拉起、`Ctrl+Space` 切中英、窗口独立状态、Catppuccin Mocha Blue 皮肤、`fcitx5-configtool` 图形面板、Neovim 退回 Normal 自动切英，详见 [docs/IME.md](IME.md)） | [modules/fonts.nix](../modules/fonts.nix) · [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) · [autocmds.lua](../dotfiles/nvim/lua/config/autocmds.lua) |
 | **`adwaita-icon-theme` & Qt/GTK 暗色栈** | 原生低延迟 24px Adwaita 光标、GTK 3/4 暗色 (`dconf` + `settings.ini`) 与 Qt 暗色 (`adwaita-dark`) | [modules/appearance.nix](../modules/appearance.nix) · 字体: [modules/fonts.nix](../modules/fonts.nix)（含 `noto-fonts` 拉丁优先） |

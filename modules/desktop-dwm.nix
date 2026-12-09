@@ -48,14 +48,108 @@ let
     text = builtins.readFile ../scripts/dwm/dwm-screenshot.sh;
   };
 
+  # 构建期生成三段极简柔和提示音，零外部音效包依赖
+  pomodoroSounds =
+    pkgs.runCommand "pomodoro-sounds"
+      {
+        nativeBuildInputs = [ pkgs.python3 ];
+      }
+      ''
+        mkdir -p "$out"
+        python3 - "$out" <<'PY'
+        import math, os, struct, sys, wave
+
+        out_dir = sys.argv[1]
+        SR = 44100
+
+        def render_chime(notes, total_sec):
+            n = int(SR * total_sec)
+            buf = [0.0] * n
+            for start_s, freq, dur_s, amp in notes:
+                i0 = int(start_s * SR)
+                length = int(dur_s * SR)
+                attack = max(1, int(0.008 * SR))
+                tau = dur_s * 0.28
+                for k in range(length):
+                    idx = i0 + k
+                    if idx >= n:
+                        break
+                    t = k / SR
+                    env = (k / attack) if k < attack else math.exp(-t / tau)
+                    val = (
+                        math.sin(2.0 * math.pi * freq * t)
+                        + 0.22 * math.sin(2.0 * math.pi * freq * 2.0 * t)
+                        + 0.06 * math.sin(2.0 * math.pi * freq * 3.0 * t)
+                    )
+                    buf[idx] += amp * env * val
+            peak = max((abs(x) for x in buf), default=1.0)
+            scale = 0.65 / peak if peak > 0 else 1.0
+            return [max(-32767, min(32767, int(x * scale * 32767))) for x in buf]
+
+        def write_wav(name, samples):
+            path = os.path.join(out_dir, name)
+            with wave.open(path, "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(SR)
+                wf.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+
+        write_wav("start.wav", render_chime([(0.0, 659.25, 0.22, 0.7)], 0.25))
+        write_wav("work-done.wav", render_chime([
+            (0.00, 523.25, 0.55, 0.75),
+            (0.14, 659.25, 0.60, 0.80),
+            (0.28, 783.99, 0.85, 0.90),
+        ], 1.15))
+        write_wav("break-done.wav", render_chime([
+            (0.00, 783.99, 0.45, 0.80),
+            (0.15, 1046.50, 0.65, 0.85),
+        ], 0.85))
+        PY
+      '';
+
+  # 复用系统闭包已有的 GTK3/Cairo/PyGObject 零膨胀渲染半年（6 个月）番茄热力图弹窗
+  pomodoroHeatmapPython = pkgs.python3.withPackages (ps: [
+    ps.pygobject3
+    ps.pycairo
+  ]);
+
+  pomodoroHeatmap = pkgs.stdenvNoCC.mkDerivation {
+    pname = "pomodoro-heatmap";
+    version = "1.0";
+    dontUnpack = true;
+    nativeBuildInputs = [
+      pkgs.wrapGAppsHook3
+      pkgs.gobject-introspection
+    ];
+    buildInputs = [
+      pkgs.gtk3
+      pkgs.pango
+      pomodoroHeatmapPython
+    ];
+    installPhase = ''
+      mkdir -p "$out/bin"
+      install -m755 ${../scripts/dwm/pomodoro-heatmap.py} "$out/bin/pomodoro-heatmap"
+      substituteInPlace "$out/bin/pomodoro-heatmap" \
+        --replace-fail "#!/usr/bin/env python3" "#!${pomodoroHeatmapPython}/bin/python3"
+    '';
+  };
+
   speedrunTimerScript = pkgs.writeShellApplication {
     name = "speedrun-timer";
     runtimeInputs = with pkgs; [
       coreutils
+      gawk
       gnused
       libnotify
+      pipewire # pw-play
+      util-linux # flock
+      pomodoroHeatmap
     ];
-    text = builtins.readFile ../scripts/dwm/speedrun-timer.sh;
+    text = ''
+      : "''${SPEEDRUN_SOUND_DIR:=${pomodoroSounds}}"
+      : "''${SPEEDRUN_SEED_FILE:=${../data/pomodoro.tsv}}"
+    ''
+    + builtins.readFile ../scripts/dwm/speedrun-timer.sh;
   };
 
   speedrunTimerMenu = pkgs.writeShellApplication {
@@ -163,6 +257,24 @@ in
 
   programs.slock.enable = true;
 
+  # 跨午夜自动将空闲顶栏的今日番茄计数归零，维持空闲零常驻后台轮询
+  systemd.user.services.speedrun-timer-midnight = {
+    description = "Refresh Pomodoro daily idle counter at midnight";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${speedrunTimerScript}/bin/speedrun-timer refresh";
+    };
+  };
+
+  systemd.user.timers.speedrun-timer-midnight = {
+    description = "Daily midnight refresh for Pomodoro status bar counter";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "daily";
+      Persistent = true;
+    };
+  };
+
   # Catppuccin Mocha 桌面通知样式（对齐 144 DPI 与 DWM 顶栏间距）
   environment.etc."xdg/dunst/dunstrc".text = ''
     [global]
@@ -201,6 +313,7 @@ in
   environment.systemPackages = with pkgs; [
     getVolumeScript
     screenshotScript
+    pomodoroHeatmap
     speedrunTimerScript
     speedrunTimerMenu
     timerAlias
