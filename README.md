@@ -34,7 +34,7 @@
 ### 1. 核心入口文件
 1. **[hosts/sv8/default.nix](hosts/sv8/default.nix) + [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix)** — 主机层：`default.nix` 声明主机标识、`my.hardware.batteryName = "BAT1"` 与 `my.gaming.enable` 开关；`sv8.nix` 为**唯一的 CF-SV8 纯硬件配置**（EC88 静音温控 `acpi_call`、`thermald`、144 DPI、Intel UHD 620 VA-API、圆盘触摸板 `synaptics`、S3 `deep` 睡眠、`/` `noatime`、WWAN 关停、`00:1f.6` PM 保护与内置光驱）。
 2. **[modules/desktop-dwm.nix](modules/desktop-dwm.nix) + [pkgs/dwm/config.h](pkgs/dwm/config.h)** — DWM 平铺桌面、X11 图形栈/`autorandr`/键盘连发、SUID `xss-lock`、`slstatus` 零 fork 缓存、Catppuccin `dunst` 通知、纯 VSync `picom` 与 `scripts/dwm/*`。
-3. **[modules/power.nix](modules/power.nix)** — 通用电源管理：TLP 精简非默认策略（AC 放行睿频 / 离电禁睿频、ASPM、Runtime PM）、`logind` 电源键挂起与 USB-C PD 暗光安全自动背光 (`ac-backlight`)。
+3. **[modules/power.nix](modules/power.nix)** — 通用电源管理：TLP 精简非默认策略（AC 放行睿频 / 离电禁睿频、ASPM、Runtime PM）、`logind` 电源键挂起、USB-C PD 暗光安全自动背光 (`ac-backlight`) 与离电自动功耗统计服务 (`power-profile.service` + `power-report`)。
 4. **[modules/base.nix](modules/base.nix) + [modules/dev.nix](modules/dev.nix) + [modules/terminal.nix](modules/terminal.nix)** — OS 内核与维护（ZRAM 100% + VM sysctl、Nix `min-free`/`max-free` 与定时优化/GC、切换 Diff）、全栈开发工具链（含 `clippy`）、现代终端（Alacritty、Bash、Starship、`fzf`、`zoxide`、`trash-cli`）。
 5. **[modules/services.nix](modules/services.nix) + [modules/apps.nix](modules/apps.nix)** — 系统常驻服务（NetworkManager、蓝牙、PipeWire、`xdg.portal`、`udisks2`、仅公钥 OpenSSH）与桌面应用套件（Chrome、VS Code、MPV、PCManFM、AyuGram、Anki、qBittorrent、LocalSend、`inode/directory` 等 MIME 关联与 Steam 开关）。
 
@@ -66,7 +66,7 @@
 ├── scripts/
 │   ├── link-dotfiles.sh                 # 幂等软链 dotfiles 并初始化番茄统计快照（支持 --dry-run）
 │   ├── measure-power.sh                 # 电池放电功率标准化采样脚本
-│   ├── power-profile.py                 # 轻量级离电功耗与耗电进程分析器
+│   ├── power-profile.py                 # 自动/手动离电功耗分析器（RAPL 拆解、S3 分离、Top 应用归因与 Dunst 简报）
 │   └── dwm/                             # DWM 独立脚本（Shell 构建期自动 shellcheck）
 │       ├── get-volume-status.sh         # 音量/蓝牙与有线耳机状态检测（纯 Bash）
 │       ├── volume-watch.sh              # PipeWire/pactl 事件驱动音量守护（零轮询刷新顶栏缓存）
@@ -91,7 +91,7 @@
 │   ├── terminal.nix                     # Alacritty、Bash 手感增强、Starship、fzf、zoxide、现代 CLI 与回收站定时清理
 │   ├── neovim.nix                       # 声明式 Neovim IDE（全预编译 Treesitter、Obsidian Markdown 预览、全栈 LSP、LazyGit）
 │   ├── peripherals.nix                  # 个人随身外设适配（2.4G 鼠标接收器防休眠与 X11 副接口过滤）
-│   ├── power.nix                        # UPower、logind、精简 TLP 策略与 USB-C PD 暗光安全背光 (ac-backlight)
+│   ├── power.nix                        # UPower、logind、精简 TLP、自动背光与 udev 触发的离电自动功耗统计 (`power-report`)
 │   ├── desktop-dwm.nix                  # X11 + DWM、图形/autorandr/键盘连发、slstatus、picom、SUID slock、Catppuccin dunst
 │   ├── fonts.nix                        # Noto Sans/Serif 拉丁优先 + CJK 回退与 Fcitx5 中文输入法（zhwiki + Catppuccin Mocha）
 │   ├── services.nix                     # 系统常驻服务：NetworkManager、蓝牙、PipeWire、xdg.portal、udisks2、OpenSSH
@@ -116,7 +116,7 @@
 | **终端体验、Alacritty 与回收站清理** | [modules/terminal.nix](modules/terminal.nix) | `alacritty`、Bash、Starship、`fzf`、`zoxide`、`trash-cli` (`tp/tl/tu/te`)、14 天定时清垃圾 |
 | **Neovim 专业 IDE、LSP 与键位** | [modules/neovim.nix](modules/neovim.nix) | 插件/LSP 声明见模块，Lua 源码见 [dotfiles/nvim/](dotfiles/nvim/)，教程见 [docs/NEOVIM.md](docs/NEOVIM.md) |
 | **Alacritty / Fastfetch / MPV 点文件** | [scripts/link-dotfiles.sh](scripts/link-dotfiles.sh) | 幂等软链 `dotfiles/{alacritty,fastfetch,mpv}`（支持 `--dry-run`），不覆盖已有 `Code/settings.json` |
-| **通用电源、TLP 与插拔电自动背光** | [modules/power.nix](modules/power.nix) | `CPU_BOOST_ON_AC = 1` / `CPU_BOOST_ON_BAT = 0`、USB-C PD + 暗光安全 65% 上限 `ac-backlight` |
+| **通用电源、TLP、自动背光与离电统计** | [modules/power.nix](modules/power.nix) | `CPU_BOOST_ON_AC = 1` / `CPU_BOOST_ON_BAT = 0`、`ac-backlight`、`power-profile.service`、`power-report` |
 | **主机电池节点与 Steam 开关** | [hosts/sv8/default.nix](hosts/sv8/default.nix) | `my.hardware.batteryName = "BAT1"`、`my.gaming.enable = true`（`template` 默认关闭） |
 | **EC 静音温控、thermald、SSD `noatime`** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `panasonicFanQuietScript`、`services.thermald`、`RUNTIME_PM_DENYLIST = [ "00:1f.6" ]`、`noatime` |
 | **圆盘触摸板 / 144 DPI / S3 / 内置光驱** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `CircScrollDelta = "0.4"`、`dpi = 144`、`mem_sleep_default=deep`、`cdrom` 组与刻录工具 |

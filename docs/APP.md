@@ -96,7 +96,7 @@
 | **`fastfetch`** | 极速硬件与系统信息看板 | 终端执行 `fastfetch` | [modules/base.nix](../modules/base.nix) · [config.jsonc](../dotfiles/fastfetch/config.jsonc) |
 | **`tree`, `wget`, `curl`, `pciutils`, `usbutils`** | 目录树、网络下载与 PCI/USB 硬件诊断（`lspci` / `lsusb`） | 终端调用 | [modules/base.nix](../modules/base.nix) |
 | **`link-dotfiles.sh`** | 幂等同步用户级 Dotfiles 软链与番茄历史快照（支持 `--dry-run`，不覆盖已有 VS Code 设置或本地统计） | `./scripts/link-dotfiles.sh` | [scripts/link-dotfiles.sh](../scripts/link-dotfiles.sh) |
-| **`measure-power.sh` & `power-profile.py`** | 电池放电功率标准化采样与离电耗电进程剖析 | `./scripts/measure-power.sh` / `./scripts/power-profile.py` | [scripts/measure-power.sh](../scripts/measure-power.sh) · [scripts/power-profile.py](../scripts/power-profile.py) |
+| **`power-profile` & `power-report`** | 离电自动后台功耗统计（拔电/电池开机自动启停、插电零常驻、30s 采样 + Intel RAPL 拆解 + S3 睡眠分离 + Top 应用排行 + 插电 Dunst 简报，永久保留 `~/power-logs/` 历史）与手动采样脚本 `measure-power.sh` | 全自动运行；终端执行 `power-report` / `power-report --list` | [modules/power.nix](../modules/power.nix) · [power-profile.py](../scripts/power-profile.py) · [measure-power.sh](../scripts/measure-power.sh) |
 
 ---
 
