@@ -9,9 +9,6 @@
       noto-fonts-cjk-sans
       noto-fonts-cjk-serif
       noto-fonts-color-emoji
-      liberation_ttf # Office / 网页度量兼容字体（Arial / Times New Roman / Courier New）
-      carlito # Calibri 度量兼容字体，防 Word 重排
-      caladea # Cambria 度量兼容字体，防 Word 重排
     ];
 
     fontconfig.defaultFonts = {
@@ -92,6 +89,6 @@
     };
   };
 
-  # 补齐上游 fcitx5.nix 未设置的 SDL2 变量，使 Tauon 与游戏等 SDL 应用正常调用输入法
+  # 补齐上游 fcitx5.nix 未设置的 SDL2 变量，使游戏等 SDL 应用正常调用输入法
   environment.variables.SDL_IM_MODULE = "fcitx";
 }

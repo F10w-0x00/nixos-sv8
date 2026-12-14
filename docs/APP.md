@@ -21,14 +21,10 @@
 | 软件 | 核心职责 | 启动方式 | 模块与配置 |
 | :--- | :--- | :--- | :--- |
 | **`google-chrome`** | 全局默认浏览器兼默认 PDF 阅读器 | `Super + p` → `google-chrome` | [modules/apps.nix](../modules/apps.nix) |
-| **`onlyoffice-desktopeditors`** | 开源办公套件（原生 OOXML 引擎，高保真查看/编辑 `.docx`/`.doc`/`.xlsx`/`.pptx`，内置中文宋体及 Office 度量兼容字体） | `Super + p` → `onlyoffice-desktopeditors` 或文件关联 | [modules/apps.nix](../modules/apps.nix) · 字体: [modules/fonts.nix](../modules/fonts.nix) |
 | **`mpv`** (`uosc` + `thumbfast`) | 极简音视频播放器，VA-API 硬件解码，含现代悬浮控制条与进度条缩略图 | `mpv <文件>` 或文件关联 | [modules/apps.nix](../modules/apps.nix) · [mpv.conf](../dotfiles/mpv/mpv.conf) · [input.conf](../dotfiles/mpv/input.conf) |
-| **`tauon`** (`Tauon Music Box`) | 现代本地音乐播放器（自动识别内嵌歌词与 `.lrc` 同步滚动、`F5` 沉浸歌词视图、无损音频与 MPRIS2） | `Super + p` → `tauon` 或音频文件关联 | [modules/apps.nix](../modules/apps.nix) |
-| **`thunderbird`** | 全协议开源邮件客户端（IMAP/POP3/SMTP、OAuth2、原生 Exchange EWS 与 Microsoft 365 Graph API，预置简体中文语言包） | `Super + p` → `thunderbird` 或 `mailto:` 关联 | [modules/apps.nix](../modules/apps.nix) |
 | **`pcmanfm`** | 轻量级图形文件管理器（已关联默认 `inode/directory` 目录打开） | `Super + p` → `pcmanfm` 或“在文件夹中显示” | [modules/apps.nix](../modules/apps.nix) |
 | **`ayugram-desktop`** | Telegram 增强型桌面客户端 | `Super + p` → `ayugram-desktop` | [modules/apps.nix](../modules/apps.nix) |
 | **`anki`** | 间隔重复记忆卡片学习软件 | `Super + p` → `anki` | [modules/apps.nix](../modules/apps.nix) |
-| **`newsflash`** | GTK4 原生 RSS 资讯阅读器 | `Super + p` → `io.gitlab.news_flash.NewsFlash` | [modules/apps.nix](../modules/apps.nix) |
 | **`qbittorrent-enhanced`** | 增强版 BT / 磁力链下载客户端 | `Super + p` → `qbittorrent` | [modules/apps.nix](../modules/apps.nix) |
 | **`localsend`** | 局域网跨设备免配互传工具 | `Super + p` → `localsend_app` | [modules/apps.nix](../modules/apps.nix) |
 | **`clash-verge`** *(按需注释)* | 系统级代理客户端（当前有意注释未启用，保留配置块便于按需恢复） | 取消注释并 `rebuild` 后使用 | [modules/services.nix](../modules/services.nix) |

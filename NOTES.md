@@ -14,7 +14,6 @@
 | **ADR-05** | [TLP 关停 WWAN、`00:1f.6` 与 `00:15.0` 澄清](#adr-05tlp-关停-wwan保护-001f6-e1000e-与-00150-空操作澄清) | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `wwan`/`00:1f.6` 保留 |
 | **ADR-06** | [YICHIP 2.4G 鼠标副接口 Xorg 过滤](#adr-06yichip-24g-鼠标-31513020-consumer-control-xorg-过滤) | [modules/peripherals.nix](modules/peripherals.nix) | `MUST-KEEP` |
 | **ADR-07** | [`emSign Root CA - G1` 黑名单与通用固件开关](#adr-07emsign-root-ca---g1-pki-黑名单与-enableredistributablefirmware) | [modules/base.nix](modules/base.nix) | `MUST-KEEP` |
-| **ADR-08** | [ONLYOFFICE FHS `extraFontPackages` 覆写](#adr-08onlyoffice-fhs-沙盒-extrafontpackages-覆写) | [modules/apps.nix](modules/apps.nix) | `MUST-KEEP`（高危） |
 | **ADR-09** | [已注释 `clash-verge` 四重死锁档案](#adr-09已注释的-programsclash-verge-四重死锁排查档案) | [modules/services.nix](modules/services.nix) | `MUST-KEEP UNTOUCHED` |
 | **ADR-10** | [DWM `startx` 导出、`slstatus` 缓存、`xkb.options` 与 `picom`](#adr-10dwm-startx-d-bus-导出slstatus-零-fork-缓存xkboptions-与纯-vsync-picom) | [modules/desktop-dwm.nix](modules/desktop-dwm.nix) | `MUST-KEEP` |
 | **ADR-11** | [纯 Nix Neovim（无 Mason、保 `vim`）与 Markdown 滚动](#adr-11纯-nix-声明式-neovim无-mason保留-vim与-markdown-滚动优化) | [modules/neovim.nix](modules/neovim.nix) | `MUST-KEEP` |
@@ -111,11 +110,6 @@ grep -A 5 'emSign Root CA - G1' /etc/ssl/certs/ca-bundle.crt
 - **触发前提**：eMudhra 弱熵中间 CA 事故后，Mozilla NSS 3.131.1 虽已移除 C1/C3/G3，但锁定 nixpkgs 的 `nss-cacert-3.131.1` 仍默认信任 `emSign Root CA - G1`。此外上游 `all-firmware.nix` 默认 `enableRedistributableFirmware = false`，`sv8` 仅借由 `not-detected.nix` 隐式开启。
 - **固化策略**：保留 `security.pki.caCertificateBlacklist = [ "emSign Root CA - G1" ]`；保留 `base.nix` 中的 `hardware.enableRedistributableFirmware = true`，防止未导入 `not-detected.nix` 的 `hosts/template` 静默失去通用固件支持。
 
-### ADR-08：ONLYOFFICE FHS 沙盒 `extraFontPackages` 覆写
-- **状态**：`MUST-KEEP`（**高危陷阱**）· [modules/apps.nix](modules/apps.nix) · commit `6241dd5`
-- **触发前提**：上游 nixpkgs `pkgs/by-name/on/onlyoffice-desktopeditors/package.nix` 因 `DocumentServer#1859` 拒绝加载符号链接字体，仅将 `[ noto-fonts-cjk-sans ] ++ extraFontPackages` 物理复制进沙盒字体目录。
-- **固化策略**：必须保留 `onlyoffice-desktopeditors.override` 中的 `noto-fonts-cjk-serif`、`liberation_ttf`、`carlito`、`caladea`，否则 ONLYOFFICE 将丢失宋体与 Office 度量兼容字体导致文档重排。
-
 ### ADR-09：已注释的 `programs.clash-verge` 四重死锁排查档案
 - **状态**：`MUST-KEEP UNTOUCHED`（用户硬保留项）· [modules/services.nix](modules/services.nix) · commits `70505c9`, `2196250`, `a9b3621`
 - **根因与保留原因**：按用户硬性要求**原样保留该注释块、严禁修改或取消注释**，其记录了 DWM + Intel X11 下四重冲突的完整解法：
@@ -128,7 +122,7 @@ grep -A 5 'emSign Root CA - G1' /etc/ssl/certs/ca-bundle.crt
 - **状态**：`MUST-KEEP` · [modules/desktop-dwm.nix](modules/desktop-dwm.nix) · commits `20ad221`, `2681549`, `f73fc1b`, `bb51327`, `cff23b5`
 - **四项核心依据**：
   1. **`startx` 环境导出**：上游 `nixos/modules/services/x11/display-managers/startx.nix` 仅向 systemd 导入 `DISPLAY XDG_SESSION_ID`，缺 `XAUTHORITY`、`XDG_CURRENT_DESKTOP` 及 D-Bus 同步，须在 `startx.extraCommands` 显式调用 `dbus-update-activation-environment --systemd`。
-  2. **`slstatus` 零 fork 缓存**：`wifi-watch`（`nmcli monitor`）取代 `slstatus 1.1` 存在 nl80211/ifindex 缓存缺陷的原生 `wifi_essid`；`volume-watch` 基于 `pactl subscribe` 仅监听 `sink|card|server` 杜绝 `wpctl` 自触发死循环（实测 `pulseaudio` 已被 `onlyoffice`/`tauon`/`qtwebengine`/`anki` 共同依赖，换用 `pw-mon` 零闭包节省却增风险，故保留 `pactl`）。
+  2. **`slstatus` 零 fork 缓存**：`wifi-watch`（`nmcli monitor`）取代 `slstatus 1.1` 存在 nl80211/ifindex 缓存缺陷的原生 `wifi_essid`；`volume-watch` 基于 `pactl subscribe` 仅监听 `sink|card|server` 杜绝 `wpctl` 自触发死循环（实测 `pulseaudio` 已被 `qtwebengine`/`anki` 等共同依赖，换用 `pw-mon` 零闭包节省却增风险，故保留 `pactl`）。
   3. **`xkb.options = ""`**：现收口于 [modules/desktop-dwm.nix](modules/desktop-dwm.nix)（吸收自原 `input.nix`），非默认值，有意覆盖上游 `nixos/modules/services/x11/xserver.nix` 默认的 `"terminate:ctrl_alt_bksp"` 防误触杀 X11。
   4. **纯 VSync `picom`**：仅启用 GLX `vSync = true` + `use-damage` + `unredir-if-possible` 消除快速滚动撕裂，不启阴影/动画/透明以保最低延迟。
 

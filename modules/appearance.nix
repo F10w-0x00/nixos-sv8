@@ -12,7 +12,7 @@ in
   ];
 
   # 通过 sessionVariables 写入 /etc/pam/environment，确保 systemd --user 与 D-Bus Portal 继承光标设置；
-  # 不再全局强设 GTK_THEME，避免干扰 GTK4/libadwaita（NewsFlash/Satty）按 dconf color-scheme 原生渲染
+  # 不再全局强设 GTK_THEME，避免干扰 GTK4/libadwaita（Satty）按 dconf color-scheme 原生渲染
   environment.sessionVariables = {
     XCURSOR_THEME = cursorTheme;
     XCURSOR_SIZE = toString cursorSize;
@@ -69,8 +69,7 @@ in
     ];
   };
 
-  # 为 Qt5/Qt6 应用（如 qBittorrent）统一暗色外观；
-  # 权衡：adwaita-qt/qgnomeplatform 上游已归档，且 ONLYOFFICE 自带 Qt5 沙盒不受系统 Qt 插件影响
+  # 为 Qt5/Qt6 应用（如 qBittorrent）统一暗色外观（adwaita-qt/qgnomeplatform 上游已归档，暂保留轻量暗色回退）
   qt = {
     enable = true;
     platformTheme = "gnome";

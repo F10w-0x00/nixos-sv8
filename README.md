@@ -36,7 +36,7 @@
 2. **[modules/desktop-dwm.nix](modules/desktop-dwm.nix) + [pkgs/dwm/config.h](pkgs/dwm/config.h)** — DWM 平铺桌面、X11 图形栈/`autorandr`/键盘连发、SUID `xss-lock`、`slstatus` 零 fork 缓存、Catppuccin `dunst` 通知、纯 VSync `picom` 与 `scripts/dwm/*`。
 3. **[modules/power.nix](modules/power.nix)** — 通用电源管理：TLP 精简非默认策略（AC 放行睿频 / 离电禁睿频、ASPM、Runtime PM）、`logind` 电源键挂起与 USB-C PD 暗光安全自动背光 (`ac-backlight`)。
 4. **[modules/base.nix](modules/base.nix) + [modules/dev.nix](modules/dev.nix) + [modules/terminal.nix](modules/terminal.nix)** — OS 内核与维护（ZRAM 100% + VM sysctl、Nix `min-free`/`max-free` 与定时优化/GC、切换 Diff）、全栈开发工具链（含 `clippy`）、现代终端（Alacritty、Bash、Starship、`fzf`、`zoxide`、`trash-cli`）。
-5. **[modules/services.nix](modules/services.nix) + [modules/apps.nix](modules/apps.nix)** — 系统常驻服务（NetworkManager、蓝牙、PipeWire、`xdg.portal`、`udisks2`、仅公钥 OpenSSH）与桌面应用套件（Chrome、VS Code、ONLYOFFICE、MPV、Tauon、Thunderbird、PCManFM、`inode/directory` 等 MIME 关联与 Steam 开关）。
+5. **[modules/services.nix](modules/services.nix) + [modules/apps.nix](modules/apps.nix)** — 系统常驻服务（NetworkManager、蓝牙、PipeWire、`xdg.portal`、`udisks2`、仅公钥 OpenSSH）与桌面应用套件（Chrome、VS Code、MPV、PCManFM、AyuGram、Anki、qBittorrent、LocalSend、`inode/directory` 等 MIME 关联与 Steam 开关）。
 
 ### 2. 最容易踩坑的 3 个红线
 1. **不要把 `dwm` 加进 `environment.systemPackages`**：DWM 通过 `modules/desktop-dwm.nix` 源码 `.override` 注入，重复写入会覆盖定制的 `pkgs/dwm/config.h`。修改 `config.h` 后需执行 `rebuild` 重新编译生效。
@@ -93,7 +93,7 @@
 │   ├── peripherals.nix                  # 个人随身外设适配（2.4G 鼠标接收器防休眠与 X11 副接口过滤）
 │   ├── power.nix                        # UPower、logind、精简 TLP 策略与 USB-C PD 暗光安全背光 (ac-backlight)
 │   ├── desktop-dwm.nix                  # X11 + DWM、图形/autorandr/键盘连发、slstatus、picom、SUID slock、Catppuccin dunst
-│   ├── fonts.nix                        # Noto Sans/Serif 拉丁优先 + CJK 回退、Office 兼容字体与 Fcitx5 中文输入法（zhwiki + Catppuccin Mocha）
+│   ├── fonts.nix                        # Noto Sans/Serif 拉丁优先 + CJK 回退与 Fcitx5 中文输入法（zhwiki + Catppuccin Mocha）
 │   ├── services.nix                     # 系统常驻服务：NetworkManager、蓝牙、PipeWire、xdg.portal、udisks2、OpenSSH
 │   ├── apps.nix                         # 桌面应用套件、XDG MIME（含 inode/directory）、BROWSER/TERMINAL 与 Steam 开关
 │   ├── appearance.nix                   # Adwaita 24px 光标、GTK 3/4 暗色统一（dconf + settings.ini）与 Qt 暗色主题
@@ -122,7 +122,7 @@
 | **圆盘触摸板 / 144 DPI / S3 / 内置光驱** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `CircScrollDelta = "0.4"`、`dpi = 144`、`mem_sleep_default=deep`、`cdrom` 组与刻录工具 |
 | **2.4G 无线鼠标防休眠与副接口过滤** | [modules/peripherals.nix](modules/peripherals.nix) | `USB_DENYLIST = [ "3151:3020" ]`、YICHIP X11 过滤 |
 | **系统网络、蓝牙、PipeWire 与 SSH** | [modules/services.nix](modules/services.nix) | NetworkManager、Bluetooth、PipeWire、`xdg.portal`、`services.openssh`（仅公钥认证） |
-| **日常图形应用、MIME 关联与 Steam** | [modules/apps.nix](modules/apps.nix) | Chrome、VS Code、ONLYOFFICE、MPV、Tauon、Thunderbird、PCManFM、`inode/directory`、`programs.steam` |
+| **日常图形应用、MIME 关联与 Steam** | [modules/apps.nix](modules/apps.nix) | Chrome、VS Code、MPV、PCManFM、AyuGram、Anki、qBittorrent、LocalSend、`inode/directory`、`programs.steam` |
 | **KVM 虚拟机（按需 Socket 激活）** | [modules/virtualisation.nix](modules/virtualisation.nix) | `onBoot = "ignore"`、`libvirtd.socket`、屏蔽 `libvirt-guests`、`qemu_kvm` / `swtpm` |
 | **DWM 桌面、dunst、X11 与脚本** | [modules/desktop-dwm.nix](modules/desktop-dwm.nix) | [pkgs/dwm/config.h](pkgs/dwm/config.h)、[scripts/dwm/](scripts/dwm/)、Catppuccin `dunst`、键盘连发、`Kurisu.png` |
 | **dmenu 与 slstatus 定制** | [pkgs/dmenu/config.h](pkgs/dmenu/config.h) | 状态栏模板见 [pkgs/slstatus/config.h.in](pkgs/slstatus/config.h.in) |
