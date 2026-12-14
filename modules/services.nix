@@ -43,9 +43,6 @@
   #  serviceMode = true; # 由 root systemd 服务安全托管 TUN 模式
   # };
 
-  # 允许普通用户态 GUI 访问后台守护进程的套接字通信
-  # systemd.services.clash-verge.serviceConfig.PrivateTmp = lib.mkForce false;
-
   # 仅允许公钥认证（收紧上游 PermitRootLogin/PasswordAuthentication/KbdInteractiveAuthentication 默认值）
   services.openssh = {
     enable = true;
