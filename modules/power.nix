@@ -41,7 +41,11 @@ let
     name = "ac-backlight";
     runtimeInputs = [ pkgs.brightnessctl ];
     text = ''
-      compgen -G "/sys/class/backlight/*" >/dev/null || exit 0
+      has_bl=0
+      for bl in /sys/class/backlight/*; do
+        [ -d "$bl" ] && { has_bl=1; break; }
+      done
+      [ "$has_bl" -eq 1 ] || exit 0
       ${acOnlineCheck}
 
       if [ "$online" -eq 1 ]; then
@@ -61,7 +65,11 @@ let
     name = "power-monitor-dispatch";
     runtimeInputs = [ pkgs.systemd ];
     text = ''
-      compgen -G "/sys/class/power_supply/BAT*" >/dev/null || exit 0
+      has_bat=0
+      for b in /sys/class/power_supply/BAT*; do
+        [ -d "$b" ] && { has_bat=1; break; }
+      done
+      [ "$has_bat" -eq 1 ] || exit 0
       ${acOnlineCheck}
 
       if [ "$online" -eq 1 ]; then
