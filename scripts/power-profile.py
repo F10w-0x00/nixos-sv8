@@ -106,6 +106,21 @@ def find_gpu_freq_path():
     return None
 
 
+def find_cpu_temp_path():
+    """优先定位真实 CPU 封装传感器（x86_pkg_temp / coretemp / k10temp），避开 acpitz 等 BIOS 固定占位值。"""
+    for z in sorted(glob.glob("/sys/class/thermal/thermal_zone*")):
+        ztype = read_str(os.path.join(z, "type"))
+        tpath = os.path.join(z, "temp")
+        if ztype == "x86_pkg_temp" and os.path.isfile(tpath):
+            return tpath
+    for h in sorted(glob.glob("/sys/class/hwmon/hwmon*")):
+        hname = read_str(os.path.join(h, "name"))
+        tpath = os.path.join(h, "temp1_input")
+        if hname in ("coretemp", "k10temp", "zenpower") and os.path.isfile(tpath):
+            return tpath
+    return None
+
+
 def discover_rapl_domains():
     """发现可读的 Intel RAPL 域（package-0 / core / uncore / dram），无权限或非 Intel 平台自动降级为空。"""
     domains = {}
@@ -187,7 +202,7 @@ def read_battery_sample(bat_dir: str):
     }
 
 
-def read_hw_metrics(bl_dir, gpu_path):
+def read_hw_metrics(bl_dir, gpu_path, cpu_temp_path):
     freqs = []
     for p in glob.glob("/sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq"):
         v = read_int(p)
@@ -197,12 +212,20 @@ def read_hw_metrics(bl_dir, gpu_path):
 
     gpu_mhz = read_int(gpu_path, 0) if gpu_path else 0
 
-    temps = []
-    for p in glob.glob("/sys/class/thermal/thermal_zone*/temp"):
-        v = read_int(p)
-        if v is not None and 10000 <= v <= 120000:
-            temps.append(v / 1000.0)
-    max_temp_c = max(temps) if temps else 0.0
+    cpu_temp_c = 0.0
+    if cpu_temp_path:
+        v = read_int(cpu_temp_path)
+        if v is not None and 5000 <= v <= 125000:
+            cpu_temp_c = v / 1000.0
+    if cpu_temp_c == 0.0:
+        temps = []
+        for z in glob.glob("/sys/class/thermal/thermal_zone*"):
+            if read_str(os.path.join(z, "type")) in ("acpitz", "INT3400 Thermal"):
+                continue
+            v = read_int(os.path.join(z, "temp"))
+            if v is not None and 5000 <= v <= 125000:
+                temps.append(v / 1000.0)
+        cpu_temp_c = max(temps) if temps else 0.0
 
     bl_pct = None
     if bl_dir:
@@ -211,7 +234,7 @@ def read_hw_metrics(bl_dir, gpu_path):
         if cur is not None and mx:
             bl_pct = round(cur * 100.0 / mx, 1)
 
-    return cpu_mhz, gpu_mhz, max_temp_c, bl_pct
+    return cpu_mhz, gpu_mhz, cpu_temp_c, bl_pct
 
 
 def strip_nix_wrapper(name: str) -> str:
@@ -251,6 +274,8 @@ def classify_process(pid: int, comm: str) -> str:
         return "webkit"
     if low.startswith("qemu-system"):
         return "qemu-kvm"
+    if low == "sshd" or low.startswith("sshd-"):
+        return "sshd"
     if low in ("code", "code-insiders"):
         return "vscode"
 
@@ -261,6 +286,8 @@ def classify_process(pid: int, comm: str) -> str:
         if raw:
             parts = [p.decode("utf-8", "ignore") for p in raw.split(b"\x00") if p]
             joined = " ".join(parts).lower()
+            if parts[0].startswith("sshd:") or "sshd-session" in joined:
+                return "sshd"
             if "google-chrome" in joined or "/chrome/chrome" in joined:
                 return "google-chrome"
             if "/vscode/" in joined or "/resources/app/out/" in joined or "visual-studio-code" in joined:
@@ -277,7 +304,8 @@ def classify_process(pid: int, comm: str) -> str:
                 return "virt-manager"
             if "power-profile" in joined:
                 return "power-profile"
-            exe = strip_nix_wrapper(os.path.basename(parts[0]))
+            first_token = parts[0].split()[0].rstrip(":")
+            exe = strip_nix_wrapper(os.path.basename(first_token))
             if exe and exe not in ("sh", "bash", "env", "python", "python3", "node", "java", "electron"):
                 return exe
     except Exception:
@@ -528,7 +556,7 @@ def write_report(
     if gpu_mhz_samples:
         lines.append(f"| **核显平均 / 峰值频率** | `{statistics.mean(gpu_mhz_samples):.0f} MHz` / `{max(gpu_mhz_samples):.0f} MHz` | Intel 核显 (`gt_cur_freq_mhz`) |")
     if temp_samples:
-        lines.append(f"| **最高核心温度平均 / 峰值** | `{statistics.mean(temp_samples):.1f} °C` / `{max(temp_samples):.1f} °C` | 传感器热区最高值 |")
+        lines.append(f"| **CPU 封装温度平均 / 峰值** | `{statistics.mean(temp_samples):.1f} °C` / `{max(temp_samples):.1f} °C` | 真实 CPU 封装传感器 (`x86_pkg_temp` / `coretemp`) |")
 
     ref_note = (
         f"估算瓦数按 RAPL 封装均耗 `{rapl_pkg_w:.2f} W` 归因分摊"
@@ -699,6 +727,7 @@ def main():
 
     bl_dir = find_backlight()
     gpu_path = find_gpu_freq_path()
+    cpu_temp_path = find_cpu_temp_path()
     rapl_domains = discover_rapl_domains()
 
     group_cache = {}
@@ -807,7 +836,7 @@ def main():
                 break
 
             last_bat = bat
-            cpu_mhz, gpu_mhz, max_temp_c, bl_pct = read_hw_metrics(bl_dir, gpu_path)
+            cpu_mhz, gpu_mhz, max_temp_c, bl_pct = read_hw_metrics(bl_dir, gpu_path, cpu_temp_path)
             top_proc = max(step_cpu.items(), key=lambda x: x[1])[0] if step_cpu else "-"
             ts_str = datetime.now().strftime("%H:%M:%S")
 
