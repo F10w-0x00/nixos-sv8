@@ -93,6 +93,7 @@
 | **`openssh` (`sshd`)** | 局域网安全远程管理（仅允许公钥认证，禁用密码与 root 登录；公钥存于 `~/.ssh/authorized_keys`） | 远端 `ssh flynn@<IP>` | [modules/services.nix](../modules/services.nix) |
 | **`bluetuith`** | 终端 TUI 蓝牙管理器（手感对齐 `nmtui`） | 终端执行 `bluetuith` | [modules/apps.nix](../modules/apps.nix) |
 | **`btop`** | 终端动态资源监控器（CPU / 内存 / ZRAM / 磁盘 / 网络） | 终端执行 `btop` | [modules/base.nix](../modules/base.nix) |
+| **`gdu`** | 多线程交互式磁盘空间分析器（查看各目录大小与确认删除；查全盘含虚拟机镜像用 `sudo gdu -x /`） | 终端执行 `gdu ~` / `sudo gdu -x /` | [modules/base.nix](../modules/base.nix) |
 | **`fastfetch`** | 极速硬件与系统信息看板 | 终端执行 `fastfetch` | [modules/base.nix](../modules/base.nix) · [config.jsonc](../dotfiles/fastfetch/config.jsonc) |
 | **`tree`, `wget`, `curl`, `pciutils`, `usbutils`** | 目录树、网络下载与 PCI/USB 硬件诊断（`lspci` / `lsusb`） | 终端调用 | [modules/base.nix](../modules/base.nix) |
 | **`link-dotfiles.sh`** | 幂等同步用户级 Dotfiles 软链与番茄历史快照（支持 `--dry-run`，不覆盖已有 VS Code 设置或本地统计） | `./scripts/link-dotfiles.sh` | [scripts/link-dotfiles.sh](../scripts/link-dotfiles.sh) |

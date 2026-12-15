@@ -97,6 +97,7 @@
   environment.systemPackages = with pkgs; [
     vim
     btop
+    gdu
     fastfetch
     curl
     wget
