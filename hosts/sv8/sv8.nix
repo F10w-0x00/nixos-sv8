@@ -71,8 +71,15 @@ in
   # ── 4. libinput（外接鼠标/键盘）+ synaptics（圆盘触摸板）共存（ADR-03） ──
   services.libinput = {
     enable = true;
-    # 覆盖 NixOS 默认的 twofinger 选项，消除 Xorg (EE) Failed to set scroll to twofinger 报错
-    mouse.scrollMethod = "none";
+    mouse = {
+      # 覆盖 NixOS 默认的 twofinger 选项，消除 Xorg (EE) Failed to set scroll to twofinger 报错
+      scrollMethod = "none";
+      # 恢复 libinput 原生默认，消除实体中键鼠标上的 middlebutton 等待延迟
+      middleEmulation = false;
+      # 线性无加速 + 拉高灵敏度（flat 上限 1.0 ≈ 2.0x）
+      accelProfile = "flat";
+      accelSpeed = "1.0";
+    };
   };
 
   # 上游 synaptics.nix 硬断言与 libinput 互斥，手动挂载模块并保留 70-synaptics.conf（提供 "touchpad ignore duplicates" 屏蔽 /dev/input/mouse1）
