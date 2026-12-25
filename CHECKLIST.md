@@ -20,7 +20,7 @@
 - **Layer 0 — 入口与构建门禁**：`flake.nix` + `.gitignore`
   - 平台由主机 `hardware-configuration.nix` 的 `nixpkgs.hostPlatform` 模块化声明，不写遗留 `system =` 参数；导出 `formatter` 统一 `nixfmt`；同时维护 `sv8` 与 `template` 求值目标。
 - **Layer 1 — 主机层（`hosts/<host>/`）**
-  - `default.nix`：主机标识（`networking.hostName`、`system.stateVersion`）、模块导入与主机级功能开关（如 `my.gaming.enable`、`my.hardware.batteryName`）。
+  - `default.nix`：主机标识（`networking.hostName`、`system.stateVersion`）、模块导入与主机级参数（如 `my.hardware.batteryName`）。
   - `hardware-configuration.nix`：纯 `nixos-generate-config` 生成产物，不混写业务逻辑。
   - `<host>.nix`（如 [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix)）：**仅放本机硬件驱动、内核参数、设备节点与专属硬件规避**。
 - **Layer 2 — 通用领域模块层（`modules/`）**

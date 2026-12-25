@@ -2,14 +2,19 @@
 { config, pkgs, ... }:
 
 {
-  nix.settings = {
-    experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
-    # 构建期磁盘低于 10 GiB 时自动回收无引用 Store 路径至 25 GiB，防 256 GB SSD ENOSPC（不启 fallback 避免缓存抖动触发本地编译）
-    min-free = 10 * 1024 * 1024 * 1024;
-    max-free = 25 * 1024 * 1024 * 1024;
+  nix = {
+    # 后台构建与 GC 自动礼让前台交互，避免 10W 4 核满载时桌面与编辑器发涩
+    daemonCPUSchedPolicy = "idle";
+    daemonIOSchedClass = "idle";
+    settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+      # 构建期磁盘低于 10 GiB 时自动回收无引用 Store 路径至 25 GiB，防 256 GB SSD ENOSPC（不启 fallback 避免缓存抖动触发本地编译）
+      min-free = 10 * 1024 * 1024 * 1024;
+      max-free = 25 * 1024 * 1024 * 1024;
+    };
   };
 
   # 每周后台硬链接去重，避免每次 rebuild 同步扫盘拖慢构建
@@ -57,12 +62,36 @@
     memoryPercent = 100;
   };
 
-  # 针对纯 ZRAM 交换（无磁盘 swap）的内核 VM 调优：消除机械盘预读浪费并减少冷页换出抖动
+  # 内核 6.18 中 tcp_bbr 与 sch_fq 均为可加载模块 (=m)，须提前加载以确保 sysctl 启动即生效
+  boot.kernelModules = [
+    "tcp_bbr"
+    "sch_fq"
+  ];
+
+  # 针对纯 ZRAM 交换（无磁盘 swap）、SATA SSD 写回与弱网链路的内核调优
   boot.kernel.sysctl = {
     "vm.page-cluster" = 0; # ZRAM 无寻道开销，关闭 2^3=8 页预读避免白解压 7 个无关页
     "vm.swappiness" = 150; # 高压时优先压缩冷匿名页入 ZRAM，保护热文件页缓存免于 SATA 重读
     "vm.watermark_boost_factor" = 0; # 禁用内存碎片突增水位提升，避免 kswapd 过早抖动
     "vm.watermark_scale_factor" = 125; # 预留约 1.25% 异步回收缓冲，降低直接回收卡顿
+    "vm.dirty_background_bytes" = 67108864; # 64 MiB: 避免默认 10% (1.6 GiB) 攒批写盘阻塞 SATA 队列
+    "vm.dirty_bytes" = 268435456; # 256 MiB: 避免默认 20% (3.2 GiB) 强制同步刷盘致桌面微卡顿
+    "net.core.default_qdisc" = "fq"; # BBR 依赖 fair-queue pacing 发挥最佳弱网拥塞控制效果
+    "net.ipv4.tcp_congestion_control" = "bbr";
+  };
+
+  # 在 startx/DWM 单用户会话下由 earlyoom 按单进程 oom_score 精准止损，替代默认未配 slice 空转的 systemd-oomd
+  systemd.oomd.enable = false;
+  services.earlyoom = {
+    enable = true;
+    freeMemThreshold = 5;
+    freeSwapThreshold = 5;
+    reportInterval = 0; # 关闭每小时状态日志刷屏
+    enableNotifications = true;
+    extraArgs = [
+      "--avoid"
+      "(^|/)(X|Xorg|dwm|sshd|sshd-session|systemd)$"
+    ];
   };
 
   time.timeZone = "Asia/Shanghai";

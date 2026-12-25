@@ -50,6 +50,14 @@ in
   services.tlp.settings = {
     DEVICES_TO_DISABLE_ON_STARTUP = "wwan";
     RUNTIME_PM_DENYLIST = [ "00:1f.6" ];
+    # 实测离电活跃期 UHD 620 核显飙至 1150 MHz 单项耗电 2.0-3.7W；离电限 700/750 MHz 兼顾 1200p@60Hz 流畅与续航，
+    # TLP 1.10.2 要求 MIN/MAX/BOOST 三项同时声明（缺 MIN 会整组报错跳过），且显式声明 ON_AC 防止插电锁低频
+    INTEL_GPU_MIN_FREQ_ON_AC = 300;
+    INTEL_GPU_MIN_FREQ_ON_BAT = 300;
+    INTEL_GPU_MAX_FREQ_ON_AC = 1150;
+    INTEL_GPU_MAX_FREQ_ON_BAT = 700;
+    INTEL_GPU_BOOST_FREQ_ON_AC = 1150;
+    INTEL_GPU_BOOST_FREQ_ON_BAT = 750;
   };
 
   # ── 2. 存储挂载优化 ───────────────────────────

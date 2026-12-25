@@ -104,7 +104,7 @@
 | **GTK / Electron** | Google Chrome、VS Code、PCManFM | `GTK_IM_MODULE=fcitx` + `gtk3-immodule.cache` |
 | **Qt5 / Qt6** | AyuGram、Anki、qBittorrent、`fcitx5-configtool` | `QT_IM_MODULE=fcitx` + `fcitx5-qt5`/`qt6` |
 | **终端 / X11** | Alacritty、Neovim、dmenu | `XMODIFIERS=@im=fcitx` (XIM) |
-| **SDL2 / 游戏** | Steam 游戏等 SDL2 应用 | `SDL_IM_MODULE=fcitx` |
+| **SDL2 应用** | SDL2 图形与游戏类应用 | `SDL_IM_MODULE=fcitx` |
 
 ### 2. `/etc/xdg/fcitx5` 与 `~/.config/fcitx5` 优先级
 * **系统声明式默认层**：`/etc/xdg/fcitx5/{config,profile,conf/*.conf}` 由 [modules/fonts.nix](../modules/fonts.nix) 生成，供首次启动开箱即用。

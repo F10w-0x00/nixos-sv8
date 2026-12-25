@@ -1,10 +1,5 @@
-# modules/apps.nix — 桌面应用套件、默认文件关联与游戏环境
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+# modules/apps.nix — 桌面应用套件与默认文件关联
+{ pkgs, ... }:
 
 {
   xdg.mime.defaultApplications = {
@@ -25,10 +20,6 @@
   programs.localsend = {
     enable = true;
     openFirewall = true;
-  };
-
-  programs.steam = lib.mkIf config.my.gaming.enable {
-    enable = true;
   };
 
   environment.systemPackages = with pkgs; [

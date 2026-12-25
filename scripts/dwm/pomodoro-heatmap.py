@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Pomodoro 6-month focus dashboard & heatmap popup (GTK3 + Cairo + PangoCairo)."""
+"""Pomodoro 6-month focus heatmap popup (GTK3 + Cairo + PangoCairo).
+
+Restrained Catppuccin Mocha x NixOS Frost-Blue aesthetic:
+- Single serene #1e1e2e surface, zero divider lines or dashboard card clutter
+- Strict Swiss grid alignment: header, heatmap, and footer share exact left/right edges
+- Noto Sans editorial typography + 5-level NixOS cobalt -> Catppuccin sapphire -> frost-sky ramp
+"""
 
 import argparse
 import calendar
@@ -17,33 +23,35 @@ gi.require_version("Pango", "1.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Pango, PangoCairo  # noqa: E402
 
-# Catppuccin Mocha palette + warm apricot-peach 5-level heatmap gradient
-BG_BASE = (0x1E / 255, 0x1E / 255, 0x2E / 255)      # #1e1e2e Base
-BG_MANTLE = (0x18 / 255, 0x18 / 255, 0x25 / 255)    # #181825 Mantle (heatmap panel)
-BG_CRUST = (0x11 / 255, 0x11 / 255, 0x1B / 255)     # #11111b Crust (tooltip)
-CARD_BG = (0x24 / 255, 0x25 / 255, 0x37 / 255)      # Elevated KPI card
-CARD_BORDER = (0x36 / 255, 0x38 / 255, 0x4E / 255)  # Subtle hairline border
-PILL_BG = (0x2A / 255, 0x2B / 255, 0x3E / 255)
-BADGE_PEACH_BG = (0x34 / 255, 0x29 / 255, 0x33 / 255)
+# Fonts (declared in modules/fonts.nix)
+FONT_UI = "Noto Sans"
+FONT_MONO = "JetBrainsMono Nerd Font"
 
-TEXT_MAIN = (0xCD / 255, 0xD6 / 255, 0xF4 / 255)    # #cdd6f4 Text
-TEXT_SUB = (0xBA / 255, 0xC2 / 255, 0xDE / 255)     # #bac2de Subtext1
-TEXT_MUTED = (0x93 / 255, 0x99 / 255, 0xB2 / 255)   # #9399b2 Overlay2
-TEXT_DIM = (0x6C / 255, 0x70 / 255, 0x86 / 255)     # #6c7086 Overlay0
+# Catppuccin Mocha x NixOS Frost-Blue palette
+BG_BASE = (0x1E / 255, 0x1E / 255, 0x2E / 255)      # #1e1e2e Mocha Base
+BG_CRUST = (0x11 / 255, 0x11 / 255, 0x1B / 255)     # #11111b Mocha Crust (tooltip)
+BORDER_SUBTLE = (0x36 / 255, 0x39 / 255, 0x52 / 255)
 
-ACCENT_PEACH = (0xFA / 255, 0xB3 / 255, 0x87 / 255)     # #fab387 Peach
-ACCENT_GREEN = (0xA6 / 255, 0xE3 / 255, 0xA1 / 255)     # #a6e3a1 Green
-ACCENT_BLUE = (0x89 / 255, 0xB4 / 255, 0xFA / 255)      # #89b4fa Blue
-ACCENT_MAUVE = (0xCB / 255, 0xA6 / 255, 0xF7 / 255)     # #cba6f7 Mauve
-TODAY_RING = (0xF5 / 255, 0xE0 / 255, 0xDC / 255)       # #f5e0dc Rosewater
-HOVER_RING = (0xFF / 255, 0xFF / 255, 0xFF / 255)
+TEXT_MAIN = (0xCD / 255, 0xD6 / 255, 0xF4 / 255)    # #cdd6f4 Mocha Text
+TEXT_SUB = (0xA6 / 255, 0xAD / 255, 0xC8 / 255)     # #a6adc8 Mocha Subtext0
+TEXT_MUTED = (0x7F / 255, 0x84 / 255, 0x9C / 255)   # #7f849c Mocha Overlay1
+TEXT_DIM = (0x6C / 255, 0x70 / 255, 0x86 / 255)     # #6c7086 Mocha Overlay0
+TEXT_FAINT = (0x45 / 255, 0x47 / 255, 0x5A / 255)   # #45475a Mocha Surface1 (disabled chevron)
 
+ACCENT_BLUE = (0x89 / 255, 0xB4 / 255, 0xFA / 255)  # #89b4fa Mocha Blue (DWM/Dunst unified)
+ACCENT_SKY = (0x89 / 255, 0xDC / 255, 0xEB / 255)   # #89dceb Mocha Sky / NixOS frost highlight
+TODAY_RING = (0xCD / 255, 0xD6 / 255, 0xF4 / 255)   # #cdd6f4 crisp ring for today
+HOVER_RING = (0xFF / 255, 0xFF / 255, 0xFF / 255)   # #ffffff focus ring on hover
+
+EMPTY_STROKE = (0x30 / 255, 0x32 / 255, 0x49 / 255)
+
+# 5-level NixOS cobalt -> Catppuccin sapphire -> frost-sky ramp
 LEVEL_COLORS = [
-    (0x26 / 255, 0x27 / 255, 0x38 / 255),  # 0
-    (0x5B / 255, 0x43 / 255, 0x3C / 255),  # 1-2
-    (0x90 / 255, 0x67 / 255, 0x4F / 255),  # 3-4
-    (0xCA / 255, 0x90 / 255, 0x67 / 255),  # 5-6
-    (0xFA / 255, 0xB3 / 255, 0x87 / 255),  # 7+
+    (0x25 / 255, 0x26 / 255, 0x38 / 255),  # 0   (recessed slate)
+    (0x2C / 255, 0x44 / 255, 0x72 / 255),  # 1-2 (deep NixOS navy)
+    (0x45 / 255, 0x6F / 255, 0xB9 / 255),  # 3-4 (NixOS cobalt #5277c3 family)
+    (0x6E / 255, 0xA2 / 255, 0xF4 / 255),  # 5-6 (Catppuccin sapphire-blue)
+    (0x89 / 255, 0xDC / 255, 0xEB / 255),  # 7+  (luminous NixOS frost-sky)
 ]
 
 MONTH_ABBR = [
@@ -51,39 +59,41 @@ MONTH_ABBR = [
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ]
 WEEKDAY_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-ROW_LABELS = {0: "M", 2: "W", 4: "F", 6: "S"}
+ROW_LABELS = {0: "Mon", 2: "Wed", 4: "Fri"}
 
 MONTHS_SPAN = 6
 MAX_COLS = 28  # Max ISO weeks spanned by any 6 consecutive calendar months
 
-# Logical canvas geometry (scaled smoothly by Xft.dpi / 96; ~1467x728 @ 144 DPI on 1920x1200)
-PAD_X = 26
-PAD_TOP = 22
-PAD_BOTTOM = 22
-HEADER_H = 38
-GAP_HEADER_KPI = 14
-KPI_H = 68
-KPI_GAP = 14
-GAP_KPI_PANEL = 16
+# Compact, gallery-balanced logical geometry (~1395x537 physical @ 144 DPI on 1920x1200)
+PAD_X = 32
+PAD_TOP = 26
+PAD_BOTTOM = 24
+HEADER_H = 30
+GAP_HEADER_GRID = 22
 
-PANEL_PAD_X = 20
-PANEL_PAD_TOP = 16
-PANEL_PAD_BOTTOM = 16
 MONTH_H = 22
-DAY_W = 24
-CELL = 25
+DAY_W = 34
+CELL = 24
 GAP = 6
 RADIUS = 5.5
-FOOTER_GAP = 14
+FOOTER_GAP = 18
 FOOTER_H = 22
 
 GRID_MAX_W = MAX_COLS * CELL + (MAX_COLS - 1) * GAP
-PANEL_INNER_W = DAY_W + GRID_MAX_W
-PANEL_W = PANEL_INNER_W + PANEL_PAD_X * 2
-PANEL_H = PANEL_PAD_TOP + MONTH_H + 7 * CELL + 6 * GAP + FOOTER_GAP + FOOTER_H + PANEL_PAD_BOTTOM
+CONTENT_W = DAY_W + GRID_MAX_W
+GRID_H = 7 * CELL + 6 * GAP
 
-CANVAS_W = PAD_X * 2 + PANEL_W
-CANVAS_H = PAD_TOP + HEADER_H + GAP_HEADER_KPI + KPI_H + GAP_KPI_PANEL + PANEL_H + PAD_BOTTOM
+CANVAS_W = PAD_X * 2 + CONTENT_W
+CANVAS_H = (
+    PAD_TOP
+    + HEADER_H
+    + GAP_HEADER_GRID
+    + MONTH_H
+    + GRID_H
+    + FOOTER_GAP
+    + FOOTER_H
+    + PAD_BOTTOM
+)
 
 
 def default_data_path() -> Path:
@@ -144,18 +154,17 @@ def color_level(count: int) -> int:
     return 4
 
 
-def format_focus_time(pomos: int) -> str:
+def format_duration_short(pomos: int) -> str:
     mins = pomos * 25
     h, m = divmod(mins, 60)
     if h == 0:
-        return f"{m}m focus"
+        return f"{m}m"
     if m == 0:
-        return f"{h}h focus"
-    return f"{h}h {m:02d}m focus"
+        return f"{h}h"
+    return f"{h}h {m:02d}m"
 
 
 def compute_streaks(counts: dict[dt.date, int], today: dt.date) -> tuple[int, int]:
-    # Current active streak (tolerates 0 today before first session)
     cur = today
     if counts.get(cur, 0) <= 0:
         cur = today - dt.timedelta(days=1)
@@ -164,7 +173,6 @@ def compute_streaks(counts: dict[dt.date, int], today: dt.date) -> tuple[int, in
         current += 1
         cur -= dt.timedelta(days=1)
 
-    # Best historical streak
     active_days = sorted(d for d, c in counts.items() if c > 0)
     best = 0
     run = 0
@@ -197,9 +205,10 @@ def measure_text(
     text: str,
     size_px: float,
     weight: Pango.Weight = Pango.Weight.NORMAL,
+    family: str = FONT_UI,
 ) -> tuple[float, float, Pango.Layout]:
     layout = PangoCairo.create_layout(cr)
-    desc = Pango.FontDescription("JetBrainsMono Nerd Font")
+    desc = Pango.FontDescription(family)
     desc.set_absolute_size(int(round(size_px * Pango.SCALE)))
     desc.set_weight(weight)
     layout.set_font_description(desc)
@@ -216,11 +225,12 @@ def draw_text(
     size_px: float,
     color: tuple[float, float, float],
     weight: Pango.Weight = Pango.Weight.NORMAL,
+    family: str = FONT_UI,
     align_right: bool = False,
     align_center_w: float | None = None,
     valign_center_h: float | None = None,
 ) -> tuple[float, float]:
-    w, h, layout = measure_text(cr, text, size_px, weight)
+    w, h, layout = measure_text(cr, text, size_px, weight, family=family)
     if align_center_w is not None:
         draw_x = x + (align_center_w - w) / 2.0
     elif align_right:
@@ -232,36 +242,6 @@ def draw_text(
     cr.move_to(draw_x, draw_y)
     PangoCairo.show_layout(cr, layout)
     return w, h
-
-
-def draw_pill(
-    cr: cairo.Context,
-    text: str,
-    x: float,
-    y: float,
-    size_px: float,
-    fg: tuple[float, float, float],
-    bg: tuple[float, float, float],
-    pad_x: float = 9.0,
-    pad_y: float = 4.0,
-    weight: Pango.Weight = Pango.Weight.MEDIUM,
-    border: tuple[float, float, float] | None = None,
-) -> tuple[float, float]:
-    tw, th, layout = measure_text(cr, text, size_px, weight)
-    pw = tw + pad_x * 2
-    ph = th + pad_y * 2
-    rounded_rect(cr, x, y, pw, ph, ph / 2.0)
-    cr.set_source_rgb(*bg)
-    cr.fill()
-    if border is not None:
-        rounded_rect(cr, x + 0.5, y + 0.5, pw - 1.0, ph - 1.0, ph / 2.0)
-        cr.set_source_rgb(*border)
-        cr.set_line_width(1.0)
-        cr.stroke()
-    cr.set_source_rgb(*fg)
-    cr.move_to(x + pad_x, y + pad_y)
-    PangoCairo.show_layout(cr, layout)
-    return pw, ph
 
 
 class HeatmapModel:
@@ -281,59 +261,6 @@ class HeatmapModel:
         end_date = min(raw_end, self.today) if self.month_offset >= 0 else raw_end
         return start_date, end_date
 
-    def _draw_kpi_card(
-        self,
-        cr: cairo.Context,
-        x: float,
-        y: float,
-        w: float,
-        h: float,
-        icon: str,
-        label: str,
-        value: str,
-        subtext: str,
-        accent: tuple[float, float, float],
-    ) -> None:
-        rounded_rect(cr, x, y, w, h, 10.0)
-        cr.set_source_rgb(*CARD_BG)
-        cr.fill()
-
-        rounded_rect(cr, x + 0.5, y + 0.5, w - 1.0, h - 1.0, 10.0)
-        cr.set_source_rgb(*CARD_BORDER)
-        cr.set_line_width(1.0)
-        cr.stroke()
-
-        # Subtle left vertical accent bar
-        rounded_rect(cr, x + 1.5, y + 14.0, 3.0, h - 28.0, 1.5)
-        cr.set_source_rgb(*accent)
-        cr.fill()
-
-        ix = x + 16.0
-        # Top row: icon + uppercase label
-        icon_w, _ = draw_text(cr, icon, ix, y + 11.0, 11.5, accent)
-        draw_text(
-            cr,
-            label,
-            ix + icon_w + 7.0,
-            y + 11.5,
-            10.5,
-            TEXT_MUTED,
-            weight=Pango.Weight.SEMIBOLD,
-        )
-
-        # Bottom row: large metric value + muted secondary detail
-        val_w, _ = draw_text(
-            cr, value, ix, y + 32.0, 22.0, TEXT_MAIN, weight=Pango.Weight.BOLD
-        )
-        draw_text(
-            cr,
-            subtext,
-            ix + val_w + 10.0,
-            y + 41.0,
-            11.0,
-            TEXT_MUTED,
-        )
-
     def _draw_tooltip(
         self,
         cr: cairo.Context,
@@ -341,48 +268,55 @@ class HeatmapModel:
         cell_y: float,
         day: dt.date,
         cnt: int,
+        grid_y0: float,
     ) -> None:
         wd = WEEKDAY_EN[day.weekday()]
         line1 = f"{wd}, {MONTH_ABBR[day.month]} {day.day:02d}, {day.year}"
         unit = "pomodoro" if cnt == 1 else "pomodoros"
         line2 = (
-            f"\ue001 {cnt} {unit}  ·  {format_focus_time(cnt)}"
+            f"\ue001 {cnt} {unit} · {format_duration_short(cnt)}"
             if cnt > 0
-            else "\ue001 No completed pomodoros"
+            else "No completed sessions"
         )
 
-        w1, h1, l1 = measure_text(cr, line1, 11.0, Pango.Weight.SEMIBOLD)
-        w2, h2, l2 = measure_text(cr, line2, 11.5, Pango.Weight.MEDIUM)
+        w1, h1, l1 = measure_text(cr, line1, 11.0, Pango.Weight.MEDIUM, family=FONT_UI)
+        w2, h2, l2 = measure_text(
+            cr,
+            line2,
+            11.5,
+            Pango.Weight.MEDIUM,
+            family=FONT_MONO if cnt > 0 else FONT_UI,
+        )
         pad_x, pad_y, line_gap = 12.0, 8.0, 4.0
         tip_w = max(w1, w2) + pad_x * 2
         tip_h = h1 + h2 + line_gap + pad_y * 2
 
         tx = cell_x + CELL / 2.0 - tip_w / 2.0
-        tx = max(PAD_X + 4.0, min(tx, CANVAS_W - PAD_X - tip_w - 4.0))
-        ty = cell_y - tip_h - 9.0
-        if ty < PAD_TOP + HEADER_H + 6.0:
-            ty = cell_y + CELL + 9.0
+        tx = max(PAD_X, min(tx, CANVAS_W - PAD_X - tip_w))
+        ty = cell_y - tip_h - 10.0
+        if ty < grid_y0 - 2.0:
+            ty = cell_y + CELL + 10.0
 
         # Soft drop shadow
         rounded_rect(cr, tx + 2.0, ty + 4.0, tip_w, tip_h, 8.0)
-        cr.set_source_rgba(0.0, 0.0, 0.0, 0.42)
+        cr.set_source_rgba(0.0, 0.0, 0.0, 0.45)
         cr.fill()
 
-        # Pill body + border
+        # Body & hairline border
         rounded_rect(cr, tx, ty, tip_w, tip_h, 8.0)
         cr.set_source_rgb(*BG_CRUST)
         cr.fill()
 
-        rounded_rect(cr, tx + 0.5, ty + 0.5, tip_w - 1.0, tip_h - 1.0, 8.0)
-        cr.set_source_rgb(*(ACCENT_PEACH if cnt > 0 else CARD_BORDER))
-        cr.set_line_width(1.2)
+        rounded_rect(cr, tx + 0.5, ty + 0.5, tip_w - 1.0, tip_h - 1.0, 7.5)
+        cr.set_source_rgb(*(ACCENT_BLUE if cnt > 0 else BORDER_SUBTLE))
+        cr.set_line_width(1.0)
         cr.stroke()
 
         cr.set_source_rgb(*TEXT_SUB)
         cr.move_to(tx + pad_x, ty + pad_y)
         PangoCairo.show_layout(cr, l1)
 
-        cr.set_source_rgb(*(ACCENT_PEACH if cnt > 0 else TEXT_MUTED))
+        cr.set_source_rgb(*(ACCENT_SKY if cnt > 0 else TEXT_MUTED))
         cr.move_to(tx + pad_x, ty + pad_y + h1 + line_gap)
         PangoCairo.show_layout(cr, l2)
 
@@ -400,132 +334,126 @@ class HeatmapModel:
                 window_total += c
                 window_active_days += 1
         today_cnt = self.counts.get(self.today, 0)
-        all_total = sum(self.counts.values())
-        all_active_days = sum(1 for c in self.counts.values() if c > 0)
         cur_streak, best_streak = compute_streaks(self.counts, self.today)
 
-        # Canvas background
+        # Single serene Catppuccin Mocha Base surface
         cr.set_source_rgb(*BG_BASE)
         cr.rectangle(0, 0, CANVAS_W, CANVAS_H)
         cr.fill()
 
-        # Subtle top accent bar across window
-        pat = cairo.LinearGradient(PAD_X, 0, CANVAS_W - PAD_X, 0)
-        pat.add_color_stop_rgba(0.0, *ACCENT_PEACH, 0.85)
-        pat.add_color_stop_rgba(0.5, *ACCENT_MAUVE, 0.55)
-        pat.add_color_stop_rgba(1.0, *ACCENT_BLUE, 0.45)
-        cr.set_source(pat)
-        cr.rectangle(0, 0, CANVAS_W, 3.0)
-        cr.fill()
+        # Strict shared horizontal bounds for header, heatmap, and footer
+        actual_grid_w = num_cols * CELL + max(0, num_cols - 1) * GAP
+        actual_block_w = DAY_W + actual_grid_w
+        block_x0 = PAD_X + max(0.0, (CONTENT_W - actual_block_w) / 2.0)
+        grid_x0 = block_x0 + DAY_W
+        block_right = block_x0 + actual_block_w
 
-        # --- Header ---
+        # --- 1. Single-Line Editorial Header (zero lines, zero cards) ---
         hy = PAD_TOP
-        badge_size = 30.0
-        rounded_rect(cr, PAD_X, hy + (HEADER_H - badge_size) / 2.0, badge_size, badge_size, 8.0)
-        cr.set_source_rgb(*BADGE_PEACH_BG)
-        cr.fill()
-        draw_text(
+        # Floating tomato accent glyph (no container box)
+        icon_w, _ = draw_text(
             cr,
             "\ue001",
-            PAD_X,
-            hy + (HEADER_H - badge_size) / 2.0,
-            15.0,
-            ACCENT_PEACH,
-            align_center_w=badge_size,
-            valign_center_h=badge_size,
-        )
-
-        title_x = PAD_X + badge_size + 12.0
-        title_w, _ = draw_text(
-            cr,
-            "Pomodoro Focus",
-            title_x,
-            hy,
-            18.0,
-            TEXT_MAIN,
-            weight=Pango.Weight.BOLD,
+            block_x0,
+            hy + 1.0,
+            15.5,
+            ACCENT_BLUE,
+            family=FONT_MONO,
             valign_center_h=HEADER_H,
         )
 
+        # Hero count + unit + focus duration
+        num_x = block_x0 + icon_w + 11.0
+        num_str = str(window_total)
+        num_w, _ = draw_text(
+            cr,
+            num_str,
+            num_x,
+            hy,
+            21.0,
+            TEXT_MAIN,
+            weight=Pango.Weight.SEMIBOLD,
+            family=FONT_UI,
+            valign_center_h=HEADER_H,
+        )
+        pomo_unit = "pomodoro" if window_total == 1 else "pomodoros"
+        unit_w, _ = draw_text(
+            cr,
+            pomo_unit,
+            num_x + num_w + 8.0,
+            hy + 2.5,
+            13.5,
+            TEXT_SUB,
+            weight=Pango.Weight.NORMAL,
+            family=FONT_UI,
+            valign_center_h=HEADER_H,
+        )
+        if window_total > 0:
+            draw_text(
+                cr,
+                f"·  {format_duration_short(window_total)}",
+                num_x + num_w + 8.0 + unit_w + 10.0,
+                hy + 2.5,
+                13.0,
+                TEXT_DIM,
+                weight=Pango.Weight.NORMAL,
+                family=FONT_UI,
+                valign_center_h=HEADER_H,
+            )
+
+        # Right-aligned quiet date range with minimal ‹ › pager chevrons
         if start_date.year == end_date.year:
             range_str = f"{MONTH_ABBR[start_date.month]} – {MONTH_ABBR[end_date.month]} {end_date.year}"
         else:
-            range_str = f"{MONTH_ABBR[start_date.month]} {start_date.year} – {MONTH_ABBR[end_date.month]} {end_date.year}"
-        pill_h_est = 23.0
-        draw_pill(
+            range_str = (
+                f"{MONTH_ABBR[start_date.month]} {start_date.year} – "
+                f"{MONTH_ABBR[end_date.month]} {end_date.year}"
+            )
+        rx = block_right
+        chev_r_w, _ = draw_text(
+            cr,
+            "›",
+            rx,
+            hy + 1.0,
+            15.0,
+            TEXT_SUB if self.month_offset < 0 else TEXT_FAINT,
+            weight=Pango.Weight.MEDIUM,
+            family=FONT_UI,
+            align_right=True,
+            valign_center_h=HEADER_H,
+        )
+        rx -= chev_r_w + 10.0
+        range_w, _ = draw_text(
             cr,
             range_str,
-            title_x + title_w + 14.0,
-            hy + (HEADER_H - pill_h_est) / 2.0,
-            11.0,
-            ACCENT_PEACH,
-            PILL_BG,
-            pad_x=10.0,
-            pad_y=4.0,
-            border=CARD_BORDER,
+            rx,
+            hy + 2.0,
+            12.5,
+            TEXT_SUB,
+            weight=Pango.Weight.MEDIUM,
+            family=FONT_UI,
+            align_right=True,
+            valign_center_h=HEADER_H,
         )
-
-        hint_text = (
-            "←/→ Month   0 Latest   q Close"
-            if self.month_offset != 0
-            else "←/→ Month   q Close"
-        )
+        rx -= range_w + 10.0
         draw_text(
             cr,
-            hint_text,
-            CANVAS_W - PAD_X,
-            hy,
-            11.0,
-            TEXT_DIM,
+            "‹",
+            rx,
+            hy + 1.0,
+            15.0,
+            TEXT_SUB,
+            weight=Pango.Weight.MEDIUM,
+            family=FONT_UI,
             align_right=True,
             valign_center_h=HEADER_H,
         )
 
-        # --- KPI Metric Cards (4 columns) ---
-        kpi_y = PAD_TOP + HEADER_H + GAP_HEADER_KPI
-        card_w = (PANEL_W - KPI_GAP * 3) / 4.0
-        avg_str = f"{all_total / all_active_days:.1f} / active day" if all_active_days > 0 else "no sessions yet"
-        cards = [
-            ("\ue001", "TODAY", str(today_cnt), format_focus_time(today_cnt), ACCENT_PEACH),
-            (
-                "\U000f00ed",
-                "6 MONTHS",
-                str(window_total),
-                f"{window_total * 25 // 60}h {(window_total * 25) % 60:02d}m · {window_active_days}d",
-                ACCENT_MAUVE,
-            ),
-            (
-                "\U000f0238",
-                "STREAK",
-                f"{cur_streak}d",
-                f"best {best_streak}d",
-                ACCENT_GREEN,
-            ),
-            ("\U000f0128", "ALL TIME", str(all_total), avg_str, ACCENT_BLUE),
-        ]
-        for idx, (icon, label, val, sub, accent) in enumerate(cards):
-            cx = PAD_X + idx * (card_w + KPI_GAP)
-            self._draw_kpi_card(cr, cx, kpi_y, card_w, KPI_H, icon, label, val, sub, accent)
-
-        # --- Heatmap Panel ---
-        panel_x = PAD_X
-        panel_y = kpi_y + KPI_H + GAP_KPI_PANEL
-        rounded_rect(cr, panel_x, panel_y, PANEL_W, PANEL_H, 12.0)
-        cr.set_source_rgb(*BG_MANTLE)
-        cr.fill()
-        rounded_rect(cr, panel_x + 0.5, panel_y + 0.5, PANEL_W - 1.0, PANEL_H - 1.0, 12.0)
-        cr.set_source_rgb(*CARD_BORDER)
-        cr.set_line_width(1.0)
-        cr.stroke()
-
-        actual_grid_w = num_cols * CELL + max(0, num_cols - 1) * GAP
-        actual_block_w = DAY_W + actual_grid_w
-        block_x0 = panel_x + PANEL_PAD_X + max(0.0, (PANEL_INNER_W - actual_block_w) / 2.0)
-        grid_x0 = block_x0 + DAY_W
-        month_y0 = panel_y + PANEL_PAD_TOP
+        # --- 2. Hero 6-Month Heatmap Grid ---
+        month_y0 = hy + HEADER_H + GAP_HEADER_GRID
         grid_y0 = month_y0 + MONTH_H
 
-        # Month headers (Jul, Aug, Sep, Oct, Nov, Dec)
+        # Month headers
         cur_y, cur_m = start_date.year, start_date.month
         for _ in range(MONTHS_SPAN):
             first_day = dt.date(cur_y, cur_m, 1)
@@ -538,13 +466,14 @@ class HeatmapModel:
                     mx,
                     month_y0,
                     11.5,
-                    TEXT_MUTED,
+                    TEXT_SUB,
                     weight=Pango.Weight.MEDIUM,
-                    valign_center_h=MONTH_H - 2.0,
+                    family=FONT_UI,
+                    valign_center_h=MONTH_H - 3.0,
                 )
             cur_y, cur_m = add_months(cur_y, cur_m, 1)
 
-        # Weekday labels (M, W, F, S)
+        # Restrained weekday labels (Mon / Wed / Fri)
         for row, label in ROW_LABELS.items():
             cy = grid_y0 + row * (CELL + GAP)
             draw_text(
@@ -552,9 +481,10 @@ class HeatmapModel:
                 label,
                 block_x0,
                 cy,
-                11.5,
-                TEXT_MUTED,
+                10.5,
+                TEXT_DIM,
                 weight=Pango.Weight.MEDIUM,
+                family=FONT_UI,
                 valign_center_h=CELL,
             )
 
@@ -576,65 +506,97 @@ class HeatmapModel:
                 cr.set_source_rgb(*LEVEL_COLORS[lvl])
                 cr.fill()
 
-                # Subtle top inner highlight on active cells for crisp depth
-                if lvl >= 3:
+                if lvl == 0:
                     rounded_rect(cr, x + 0.5, y + 0.5, CELL - 1.0, CELL - 1.0, RADIUS - 0.5)
-                    cr.set_source_rgba(1.0, 1.0, 1.0, 0.12 if lvl == 4 else 0.06)
+                    cr.set_source_rgb(*EMPTY_STROKE)
+                    cr.set_line_width(1.0)
+                    cr.stroke()
+                elif lvl >= 3:
+                    rounded_rect(cr, x + 0.5, y + 0.5, CELL - 1.0, CELL - 1.0, RADIUS - 0.5)
+                    cr.set_source_rgba(1.0, 1.0, 1.0, 0.16 if lvl == 4 else 0.08)
                     cr.set_line_width(1.0)
                     cr.stroke()
 
                 if day == self.today:
-                    rounded_rect(cr, x + 0.85, y + 0.85, CELL - 1.7, CELL - 1.7, RADIUS - 0.6)
+                    rounded_rect(cr, x + 0.8, y + 0.8, CELL - 1.6, CELL - 1.6, RADIUS - 0.6)
                     cr.set_source_rgb(*TODAY_RING)
-                    cr.set_line_width(1.7)
+                    cr.set_line_width(1.5)
                     cr.stroke()
+                    if cnt == 0:
+                        cr.new_sub_path()
+                        cr.arc(x + CELL / 2.0, y + CELL / 2.0, 2.2, 0, 2 * math.pi)
+                        cr.set_source_rgb(*ACCENT_BLUE)
+                        cr.fill()
 
                 if day == self.hovered_day:
-                    rounded_rect(cr, x + 0.85, y + 0.85, CELL - 1.7, CELL - 1.7, RADIUS - 0.6)
+                    rounded_rect(cr, x + 0.8, y + 0.8, CELL - 1.6, CELL - 1.6, RADIUS - 0.6)
                     cr.set_source_rgb(*HOVER_RING)
-                    cr.set_line_width(1.9)
+                    cr.set_line_width(1.8)
                     cr.stroke()
                     hovered_geom = (x, y, day, cnt)
 
-        # Panel footer: hover hint / details on left, color legend on right
-        footer_y = grid_y0 + 7 * CELL + 6 * GAP + FOOTER_GAP
+        # --- 3. Clean Footer (strictly aligned with grid left & right) ---
+        footer_y = grid_y0 + GRID_H + FOOTER_GAP
         if self.hovered_day is not None:
             hday = self.hovered_day
             hcnt = self.counts.get(hday, 0)
             wd = WEEKDAY_EN[hday.weekday()]
             unit = "pomodoro" if hcnt == 1 else "pomodoros"
             detail = (
-                f"{wd}, {MONTH_ABBR[hday.month]} {hday.day:02d}, {hday.year}  ·  \ue001 {hcnt} {unit} ({format_focus_time(hcnt)})"
+                f"{wd}, {MONTH_ABBR[hday.month]} {hday.day:02d}, {hday.year} · {hcnt} {unit} ({format_duration_short(hcnt)})"
                 if hcnt > 0
-                else f"{wd}, {MONTH_ABBR[hday.month]} {hday.day:02d}, {hday.year}  ·  No pomodoros"
+                else f"{wd}, {MONTH_ABBR[hday.month]} {hday.day:02d}, {hday.year} · No completed sessions"
             )
             draw_text(
                 cr,
                 detail,
-                panel_x + PANEL_PAD_X,
+                block_x0,
                 footer_y,
                 11.5,
-                ACCENT_PEACH if hcnt > 0 else TEXT_SUB,
+                ACCENT_SKY if hcnt > 0 else TEXT_SUB,
                 weight=Pango.Weight.MEDIUM,
+                family=FONT_UI,
                 valign_center_h=FOOTER_H,
             )
         else:
+            parts = [f"Today {today_cnt}"]
+            if cur_streak > 0:
+                streak_txt = (
+                    f"Streak {cur_streak}d"
+                    if cur_streak >= best_streak
+                    else f"Streak {cur_streak}d (best {best_streak}d)"
+                )
+                parts.append(streak_txt)
+            elif best_streak > 0:
+                parts.append(f"Best streak {best_streak}d")
+            if window_active_days > 0:
+                day_word = "day" if window_active_days == 1 else "days"
+                parts.append(f"{window_active_days} active {day_word}")
             draw_text(
                 cr,
-                "Hover any day for details  ·  White outline marks today",
-                panel_x + PANEL_PAD_X,
+                "  ·  ".join(parts),
+                block_x0,
                 footer_y,
                 11.0,
                 TEXT_DIM,
+                family=FONT_UI,
                 valign_center_h=FOOTER_H,
             )
 
         # Right-aligned legend: Less [][][][][] More
-        leg_cell = 13.0
+        leg_cell = 12.0
         leg_gap = 4.0
-        right_x = panel_x + PANEL_W - PANEL_PAD_X
+        right_x = block_right
         w_more, _ = draw_text(
-            cr, "More", right_x, footer_y, 11.0, TEXT_DIM, align_right=True, valign_center_h=FOOTER_H
+            cr,
+            "More",
+            right_x,
+            footer_y,
+            10.5,
+            TEXT_DIM,
+            family=FONT_UI,
+            align_right=True,
+            valign_center_h=FOOTER_H,
         )
         box_end_x = right_x - w_more - 8.0
         box_y = footer_y + (FOOTER_H - leg_cell) / 2.0
@@ -643,21 +605,27 @@ class HeatmapModel:
             rounded_rect(cr, bx, box_y, leg_cell, leg_cell, 3.0)
             cr.set_source_rgb(*LEVEL_COLORS[idx])
             cr.fill()
+            if idx == 0:
+                rounded_rect(cr, bx + 0.5, box_y + 0.5, leg_cell - 1.0, leg_cell - 1.0, 2.5)
+                cr.set_source_rgb(*EMPTY_STROKE)
+                cr.set_line_width(1.0)
+                cr.stroke()
             box_end_x = bx - leg_gap
         draw_text(
             cr,
             "Less",
             box_end_x - 4.0,
             footer_y,
-            11.0,
+            10.5,
             TEXT_DIM,
+            family=FONT_UI,
             align_right=True,
             valign_center_h=FOOTER_H,
         )
 
-        # Floating hover tooltip (drawn on top)
+        # Floating hover tooltip (top-most layer)
         if hovered_geom is not None:
-            self._draw_tooltip(cr, *hovered_geom)
+            self._draw_tooltip(cr, *hovered_geom, grid_y0=grid_y0)
 
     def hit_test(self, px: float, py: float) -> dt.date | None:
         for x, y, w, h, day in self.cell_rects:
@@ -692,7 +660,7 @@ def run_gui(model: HeatmapModel) -> None:
 
     class HeatmapWindow(Gtk.Window):
         def __init__(self) -> None:
-            super().__init__(title="Pomodoro Focus")
+            super().__init__(title="Pomodoro")
             self.set_wmclass("pomo-heatmap", "PomoHeatmap")
             self.set_type_hint(Gdk.WindowTypeHint.DIALOG)
             self.set_resizable(False)
@@ -818,7 +786,6 @@ def make_demo_counts(today: dt.date) -> dict[dt.date, int]:
     while d <= today:
         state = (state * 1103515245 + 12345) & 0x7FFFFFFF
         r = (state >> 16) % 100
-        # Realistic cadence: lighter weekends, occasional rest days, recent sprint streak
         days_ago = (today - d).days
         if days_ago <= 8:
             val = [4, 6, 8, 5, 7, 3, 6, 8, 5][days_ago]

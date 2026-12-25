@@ -165,9 +165,46 @@ let
     exec ${speedrunTimerScript}/bin/speedrun-timer "$@"
   '';
 
-  customDwm = pkgs.dwm.override {
-    conf = ../pkgs/dwm/config.h;
-  };
+  customDwm =
+    (pkgs.dwm.override {
+      conf = ../pkgs/dwm/config.h;
+    }).overrideAttrs
+      (old: {
+        # ADR-10 (fixborders): XftColorAllocName 生成的 24 位像素高 8 位 Alpha 为 0，
+        # 在 picom 下会导致 32-bit ARGB 窗口（如 Chrome / Satty）的 2px DWM 边框泛白并透出壁纸
+        postPatch =
+          (old.postPatch or "")
+          + "\n"
+          + ''
+            substituteInPlace drw.c \
+              --replace-fail "die(\"error, cannot allocate color '%s'\", clrname);" \
+              "die(\"error, cannot allocate color '%s'\", clrname);
+            	dest->pixel |= 0xffu << 24;"
+          '';
+      });
+  # ADR-10: 规避 Chrome 侧边标签在 X11 144 DPI (1.5x) 下工具栏底部的 1px alpha=0 透底缝隙，仅作用于主窗口
+  chromeOpaqueGapShader = pkgs.writeText "chrome-opaque-gap.glsl" ''
+    #version 330
+    in vec2 texcoord;
+    uniform sampler2D tex;
+
+    vec4 default_post_processing(vec4 c);
+
+    vec4 window_shader() {
+        vec2 texsize = textureSize(tex, 0);
+        vec4 c = texture2D(tex, texcoord / texsize, 0);
+        if (c.a < 0.01) {
+            vec2 up = vec2(texcoord.x, max(0.0, texcoord.y - 1.0));
+            vec4 neighbor = texture2D(tex, up / texsize, 0);
+            if (neighbor.a < 0.01) {
+                vec2 down = vec2(texcoord.x, min(texsize.y - 1.0, texcoord.y + 1.0));
+                neighbor = texture2D(tex, down / texsize, 0);
+            }
+            c = vec4(neighbor.rgb, 1.0);
+        }
+        return default_post_processing(c);
+    }
+  '';
   customDmenu = pkgs.dmenu.override {
     conf = ../pkgs/dmenu/config.h;
   };
@@ -244,7 +281,8 @@ in
     package = customDwm;
   };
 
-  # ADR-10: 仅保留 GLX VSync 防撕裂，阴影/淡入淡出/不透明度沿用上游默认关闭以保最低延迟
+  # ADR-10: 仅保留 GLX VSync 防撕裂，阴影/淡入淡出/不透明度沿用上游默认关闭以保最低延迟；
+  # 仅对 Chrome 主窗口挂载 1px alpha=0 消缝着色器，不影响弹窗与右键菜单
   services.picom = {
     enable = true;
     backend = "glx";
@@ -252,6 +290,9 @@ in
     settings = {
       use-damage = true;
       unredir-if-possible = true;
+      window-shader-fg-rule = [
+        "${chromeOpaqueGapShader}:class_g = 'Google-chrome' && window_type = 'normal'"
+      ];
     };
   };
 

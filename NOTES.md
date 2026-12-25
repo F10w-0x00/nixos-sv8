@@ -30,8 +30,8 @@
 | :--- | :--- | :--- |
 | **整机与固件** | Panasonic `CFSV8-2`（SKU `CF-SV8SFKVS`，序列号 `[Sanitized]`）· UEFI 2.70 (AMI) `V2.00L12` | `systemd-boot` 引导；Secure Boot 关闭；支持 TPM2 |
 | **处理器** | Intel Core i7-8665U（Whiskey Lake-U, 4C/8T, 1.90–4.80 GHz, 微码 `0x100`, HWP） | `thermald`（标准 XML 轮询）+ EC88 原厂静音曲线；不启用 `throttled` |
-| **显卡与屏幕** | Intel UHD Graphics 620（`8086:3ea0`, DMC v1.4）· 12.1" `1920×1200`（16:10, 60Hz, ~187 PPI） | `i915` + `modesetting` + `intel-media-driver`（VA-API）；全局 **144 DPI（1.5x）**；HDMI + `autorandr` |
-| **内存与交换** | 16 GB 板载 LPDDR3（可用 15 GiB），无磁盘 Swap | 启用 `zramSwap`（100% `zstd` 压缩 + `vm.page-cluster=0` / `swappiness=150`），零 SSD 交换磨损 |
+| **显卡与屏幕** | Intel UHD Graphics 620（`8086:3ea0`, DMC v1.4）· 12.1" `1920×1200`（16:10, 60Hz, ~187 PPI） | `i915` + `modesetting` + `intel-media-driver`（VA-API）；TLP 离电核显限频 `700/750 MHz`（插电 `1150 MHz`）；全局 **144 DPI（1.5x）**；HDMI + `autorandr` |
+| **内存与交换** | 16 GB 板载 LPDDR3（可用 15 GiB），无磁盘 Swap | 启用 `zramSwap`（100% `zstd` + `vm.page-cluster=0` / `swappiness=150` / `dirty_*bytes=64M/256M`）+ `earlyoom`（5%/5% 精准止损）+ `nix-daemon` `idle` 调度 |
 | **存储与光驱** | 256 GB SATA SSD（`Samsung MZNTY256HDHP`, `/dev/sda`, AHCI `8086:9dd3`, `mq-deadline`）· 光驱 `HL-DT-ST DVDRAM GUD0N` (`/dev/sr0`, Rev `PB01`) | `/boot` FAT32 (1022 MiB) + `/` ext4 (233 GiB, `noatime`)；原生每周 `fstrim`（禁同步 `discard`）；光驱手推复位、`cdrom` 组免 `sudo` 刻录（见 [docs/DVD-BURNING.md](docs/DVD-BURNING.md)） |
 | **输入设备** | 标准 US 键盘 · 圆形触摸板 `Synaptics TM3136-020`（I2C `06cb:cc40`, 44mm, `0..880`）· 随身 YICHIP 2.4G 鼠标（`3151:3020`） | 触摸板**不上报手指宽度**（`invalid finger width range`），采用 `libinput` + `synaptics` 共存与 `syndaemon`（ADR-03）；2.4G 鼠标过滤见 ADR-06 |
 | **网络与无线** | Wi-Fi `Intel AC 9560`（`8086:9df0`, `iwlwifi`, `wlo1`）· 蓝牙 5.0（`8087:0aaa`, `btusb`）· 有线 `I219-LM`（`e1000e`, `00:1f.6`）· 4G WWAN `EM7430/MC7455`（`1199:9071`） | 开机由 TLP 关闭未用 WWAN；机身侧面无线滑块（DSDT `\_SB.WLSW`/`MAT0028`）Linux 无驱动，不侵入写 EC，由 NetworkManager/rfkill 软件管理 |
@@ -124,7 +124,7 @@ grep -A 5 'emSign Root CA - G1' /etc/ssl/certs/ca-bundle.crt
   1. **`startx` 环境导出**：上游 `nixos/modules/services/x11/display-managers/startx.nix` 仅向 systemd 导入 `DISPLAY XDG_SESSION_ID`，缺 `XAUTHORITY`、`XDG_CURRENT_DESKTOP` 及 D-Bus 同步，须在 `startx.extraCommands` 显式调用 `dbus-update-activation-environment --systemd`。
   2. **`slstatus` 零 fork 缓存**：`wifi-watch`（`nmcli monitor`）取代 `slstatus 1.1` 存在 nl80211/ifindex 缓存缺陷的原生 `wifi_essid`；`volume-watch` 基于 `pactl subscribe` 仅监听 `sink|card|server` 杜绝 `wpctl` 自触发死循环（实测 `pulseaudio` 已被 `qtwebengine`/`anki` 等共同依赖，换用 `pw-mon` 零闭包节省却增风险，故保留 `pactl`）。
   3. **`xkb.options = ""`**：现收口于 [modules/desktop-dwm.nix](modules/desktop-dwm.nix)（吸收自原 `input.nix`），非默认值，有意覆盖上游 `nixos/modules/services/x11/xserver.nix` 默认的 `"terminate:ctrl_alt_bksp"` 防误触杀 X11。
-  4. **纯 VSync `picom`**：仅启用 GLX `vSync = true` + `use-damage` + `unredir-if-possible` 消除快速滚动撕裂，不启阴影/动画/透明以保最低延迟。
+  4. **纯 VSync `picom`、DWM `fixborders` 与 Chrome 消缝着色器**：仅启用 GLX `vSync = true` + `use-damage` + `unredir-if-possible` 消除撕裂，关闭阴影/动画/透明；同时对 `dwm` 的 `drw.c` 打 1 行 `fixborders` 补丁（`dest->pixel |= 0xffu << 24;`）消除 32-bit ARGB 窗口（Chrome/Satty）2px 边框透底泛白，并通过 `window-shader-fg-rule` 仅针对 `class_g = 'Google-chrome' && window_type = 'normal'` 将上游侧边标签在 144 DPI (`1.5x`) 下产生的 1px `alpha = 0` 工具栏缝隙用邻行不透明像素无缝填实。
 
 ### ADR-11：纯 Nix 声明式 Neovim（无 Mason、保留 `vim`）与 Markdown 滚动优化
 - **状态**：`MUST-KEEP` · [modules/neovim.nix](modules/neovim.nix) · [docs/NEOVIM.md](docs/NEOVIM.md) · commits `5840391`, `08e4b54`, `6981805`

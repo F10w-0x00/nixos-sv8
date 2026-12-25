@@ -13,5 +13,4 @@
 
   # 松下 ACPI 固件将主电池命名为 BAT1（通用默认 BAT0）
   my.hardware.batteryName = "BAT1";
-  my.gaming.enable = true;
 }

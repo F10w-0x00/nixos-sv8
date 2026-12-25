@@ -20,7 +20,5 @@
       default = "BAT0";
       description = "ACPI 电池节点名称，注入 slstatus 模板";
     };
-
-    gaming.enable = lib.mkEnableOption "Steam 原生游戏运行环境";
   };
 }
