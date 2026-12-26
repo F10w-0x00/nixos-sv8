@@ -15,6 +15,5 @@
     ./services.nix
     ./apps.nix
     ./appearance.nix
-    ./virtualisation.nix
   ];
 }

@@ -5,13 +5,12 @@
 ## 目录索引
 
 - [一、 日常桌面与图形应用](#一-日常桌面与图形应用)
-- [二、 硬件虚拟化 (KVM)](#二-硬件虚拟化-kvm)
-- [三、 终端效率工具与现代 CLI](#三-终端效率工具与现代-cli)
-- [四、 开发语言、编译器与编辑器](#四-开发语言编译器与编辑器)
-- [五、 系统运维与硬件排障](#五-系统运维与硬件排障)
-- [六、 DWM 桌面核心基础设施](#六-dwm-桌面核心基础设施)
-- [七、 松下 CF-SV8 专有硬件驱动与工具](#七-松下-cf-sv8-专有硬件驱动与工具)
-- [八、 已精简组件与按需恢复指南](#八-已精简组件与按需恢复指南)
+- [二、 终端效率工具与现代 CLI](#二-终端效率工具与现代-cli)
+- [三、 开发语言、编译器与编辑器](#三-开发语言编译器与编辑器)
+- [四、 系统运维与硬件排障](#四-系统运维与硬件排障)
+- [五、 DWM 桌面核心基础设施](#五-dwm-桌面核心基础设施)
+- [六、 松下 CF-SV8 专有硬件驱动与工具](#六-松下-cf-sv8-专有硬件驱动与工具)
+- [七、 已精简组件与按需恢复指南](#七-已精简组件与按需恢复指南)
 
 ---
 
@@ -22,28 +21,13 @@
 | **`google-chrome`** | 全局默认浏览器兼默认 PDF 阅读器 | `Super + p` → `google-chrome` | [modules/apps.nix](../modules/apps.nix) |
 | **`mpv`** (`uosc` + `thumbfast`) | 极简音视频播放器，VA-API 硬件解码，含现代悬浮控制条与进度条缩略图 | `mpv <文件>` 或文件关联 | [modules/apps.nix](../modules/apps.nix) · [mpv.conf](../dotfiles/mpv/mpv.conf) · [input.conf](../dotfiles/mpv/input.conf) |
 | **`pcmanfm`** | 轻量级图形文件管理器（已关联默认 `inode/directory` 目录打开） | `Super + p` → `pcmanfm` 或“在文件夹中显示” | [modules/apps.nix](../modules/apps.nix) |
-| **`ayugram-desktop`** | Telegram 增强型桌面客户端 | `Super + p` → `ayugram-desktop` | [modules/apps.nix](../modules/apps.nix) |
 | **`anki`** | 间隔重复记忆卡片学习软件 | `Super + p` → `anki` | [modules/apps.nix](../modules/apps.nix) |
-| **`qbittorrent-enhanced`** | 增强版 BT / 磁力链下载客户端 | `Super + p` → `qbittorrent` | [modules/apps.nix](../modules/apps.nix) |
 | **`localsend`** | 局域网跨设备免配互传工具 | `Super + p` → `localsend_app` | [modules/apps.nix](../modules/apps.nix) |
 | **`clash-verge`** *(按需注释)* | 系统级代理客户端（当前有意注释未启用，保留配置块便于按需恢复） | 取消注释并 `rebuild` 后使用 | [modules/services.nix](../modules/services.nix) |
 
 ---
 
-## 二、 硬件虚拟化 (KVM)
-
-> [!NOTE]
-> `libvirtd` 已配置为 `onBoot = "ignore"` + `libvirtd.socket` 按需激活并屏蔽 `libvirt-guests.service`：平时不占开机/关机时间与后台内存，打开 `virt-manager` 或执行 `virsh` 时自动拉起。完整指南见 [docs/VIRTUALIZATION.md](VIRTUALIZATION.md)。
-
-| 组件 | 核心职责 | 使用方式 | 模块位置 |
-| :--- | :--- | :--- | :--- |
-| **`libvirtd` (`qemu_kvm`, `swtpm`)** | KVM 硬件虚拟化与虚拟 TPM 2.0 守护进程 | Socket 按需自动拉起 | [modules/virtualisation.nix](../modules/virtualisation.nix) |
-| **`virt-manager`** | 虚拟机图形控制台 | `Super + p` → `virt-manager` | [modules/virtualisation.nix](../modules/virtualisation.nix) |
-| **`virt-viewer`** | 独立 SPICE / VNC 轻量图形客户端（支持 USB 重定向与双向剪贴板） | 随 Virt-Manager 或终端调用 | [modules/virtualisation.nix](../modules/virtualisation.nix) |
-
----
-
-## 三、 终端效率工具与现代 CLI
+## 二、 终端效率工具与现代 CLI
 
 | 工具 | 核心职责 | 使用方式 / 别名 | 模块与配置 |
 | :--- | :--- | :--- | :--- |
@@ -58,7 +42,7 @@
 
 ---
 
-## 四、 开发语言、编译器与编辑器
+## 三、 开发语言、编译器与编辑器
 
 | 工具 | 核心职责 | 启动方式 | 模块与配置 |
 | :--- | :--- | :--- | :--- |
@@ -77,14 +61,14 @@
 
 ---
 
-## 五、 系统运维与硬件排障
+## 四、 系统运维与硬件排障
 
 | 工具 / 服务 | 核心职责 | 使用方式 | 模块位置 |
 | :--- | :--- | :--- | :--- |
 | **`openssh` (`sshd`)** | 局域网安全远程管理（仅允许公钥认证，禁用密码与 root 登录；公钥存于 `~/.ssh/authorized_keys`） | 远端 `ssh flynn@<IP>` | [modules/services.nix](../modules/services.nix) |
 | **`bluetuith`** | 终端 TUI 蓝牙管理器（手感对齐 `nmtui`） | 终端执行 `bluetuith` | [modules/apps.nix](../modules/apps.nix) |
 | **`btop`** | 终端动态资源监控器（CPU / 内存 / ZRAM / 磁盘 / 网络） | 终端执行 `btop` | [modules/base.nix](../modules/base.nix) |
-| **`gdu`** | 多线程交互式磁盘空间分析器（查看各目录大小与确认删除；查全盘含虚拟机镜像用 `sudo gdu -x /`） | 终端执行 `gdu ~` / `sudo gdu -x /` | [modules/base.nix](../modules/base.nix) |
+| **`gdu`** | 多线程交互式磁盘空间分析器（查看各目录大小与确认删除；查全盘用 `sudo gdu -x /`） | 终端执行 `gdu ~` / `sudo gdu -x /` | [modules/base.nix](../modules/base.nix) |
 | **`fastfetch`** | 极速硬件与系统信息看板 | 终端执行 `fastfetch` | [modules/base.nix](../modules/base.nix) · [config.jsonc](../dotfiles/fastfetch/config.jsonc) |
 | **`tree`, `wget`, `curl`, `pciutils`, `usbutils`** | 目录树、网络下载与 PCI/USB 硬件诊断（`lspci` / `lsusb`） | 终端调用 | [modules/base.nix](../modules/base.nix) |
 | **`link-dotfiles.sh`** | 幂等同步用户级 Dotfiles 软链与番茄历史快照（支持 `--dry-run`，不覆盖已有 VS Code 设置或本地统计） | `./scripts/link-dotfiles.sh` | [scripts/link-dotfiles.sh](../scripts/link-dotfiles.sh) |
@@ -92,7 +76,7 @@
 
 ---
 
-## 六、 DWM 桌面核心基础设施
+## 五、 DWM 桌面核心基础设施
 
 > [!IMPORTANT]
 > 本组组件构成极简平铺桌面基座，**切勿随意移除**。辅助脚本已独立至 [scripts/dwm/](../scripts/dwm/) 并在构建期自动通过 `shellcheck` 校验。
@@ -112,7 +96,7 @@
 
 ---
 
-## 七、 松下 CF-SV8 专有硬件驱动与工具
+## 六、 松下 CF-SV8 专有硬件驱动与工具
 
 > [!NOTE]
 > 仅针对 **CF-SV8** 本机硬件，全部收口在 [hosts/sv8/sv8.nix](../hosts/sv8/sv8.nix)，不污染 `hosts/template`。
@@ -127,13 +111,14 @@
 
 ---
 
-## 八、 已精简组件与按需恢复指南
+## 七、 已精简组件与按需恢复指南
 
 | 已精简组件 | 精简原因 | 恢复 / 临时使用方式 |
 | :--- | :--- | :--- |
 | **Steam 与 32 位 ALSA (`alsa.support32Bit`)** | 轻薄本离电后台唤醒高（~1.7W 额外功耗）且占 7GB+ 本地空间，已从系统配置与本机目录彻底精简 | 需用时在 [modules/apps.nix](../modules/apps.nix) 开启 `programs.steam.enable = true;` 并在 [modules/services.nix](../modules/services.nix) 恢复 `alsa.support32Bit = true;` |
 | **Yuzu EA-4176 + `appimage-run`** | Switch 模拟在 SV8 10W 静音墙下负载过重，已迁至性能更强的主机；移除后释放 21GB+ 磁盘空间 | 无需在 SV8 恢复 |
 | **`fwupd` 常驻服务** | 开机扫描耗时 ~10.5s 且 CF-SV8 无 LVFS 固件支持，默认保持关闭 | 偶尔需要检查时直接执行 `nix run nixpkgs#fwupd -- get-updates` |
-| **Docker 容器引擎** | 近期无容器使用场景，精简后台守护进程 | 在 [modules/virtualisation.nix](../modules/virtualisation.nix) 启用 `virtualisation.docker.enable = true;` 并将用户加入 `docker` 组 |
+| **`ayugram-desktop` & `qbittorrent-enhanced`** | 精简不再使用的 IM 与 BT 客户端，已移除配置与本地缓存数据（保留 `~/Videos/` 已下载视频） | 需用时在 [modules/apps.nix](../modules/apps.nix) 恢复 `ayugram-desktop` / `qbittorrent-enhanced` |
+| **KVM / Libvirt / Virt-Manager 虚拟化栈** | 无虚拟机使用需求，彻底移除 `libvirtd`、`qemu_kvm`、`swtpm`、`virt-manager`、`virt-viewer` 与本机镜像释放 29 GiB+ 空间 | 需用时参考 Git 历史中的 `modules/virtualisation.nix`（ADR-12 Socket 按需激活）按需恢复 |
+| **Docker 容器引擎** | 近期无容器使用场景，精简后台守护进程 | 按需新建模块启用 `virtualisation.docker.enable = true;` 并将用户加入 `docker` 组 |
 | **Firefox 浏览器** | 已统一由 Google Chrome 负责网页与 PDF 阅读 | 在 [modules/apps.nix](../modules/apps.nix) 启用 `programs.firefox.enable = true;` |
-| **`virtio-win` 驱动镜像** | 避免每次 `flake update` 重复拉取 ~840MB ISO 并解压 1.5GB 占用 Store | 重装 Windows 虚拟机时按需执行 `nix build --no-link --print-out-paths nixpkgs#virtio-win.src` 或从 Fedora 直接下载 ISO |

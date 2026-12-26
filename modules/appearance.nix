@@ -69,7 +69,7 @@ in
     ];
   };
 
-  # 为 Qt5/Qt6 应用（如 qBittorrent）统一暗色外观（adwaita-qt/qgnomeplatform 上游已归档，暂保留轻量暗色回退）
+  # 为 Qt5/Qt6 应用（如 Anki、fcitx5-configtool）统一暗色外观（adwaita-qt/qgnomeplatform 上游已归档，暂保留轻量暗色回退）
   qt = {
     enable = true;
     platformTheme = "gnome";

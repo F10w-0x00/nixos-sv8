@@ -25,7 +25,7 @@
   - `<host>.nix`（如 [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix)）：**仅放本机硬件驱动、内核参数、设备节点与专属硬件规避**。
 - **Layer 2 — 通用领域模块层（`modules/`）**
   - 按单一内聚职责拆分，**不再设 `<150` 行人为上限**，统一由 [modules/default.nix](modules/default.nix) 聚合。
-  - 目标模块布局：`options.nix`、`base.nix`、`dev.nix`、`neovim.nix`、`terminal.nix`、`desktop-dwm.nix`、`appearance.nix`、`fonts.nix`、`power.nix`、`peripherals.nix`、`services.nix`、`apps.nix`、`virtualisation.nix`。
+  - 目标模块布局：`options.nix`、`base.nix`、`dev.nix`、`neovim.nix`、`terminal.nix`、`desktop-dwm.nix`、`appearance.nix`、`fonts.nix`、`power.nix`、`peripherals.nix`、`services.nix`、`apps.nix`。
 - **Layer 3 — 资产、脚本与文档层**
   - `pkgs/`：Suckless 源码配置（`dwm`、`dmenu`、`slstatus` 模板）。
   - `scripts/`：独立脚本；桌面脚本通过 `pkgs.writeShellApplication` 注入依赖并在构建期自动执行 `shellcheck`。
@@ -56,7 +56,6 @@
    - [modules/services.nix](modules/services.nix) 中已注释的 `programs.clash-verge` 代码块须原样保留，**严禁修改或取消注释**。
    - 保留 [wallpapers/Kurisu.png](wallpapers/Kurisu.png) 作为桌面壁纸资产。
    - 保留独立救援编辑器 `vim`（`viAlias = false` / `vimAlias = false`）与纯 Nix 无 Mason 的声明式 Neovim；保留既有开发工具链与日常应用不回归。
-   - 保留 `libvirtd.socket` 按需激活与 `virtio-win` 按需拉取，避免拖慢开机与膨胀 Store。
 
 ---
 

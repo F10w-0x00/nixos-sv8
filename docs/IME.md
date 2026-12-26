@@ -27,7 +27,7 @@
 
 ### 开箱即用的 5 项默认策略
 1. **`Ctrl + Space` 切中英**：DWM 已占用 `Super + Space` 切换平铺布局，因此输入法统一使用 `Ctrl + Space`，与 DWM 和 Neovim 零冲突。
-2. **默认英文起步、各窗口独立状态**（`ActiveByDefault=False`、`ShareInputState=No`）：新开终端/浏览器默认英文；你在 AyuGram 里切到中文聊天后，切回 Alacritty / Neovim 仍自动保持英文。
+2. **默认英文起步、各窗口独立状态**（`ActiveByDefault=False`、`ShareInputState=No`）：新开终端/浏览器默认英文；你在浏览器里切到中文输入后，切回 Alacritty / Neovim 仍自动保持英文。
 3. **横向 7 候选 + 行内预编辑 + 144 DPI 自适应**：`PerScreenDPI=True` 配合 `startx` 在 `xrdb -merge` 后拉起 `fcitx5`，本机 144 DPI 屏与外接 96 DPI 屏均自动缩放清晰。
 4. **默认纯离线**：`CloudPinyinEnabled=False`，零网络延迟、零打字隐私外泄（需要云拼音可在 GUI 随时开启）。
 5. **个人自造词持久化**：你的打字习惯与自造词自动保存在 `~/.local/share/fcitx5/pinyin`，`rebuild` 或重装不会丢配置结构。
@@ -102,7 +102,7 @@
 | 应用类别 | 代表软件 | 接入协议 |
 | :--- | :--- | :--- |
 | **GTK / Electron** | Google Chrome、VS Code、PCManFM | `GTK_IM_MODULE=fcitx` + `gtk3-immodule.cache` |
-| **Qt5 / Qt6** | AyuGram、Anki、qBittorrent、`fcitx5-configtool` | `QT_IM_MODULE=fcitx` + `fcitx5-qt5`/`qt6` |
+| **Qt5 / Qt6** | Anki、`fcitx5-configtool` | `QT_IM_MODULE=fcitx` + `fcitx5-qt5`/`qt6` |
 | **终端 / X11** | Alacritty、Neovim、dmenu | `XMODIFIERS=@im=fcitx` (XIM) |
 | **SDL2 应用** | SDL2 图形与游戏类应用 | `SDL_IM_MODULE=fcitx` |
 

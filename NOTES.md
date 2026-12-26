@@ -17,7 +17,6 @@
 | **ADR-09** | [已注释 `clash-verge` 四重死锁档案](#adr-09已注释的-programsclash-verge-四重死锁排查档案) | [modules/services.nix](modules/services.nix) | `MUST-KEEP UNTOUCHED` |
 | **ADR-10** | [DWM `startx` 导出、`slstatus` 缓存、`xkb.options` 与 `picom`](#adr-10dwm-startx-d-bus-导出slstatus-零-fork-缓存xkboptions-与纯-vsync-picom) | [modules/desktop-dwm.nix](modules/desktop-dwm.nix) | `MUST-KEEP` |
 | **ADR-11** | [纯 Nix Neovim（无 Mason、保 `vim`）与 Markdown 滚动](#adr-11纯-nix-声明式-neovim无-mason保留-vim与-markdown-滚动优化) | [modules/neovim.nix](modules/neovim.nix) | `MUST-KEEP` |
-| **ADR-12** | [`libvirtd` Socket 按需激活与 `virtio-win` 按需拉取](#adr-12libvirtd-纯-socket-按需激活与-virtio-winiso-按需拉取) | [modules/virtualisation.nix](modules/virtualisation.nix) | `MUST-KEEP` |
 | **ADR-13** | [暂缓 Home-Manager 与混合 `dotfiles/` 策略](#adr-13暂缓-home-manager-与混合-dotfiles-策略) | `dotfiles/` | `MUST-KEEP` |
 
 ---
@@ -130,11 +129,6 @@ grep -A 5 'emSign Root CA - G1' /etc/ssl/certs/ca-bundle.crt
 - **状态**：`MUST-KEEP` · [modules/neovim.nix](modules/neovim.nix) · [docs/NEOVIM.md](docs/NEOVIM.md) · commits `5840391`, `08e4b54`, `6981805`
 - **触发前提**：NixOS 非 FHS 目录会导致 Mason 动态二进制频繁失效；40Hz 键盘连发下长 Markdown 文档实时渲染与折叠重算会引发 `j/k` 掉帧。
 - **固化策略**：全部插件、Treesitter 语法、LSP/格式化器由 Nix 预构建，并通过 `runCommandLocal` 声明式打包 `dotfiles/nvim/lua`；保持 `viAlias = false` / `vimAlias = false` 保留独立 `vim`；在 `dotfiles/nvim/` 对 Markdown 关闭 `render-markdown` 的 `anti_conceal`、设 `concealcursor = "nc"` 与 `foldmethod = "manual"`，并排除 `treesitter-context`/`snacks.indent`/`snacks.words` 重算。
-
-### ADR-12：`libvirtd` 纯 Socket 按需激活与 `virtio-win.iso` 按需拉取
-- **状态**：`MUST-KEEP` · [modules/virtualisation.nix](modules/virtualisation.nix) · [docs/VIRTUALIZATION.md](docs/VIRTUALIZATION.md) · commits `029de8b`, `0e74d32`, `46c93cc`
-- **触发前提**：上游 `libvirtd.nix` 默认 `onBoot = "start"` 与 `wantedBy = [ "multi-user.target" ]` 拖慢开机；`virtio-win` 每次更新拉取 ~840MB ISO 并解压 1.5GB 膨胀 Store。
-- **固化策略**：显式设 `onBoot = "ignore"` 与 `systemd.services.libvirtd.wantedBy = lib.mkForce []`，仅在使用 `virt-manager`/`virsh` 时经 `libvirtd.socket` 按需拉起；同时设置 `systemd.services.libvirt-guests.enable = false` 屏蔽关机 `virsh` 探测（避免空闲宿主机关机时反手唤醒 `libvirtd`，运行中 VM 由用户手动关闭）；重装 Windows VM 时按需 `nix build --no-link --print-out-paths nixpkgs#virtio-win.src` 获取驱动 ISO。
 
 ### ADR-13：暂缓 Home-Manager 与混合 `dotfiles/` 策略
 - **状态**：`MUST-KEEP` · commits `9ccb309`, `5840391`

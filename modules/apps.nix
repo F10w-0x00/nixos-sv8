@@ -3,7 +3,7 @@
 
 {
   xdg.mime.defaultApplications = {
-    "inode/directory" = "pcmanfm.desktop"; # 防止 Chrome/qBittorrent「打开目录」误拉起 VS Code
+    "inode/directory" = "pcmanfm.desktop"; # 防止 Chrome 等应用「打开目录」误拉起 VS Code
     "text/html" = "google-chrome.desktop";
     "x-scheme-handler/http" = "google-chrome.desktop";
     "x-scheme-handler/https" = "google-chrome.desktop";
@@ -32,9 +32,7 @@
       ];
     })
     pcmanfm
-    ayugram-desktop
     anki
-    qbittorrent-enhanced
     bluetuith
   ];
 }

@@ -23,7 +23,6 @@
 | **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)** | DWM 快捷键、Fn 热键、松下圆盘手势、终端效率技巧、MPV 与蓝牙/Wi-Fi 手册 |
 | **[docs/IME.md](docs/IME.md)** | Fcitx5 中文输入法快捷键、进阶技巧、GUI 微调、Neovim 联动与排障手册 |
 | **[docs/PYTHON.md](docs/PYTHON.md)** | Python 三层开发工作流（`uv` + `ruff` + `direnv` + VS Code） |
-| **[docs/VIRTUALIZATION.md](docs/VIRTUALIZATION.md)** | KVM + Libvirt + Virt-Manager 与 Windows 虚拟机完整指南 |
 | **[docs/DVD-BURNING.md](docs/DVD-BURNING.md)** | 内置光驱 DVD+R 免提权刻录、防休眠与校验指南 |
 | **[CHECKLIST.md](CHECKLIST.md)** / **[NOTES.md](NOTES.md)** | 工程准则与验收门禁、硬件实测基线与切斯特顿栅栏架构决策录 (ADRs) |
 
@@ -36,7 +35,7 @@
 2. **[modules/desktop-dwm.nix](modules/desktop-dwm.nix) + [pkgs/dwm/config.h](pkgs/dwm/config.h)** — DWM 平铺桌面、X11 图形栈/`autorandr`/键盘连发、SUID `xss-lock`、`slstatus` 零 fork 缓存、Catppuccin `dunst` 通知、纯 VSync `picom` 与 `scripts/dwm/*`。
 3. **[modules/power.nix](modules/power.nix)** — 通用电源管理：TLP 精简非默认策略（AC 放行睿频 / 离电禁睿频、ASPM、Runtime PM）、`logind` 电源键挂起、USB-C PD 暗光安全自动背光 (`ac-backlight`) 与离电自动功耗统计服务 (`power-profile.service` + `power-report`)。
 4. **[modules/base.nix](modules/base.nix) + [modules/dev.nix](modules/dev.nix) + [modules/terminal.nix](modules/terminal.nix)** — OS 内核与维护（ZRAM 100% + VM sysctl、Nix `min-free`/`max-free` 与定时优化/GC、切换 Diff）、全栈开发工具链（含 `clippy`）、现代终端（Alacritty、Bash、Starship、`fzf`、`zoxide`、`trash-cli`）。
-5. **[modules/services.nix](modules/services.nix) + [modules/apps.nix](modules/apps.nix)** — 系统常驻服务（NetworkManager、蓝牙、PipeWire、`xdg.portal`、`udisks2`、仅公钥 OpenSSH）与桌面应用套件（Chrome、VS Code、MPV、PCManFM、AyuGram、Anki、qBittorrent、LocalSend 与 `inode/directory` 等 MIME 关联）。
+5. **[modules/services.nix](modules/services.nix) + [modules/apps.nix](modules/apps.nix)** — 系统常驻服务（NetworkManager、蓝牙、PipeWire、`xdg.portal`、`udisks2`、仅公钥 OpenSSH）与桌面应用套件（Chrome、VS Code、MPV、PCManFM、Anki、LocalSend 与 `inode/directory` 等 MIME 关联）。
 
 ### 2. 最容易踩坑的 3 个红线
 1. **不要把 `dwm` 加进 `environment.systemPackages`**：DWM 通过 `modules/desktop-dwm.nix` 源码 `.override` 注入，重复写入会覆盖定制的 `pkgs/dwm/config.h`。修改 `config.h` 后需执行 `rebuild` 重新编译生效。
@@ -96,8 +95,7 @@
 │   ├── fonts.nix                        # Noto Sans/Serif 拉丁优先 + CJK 回退与 Fcitx5 中文输入法（zhwiki + Catppuccin Mocha）
 │   ├── services.nix                     # 系统常驻服务：NetworkManager、蓝牙、PipeWire、xdg.portal、udisks2、OpenSSH
 │   ├── apps.nix                         # 桌面应用套件、XDG MIME（含 inode/directory）与 BROWSER/TERMINAL
-│   ├── appearance.nix                   # Adwaita 24px 光标、GTK 3/4 暗色统一（dconf + settings.ini）与 Qt 暗色主题
-│   └── virtualisation.nix               # KVM、Libvirt（纯 Socket 按需激活 + 屏蔽 libvirt-guests）与 Virt-Manager
+│   └── appearance.nix                   # Adwaita 24px 光标、GTK 3/4 暗色统一（dconf + settings.ini）与 Qt 暗色主题
 └── pkgs/
     ├── dwm/config.h                     # DWM 按键绑定、规则与 60Hz 刷新配置
     ├── dmenu/config.h                   # dmenu 配色与字体（单一事实来源）
@@ -122,8 +120,7 @@
 | **圆盘触摸板 / 144 DPI / S3 / 内置光驱** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `CircScrollDelta = "0.4"`、`dpi = 144`、`mem_sleep_default=deep`、`cdrom` 组与刻录工具 |
 | **2.4G 无线鼠标防休眠与副接口过滤** | [modules/peripherals.nix](modules/peripherals.nix) | `USB_DENYLIST = [ "3151:3020" ]`、YICHIP X11 过滤 |
 | **系统网络、蓝牙、PipeWire 与 SSH** | [modules/services.nix](modules/services.nix) | NetworkManager、Bluetooth、PipeWire、`xdg.portal`、`services.openssh`（仅公钥认证） |
-| **日常图形应用与 MIME 关联** | [modules/apps.nix](modules/apps.nix) | Chrome、VS Code、MPV、PCManFM、AyuGram、Anki、qBittorrent、LocalSend、`inode/directory` |
-| **KVM 虚拟机（按需 Socket 激活）** | [modules/virtualisation.nix](modules/virtualisation.nix) | `onBoot = "ignore"`、`libvirtd.socket`、屏蔽 `libvirt-guests`、`qemu_kvm` / `swtpm` |
+| **日常图形应用与 MIME 关联** | [modules/apps.nix](modules/apps.nix) | Chrome、VS Code、MPV、PCManFM、Anki、LocalSend、`inode/directory` |
 | **DWM 桌面、dunst、X11 与脚本** | [modules/desktop-dwm.nix](modules/desktop-dwm.nix) | [pkgs/dwm/config.h](pkgs/dwm/config.h)、[scripts/dwm/](scripts/dwm/)、Catppuccin `dunst`、键盘连发、`Kurisu.png` |
 | **dmenu 与 slstatus 定制** | [pkgs/dmenu/config.h](pkgs/dmenu/config.h) | 状态栏模板见 [pkgs/slstatus/config.h.in](pkgs/slstatus/config.h.in) |
 | **光标、GTK 3/4 与 Qt 暗色统一** | [modules/appearance.nix](modules/appearance.nix) | `Adwaita` 24px、`dconf` + GTK `Adwaita` 暗色、`qt` (`gnome` + `adwaita-dark`) |
