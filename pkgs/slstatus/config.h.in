@@ -15,5 +15,6 @@ static const struct arg args[] = {
 	{ cat,           "[WIFI %s] ",        "/run/user/@uid@/slstatus-net" },
 	{ battery_perc,  "[BAT %s%%] ",       "@batteryName@" },
 	{ cat,           "%s ",               "/run/user/@uid@/slstatus-timer" },
+	{ datetime,      "[%s] ",             "%a %b %-d" },
 	{ datetime,      "[%s]",              "%H:%M" },
 };
