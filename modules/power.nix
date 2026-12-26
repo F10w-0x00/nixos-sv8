@@ -60,6 +60,39 @@ let
     '';
   };
 
+  # 插电禁用 X11 自动息屏与空闲锁屏，离电恢复 10 分钟息屏/DPMS 省电（合盖/电源键休眠锁屏不受影响）
+  acDpms = pkgs.writeShellApplication {
+    name = "ac-dpms";
+    runtimeInputs = with pkgs; [
+      coreutils
+      util-linux
+      xset
+    ];
+    text = ''
+      has_bat=0
+      for b in /sys/class/power_supply/BAT*; do
+        [ -d "$b" ] && { has_bat=1; break; }
+      done
+      [ "$has_bat" -eq 1 ] || exit 0
+      [ -S /tmp/.X11-unix/X0 ] || exit 0
+      ${acOnlineCheck}
+
+      run_xset() {
+        if [ "$(id -u)" -eq 0 ]; then
+          runuser -u "${primaryUser}" -- env DISPLAY=:0 XAUTHORITY="${primaryHome}/.Xauthority" xset "$@" 2>/dev/null || true
+        else
+          DISPLAY="''${DISPLAY:-:0}" XAUTHORITY="''${XAUTHORITY:-${primaryHome}/.Xauthority}" xset "$@" 2>/dev/null || true
+        fi
+      }
+
+      if [ "$online" -eq 1 ]; then
+        run_xset s off -dpms
+      else
+        run_xset s 600 600 +dpms dpms 600 600 600
+      fi
+    '';
+  };
+
   # 按供电状态非阻塞启停离电功耗统计服务：插电零常驻，拔电或电池开机自动开始记录
   powerMonitorDispatch = pkgs.writeShellApplication {
     name = "power-monitor-dispatch";
@@ -283,9 +316,15 @@ in
 
   environment.systemPackages = [ powerReport ];
 
+  # X11 启动时按当前插拔电状态同步息屏策略（与插拔电 udev 规则保持一致）
+  services.xserver.displayManager.startx.extraCommands =
+    lib.mkIf config.services.xserver.displayManager.startx.enable ''
+      ${lib.getExe acDpms}
+    '';
+
   # 仅监听外部供电变更（排除 Battery 电量百分比心跳事件），零常驻进程
   services.udev.extraRules = ''
-    ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Mains", RUN+="${lib.getExe acBacklight}", RUN+="${lib.getExe powerMonitorDispatch}"
-    ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="USB", ENV{POWER_SUPPLY_SCOPE}=="System", RUN+="${lib.getExe acBacklight}", RUN+="${lib.getExe powerMonitorDispatch}"
+    ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Mains", RUN+="${lib.getExe acBacklight}", RUN+="${lib.getExe acDpms}", RUN+="${lib.getExe powerMonitorDispatch}"
+    ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="USB", ENV{POWER_SUPPLY_SCOPE}=="System", RUN+="${lib.getExe acBacklight}", RUN+="${lib.getExe acDpms}", RUN+="${lib.getExe powerMonitorDispatch}"
   '';
 }

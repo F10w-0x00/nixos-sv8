@@ -1,5 +1,10 @@
 # modules/base.nix — 基础系统核心（Nix、引导、ZRAM、本地化、用户与安全基线）
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   nix = {
@@ -11,6 +16,15 @@
         "nix-command"
         "flakes"
       ];
+      # 中国大陆高校二进制缓存镜像（优先清华/中科大/南大，官方源兜底；仍强制官方公钥验签）
+      substituters = lib.mkForce [
+        "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store?priority=10"
+        "https://mirrors.ustc.edu.cn/nix-channels/store?priority=20"
+        "https://mirrors.nju.edu.cn/nix-channels/store?priority=30"
+        "https://cache.nixos.org/"
+      ];
+      # 任一镜像不可达时缩短建连等待，快速切换至下一备源
+      connect-timeout = 5;
       # 构建期磁盘低于 10 GiB 时自动回收无引用 Store 路径至 25 GiB，防 256 GB SSD ENOSPC（不启 fallback 避免缓存抖动触发本地编译）
       min-free = 10 * 1024 * 1024 * 1024;
       max-free = 25 * 1024 * 1024 * 1024;
