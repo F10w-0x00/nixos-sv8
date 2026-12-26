@@ -73,7 +73,6 @@
     "vm.page-cluster" = 0; # ZRAM 无寻道开销，关闭 2^3=8 页预读避免白解压 7 个无关页
     "vm.swappiness" = 150; # 高压时优先压缩冷匿名页入 ZRAM，保护热文件页缓存免于 SATA 重读
     "vm.watermark_boost_factor" = 0; # 禁用内存碎片突增水位提升，避免 kswapd 过早抖动
-    "vm.watermark_scale_factor" = 125; # 预留约 1.25% 异步回收缓冲，降低直接回收卡顿
     "vm.dirty_background_bytes" = 67108864; # 64 MiB: 避免默认 10% (1.6 GiB) 攒批写盘阻塞 SATA 队列
     "vm.dirty_bytes" = 268435456; # 256 MiB: 避免默认 20% (3.2 GiB) 强制同步刷盘致桌面微卡顿
     "net.core.default_qdisc" = "fq"; # BBR 依赖 fair-queue pacing 发挥最佳弱网拥塞控制效果

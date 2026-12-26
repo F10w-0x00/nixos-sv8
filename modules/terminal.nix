@@ -28,6 +28,11 @@
       bind 'set show-all-if-ambiguous on'
       bind '"\e[A": history-search-backward'
       bind '"\e[B": history-search-forward'
+
+      if [[ "''${TERM:-}" == "alacritty" && -z "''${_FASTFETCH_SHOWN:-}''${NVIM:-}''${VSCODE_INJECTION:-}''${SSH_CONNECTION:-}''${IN_NIX_SHELL:-}" ]] && command -v fastfetch >/dev/null; then
+        export _FASTFETCH_SHOWN=1
+        fastfetch
+      fi
     '';
   };
 

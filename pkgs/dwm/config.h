@@ -65,7 +65,7 @@ static const Layout layouts[] = {
 /* commands */
 static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() */
 static const char *dmenucmd[]    = { "dmenu_run", "-i", "-m", dmenumon, NULL }; /* 配色与字体统一由 pkgs/dmenu/config.h 管理 */
-static const char *termcmd[]     = { "alacritty", NULL };
+static const char *termcmd[]     = { "sh", "-c", "alacritty msg create-window --working-directory \"$HOME\" 2>/dev/null || exec alacritty", NULL };
 static const char *slockcmd[]    = { "slock", NULL };
 static const char *volupcmd[]    = { "wpctl", "set-volume", "-l", "1.5", "@DEFAULT_AUDIO_SINK@", "5%+", NULL };
 static const char *voldowncmd[]  = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-", NULL };

@@ -35,6 +35,13 @@
       "keyColor": "cyan"
     },
     {
+      "type": "disk",
+      "folders": "/",
+      "key": "├── 󰃭",
+      "keyColor": "cyan",
+      "format": "{days} days (since {create-time})"
+    },
+    {
       "type": "shell",
       "key": "└── ",
       "keyColor": "cyan"
