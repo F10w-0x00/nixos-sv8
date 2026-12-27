@@ -122,7 +122,7 @@ def find_cpu_temp_path():
 
 
 def discover_rapl_domains():
-    """发现可读的 Intel RAPL 域（package-0 / core / uncore / dram），无权限或非 Intel 平台自动降级为空。"""
+    """发现可读的 RAPL 域（package-0 / core / uncore / dram），无权限或不支持平台自动降级为空。"""
     domains = {}
     base = "/sys/class/powercap/intel-rapl:0"
     candidates = [base] + sorted(glob.glob(f"{base}:*"))
@@ -255,6 +255,11 @@ def classify_process(pid: int, comm: str) -> str:
     if low.startswith("irq/"):
         return "irq"
     if (
+        low.startswith("firefox")
+        or clean_comm in ("Isolated Web Co", "Web Content", "WebExtensions", "RDD Process", "Privileged Cont", "Socket Process")
+    ):
+        return "firefox"
+    if (
         low in ("chrome", "chromium", "nacl_helper")
         or low.startswith("chrome_")
         or clean_comm in ("ThreadPoolForeg", "ThreadPoolSingl", "Compositor", "VizCompositorTh")
@@ -288,6 +293,8 @@ def classify_process(pid: int, comm: str) -> str:
             joined = " ".join(parts).lower()
             if parts[0].startswith("sshd:") or "sshd-session" in joined:
                 return "sshd"
+            if "/firefox" in joined or "firefox-bin" in joined:
+                return "firefox"
             if "google-chrome" in joined or "/chrome/chrome" in joined:
                 return "google-chrome"
             if "/vscode/" in joined or "/resources/app/out/" in joined or "visual-studio-code" in joined:
@@ -546,7 +553,7 @@ def write_report(
         if rapl_dram_w is not None:
             sub_parts.append(f"内存 {rapl_dram_w:.2f} W")
         sub_str = f"（{' · '.join(sub_parts)}）" if sub_parts else ""
-        lines.append(f"| **芯片封装功耗 (Intel RAPL)** | **{rapl_pkg_w:.2f} W** | CPU+核显硬件实测{sub_str} |")
+        lines.append(f"| **芯片封装功耗 (RAPL)** | **{rapl_pkg_w:.2f} W** | CPU+核显硬件实测{sub_str} |")
     if other_hw_w is not None:
         lines.append(f"| **屏幕 + 外设 + 主板底噪** | **{other_hw_w:.2f} W** | 整机均耗减去芯片封装与内存后的其余硬件耗电 |")
     if bl_samples:

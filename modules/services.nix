@@ -1,10 +1,10 @@
 # modules/services.nix — 系统守护进程与硬件服务
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   networking.networkmanager.enable = true;
 
-  hardware.bluetooth.enable = true;
+  hardware.bluetooth.enable = lib.mkDefault true;
 
   # rtkit 授予音频线程实时调度权限，防止 PipeWire 爆音
   security.rtkit.enable = true;

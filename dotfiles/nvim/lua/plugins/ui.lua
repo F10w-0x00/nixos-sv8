@@ -234,7 +234,7 @@ local function ensure_live_preview()
 end
 
 vim.api.nvim_create_autocmd("FileType", {
-  group = vim.api.nvim_create_augroup("sv8_lazy_markdown", { clear = true }),
+  group = vim.api.nvim_create_augroup("user_lazy_markdown", { clear = true }),
   pattern = { "markdown", "quarto", "rmd", "html" },
   once = true,
   callback = function()
@@ -253,7 +253,7 @@ map("n", "<leader>um", toggle_render_markdown, { desc = "切换 Markdown 美化�
 map("n", "<leader>mp", function()
   ensure_live_preview()
   vim.cmd("LivePreview start")
-end, { desc = "在 Chrome 中实时预览 Markdown (图片/公式/Mermaid)" })
+end, { desc = "在浏览器中实时预览 Markdown (图片/公式/Mermaid)" })
 map("n", "<leader>mP", function()
   ensure_live_preview()
   vim.cmd("LivePreview close")
@@ -261,7 +261,7 @@ end, { desc = "关闭 Markdown 浏览器预览服务" })
 
 -- ── 7. 十六进制颜色实时色块预览（首份文件加载后延迟挂载，避免拖慢空启动） ──
 vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
-  group = vim.api.nvim_create_augroup("sv8_lazy_colorizer", { clear = true }),
+  group = vim.api.nvim_create_augroup("user_lazy_colorizer", { clear = true }),
   once = true,
   callback = function(ev)
     vim.schedule(function()

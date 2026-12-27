@@ -15,10 +15,18 @@
       description = "主用户固定 UID，保证 XDG_RUNTIME_DIR 与状态栏缓存路径确定性";
     };
 
-    hardware.batteryName = lib.mkOption {
-      type = lib.types.str;
-      default = "BAT0";
-      description = "ACPI 电池节点名称，注入 slstatus 模板";
+    hardware = {
+      isLaptop = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "是否为笔记本形态（开启 TLP、UPower、自动背光/息屏、离电功耗统计与顶栏电池显示）";
+      };
+
+      batteryName = lib.mkOption {
+        type = lib.types.str;
+        default = "BAT0";
+        description = "ACPI 电池节点名称（仅在 my.hardware.isLaptop = true 时注入 slstatus）";
+      };
     };
   };
 }

@@ -34,7 +34,7 @@ vim.diagnostic.config({
 
 -- ── 3. LSP 挂载时的统一快捷键 ───────────────────
 vim.api.nvim_create_autocmd("LspAttach", {
-  group = vim.api.nvim_create_augroup("sv8_lsp_attach", { clear = true }),
+  group = vim.api.nvim_create_augroup("user_lsp_attach", { clear = true }),
   callback = function(event)
     local buf = event.buf
     local bmap = function(mode, lhs, rhs, desc)

@@ -3,7 +3,7 @@
 
 -- ── 1. 自动启用原生 Treesitter 高亮与智能缩进 ───
 vim.api.nvim_create_autocmd("FileType", {
-  group = vim.api.nvim_create_augroup("sv8_treesitter", { clear = true }),
+  group = vim.api.nvim_create_augroup("user_treesitter", { clear = true }),
   callback = function(ev)
     local buf = ev.buf
     -- 超大文件 (> 1MB) 跳过语法树解析，保证零卡顿

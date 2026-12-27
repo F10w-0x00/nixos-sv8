@@ -1,4 +1,4 @@
-# 通用电源管理、TLP 能效调度、插拔电源背光联动与自动离电功耗统计
+# modules/power.nix — 笔记本电源管理、TLP 能效调度、插拔电源背光/息屏联动与离电功耗统计（my.hardware.isLaptop 门控）
 {
   config,
   lib,
@@ -246,7 +246,7 @@ let
   primaryUid = toString config.my.uid;
   primaryHome = config.users.users.${primaryUser}.home;
 in
-{
+lib.mkIf config.my.hardware.isLaptop {
   services.upower.enable = true;
 
   # 仅覆盖电源键默认行为（systemd 默认 poweroff，合盖已默认 suspend）；挂起时由 xss-lock 联动 slock 锁屏
@@ -275,7 +275,7 @@ in
     };
   };
 
-  # 离电自动后台功耗统计服务（仅由 udev / 开机检查按需拉起，插电零常驻；root 权限用于读取 Intel RAPL 芯片能耗）
+  # 离电自动后台功耗统计服务（仅由 udev / 开机检查按需拉起，插电零常驻；root 权限用于读取 RAPL 芯片能耗）
   systemd.services.power-profile = {
     description = "Low-overhead battery power & top-app profiler";
     serviceConfig = {

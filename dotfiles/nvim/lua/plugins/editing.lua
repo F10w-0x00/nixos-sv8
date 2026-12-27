@@ -107,7 +107,7 @@ local function ensure_todo()
 end
 
 vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
-  group = vim.api.nvim_create_augroup("sv8_lazy_todo", { clear = true }),
+  group = vim.api.nvim_create_augroup("user_lazy_todo", { clear = true }),
   once = true,
   callback = function()
     vim.schedule(ensure_todo)

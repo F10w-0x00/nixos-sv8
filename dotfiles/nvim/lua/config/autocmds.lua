@@ -1,6 +1,6 @@
 -- lua/config/autocmds.lua — 提升日常丝滑度的自动事件处理
 local augroup = function(name)
-  return vim.api.nvim_create_augroup("sv8_" .. name, { clear = true })
+  return vim.api.nvim_create_augroup("user_" .. name, { clear = true })
 end
 
 -- 1. 复制 (yank) 时短暂高亮选中区域，给出清晰视觉反馈

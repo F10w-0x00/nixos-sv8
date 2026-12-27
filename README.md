@@ -1,6 +1,6 @@
-# Panasonic Let's Note CF-SV8 NixOS 配置仓库
+# 多主机 NixOS 配置仓库（DWM + Neovim）
 
-本仓库以 Nix Flake 声明式管理 **Panasonic Let's Note CF-SV8** (`CFSV8-2` / `CF-SV8SFKVS`) 的 NixOS 系统配置、X11 + DWM 极简平铺桌面与现代化终端工作流，同时提供与硬件解耦的 `hosts/template` 新机模板。
+本仓库以 Nix Flake 声明式管理**跨硬件通用**的 X11 + DWM 极简平铺桌面、Neovim IDE 与现代化终端工作流，主机专属硬件调优严格隔离在 `hosts/<host>/`（当前现役主机：**Panasonic Let's Note CF-SV8**；同时维护零本机污染的 `hosts/template` 新机基线模板）。
 
 ## 目录索引
 
@@ -31,16 +31,16 @@
 ## 5 分钟阅读导览
 
 ### 1. 核心入口文件
-1. **[hosts/sv8/default.nix](hosts/sv8/default.nix) + [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix)** — 主机层：`default.nix` 声明主机标识与 `my.hardware.batteryName = "BAT1"`；`sv8.nix` 为**唯一的 CF-SV8 纯硬件配置**（EC88 静音温控 `acpi_call`、`thermald`、144 DPI、Intel UHD 620 VA-API、圆盘触摸板 `synaptics`、S3 `deep` 睡眠、`/` `noatime`、WWAN 关停、`00:1f.6` PM 保护与内置光驱）。
+1. **[hosts/sv8/default.nix](hosts/sv8/default.nix) + [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix)** — 主机层：`default.nix` 声明主机标识、`my.hardware.isLaptop = true` 与 `batteryName = "BAT1"`；`sv8.nix` 为**唯一的 CF-SV8 纯硬件配置**（EC88 静音温控 `acpi_call`、`thermald`、144 DPI、Intel UHD 620 VA-API 与 `/etc/mpv/host.conf` 弱核显覆写、圆盘触摸板 `synaptics`、S3 `deep` 睡眠、`/` `noatime`、WWAN 关停、`00:1f.6` PM 保护与内置光驱）。
 2. **[modules/desktop-dwm.nix](modules/desktop-dwm.nix) + [pkgs/dwm/config.h](pkgs/dwm/config.h)** — DWM 平铺桌面、X11 图形栈/`autorandr`/键盘连发、SUID `xss-lock`、`slstatus` 零 fork 缓存、Catppuccin `dunst` 通知、纯 VSync `picom` 与 `scripts/dwm/*`。
-3. **[modules/power.nix](modules/power.nix)** — 通用电源管理：TLP 精简非默认策略（AC 放行睿频 / 离电禁睿频、ASPM、Runtime PM）、`logind` 电源键挂起、USB-C PD 暗光安全自动背光 (`ac-backlight`) 与离电自动功耗统计服务 (`power-profile.service` + `power-report`)。
+3. **[modules/power.nix](modules/power.nix)** — 笔记本电源套件（由 `my.hardware.isLaptop` 门控，台式机默认零加载）：TLP 精简策略（AC 放行睿频 / 离电禁睿频、ASPM、Runtime PM）、`logind` 电源键挂起、自动背光 (`ac-backlight`)、插电不息屏 (`ac-dpms`) 与离电自动功耗统计 (`power-profile.service` + `power-report`)。
 4. **[modules/base.nix](modules/base.nix) + [modules/dev.nix](modules/dev.nix) + [modules/terminal.nix](modules/terminal.nix)** — OS 内核与维护（ZRAM 100% + VM sysctl、Nix `min-free`/`max-free` 与定时优化/GC、切换 Diff）、全栈开发工具链（含 `clippy`）、现代终端（Alacritty、Bash、Starship、`fzf`、`zoxide`、`trash-cli`）。
-5. **[modules/services.nix](modules/services.nix) + [modules/apps.nix](modules/apps.nix)** — 系统常驻服务（NetworkManager、蓝牙、PipeWire、`xdg.portal`、`udisks2`、仅公钥 OpenSSH）与桌面应用套件（Chrome、VS Code、MPV、PCManFM、Anki、LocalSend 与 `inode/directory` 等 MIME 关联）。
+5. **[modules/services.nix](modules/services.nix) + [modules/apps.nix](modules/apps.nix)** — 系统常驻服务（NetworkManager、蓝牙、PipeWire、`xdg.portal`、`udisks2`、仅公钥 OpenSSH）与桌面应用套件（Firefox、VS Code、MPV、PCManFM、Anki、LocalSend 与 `inode/directory` 等 MIME 关联）。
 
 ### 2. 最容易踩坑的 3 个红线
 1. **不要把 `dwm` 加进 `environment.systemPackages`**：DWM 通过 `modules/desktop-dwm.nix` 源码 `.override` 注入，重复写入会覆盖定制的 `pkgs/dwm/config.h`。修改 `config.h` 后需执行 `rebuild` 重新编译生效。
 2. **新增文件必须先 `git add`**：Nix Flake 只读取 Git 追踪的文件；新建 `.nix`、脚本或图片后未 `git add` 会直接报错找不到文件。
-3. **不要同时启用 `services.xserver.synaptics.enable` 与 `services.libinput.enable`**：NixOS 对两者互斥断言。`hosts/sv8/sv8.nix` 已采用共存方案——启用 `services.libinput.enable = true` 接管外接鼠标与键盘，同时通过 `70-synaptics.conf` 与 `InputClass` (`MatchIsTouchpad "on"`) 仅让内置圆盘触摸板走 `xf86-input-synaptics`（配合非守护 `syndaemon` 防误触）。
+3. **不要同时启用 `services.xserver.synaptics.enable` 与 `services.libinput.enable`**：NixOS 对两者互斥断言。通用层 `modules/desktop-dwm.nix` 默认启用 `services.libinput.enable = true` 接管常规输入设备；`hosts/sv8/sv8.nix` 仅通过 `70-synaptics.conf` 与 `InputClass` (`MatchIsTouchpad "on"`) 为松下内置圆盘触摸板叠加 `xf86-input-synaptics`（配合非守护 `syndaemon` 防误触）。
 
 ---
 
@@ -59,7 +59,7 @@
 ├── dotfiles/                            # 用户级应用配置（构建期打包或幂等软链）
 │   ├── alacritty/alacritty.toml         # Alacritty 终端配置（Catppuccin Mocha / 热加载）
 │   ├── fastfetch/config.jsonc           # Fastfetch 系统信息看板
-│   ├── mpv/{mpv.conf,input.conf}        # MPV 播放器画质、uosc 与圆盘滚轮配置
+│   ├── mpv/{mpv.conf,input.conf}        # MPV 通用高画质基线与快捷键（末尾自动加载 /etc/mpv/host.conf）
 │   ├── nvim/{init.lua,lua/}             # 声明式 Neovim 模块化 Lua 配置（含按需延迟加载）
 │   └── Code/settings.json               # VS Code 用户设置模板（保持本地可写）
 ├── scripts/
@@ -84,22 +84,21 @@
 │       └── hardware-configuration.nix
 ├── modules/
 │   ├── default.nix                      # 通用模块统一入口
-│   ├── options.nix                      # 跨模块共享契约（my.user / my.uid / my.hardware.batteryName）
+│   ├── options.nix                      # 极简共享契约（my.user / my.uid / my.hardware.{isLaptop,batteryName}）
 │   ├── base.nix                         # OS 核心：Nix idle 调度/GC/优化/Diff、引导、ZRAM+earlyoom+BBR、用户与救援 CLI
 │   ├── dev.nix                          # 开发工具链：nix-ld、git、direnv、C/C++、Rust(含 clippy)、Python、Go、Java 25、JS/TS
 │   ├── terminal.nix                     # Alacritty、Bash 手感增强、Starship、fzf、zoxide、现代 CLI 与回收站定时清理
 │   ├── neovim.nix                       # 声明式 Neovim IDE（全预编译 Treesitter、Obsidian Markdown 预览、全栈 LSP、LazyGit）
-│   ├── peripherals.nix                  # 个人随身外设适配（2.4G 鼠标接收器防休眠与 X11 副接口过滤）
-│   ├── power.nix                        # UPower、logind、精简 TLP、自动背光与 udev 触发的离电自动功耗统计 (`power-report`)
-│   ├── desktop-dwm.nix                  # X11 + DWM、图形/autorandr/键盘连发、slstatus、picom、SUID slock、Catppuccin dunst
+│   ├── power.nix                        # 笔记本电源套件（isLaptop 门控）：UPower、TLP、自动背光/息屏与离电功耗统计 (`power-report`)
+│   ├── desktop-dwm.nix                  # X11 + DWM、libinput、autorandr、DPI 自适应 dunst、slstatus、纯 VSync picom 与 SUID slock
 │   ├── fonts.nix                        # Noto Sans/Serif 拉丁优先 + CJK 回退与 Fcitx5 中文输入法（zhwiki + Catppuccin Mocha）
 │   ├── services.nix                     # 系统常驻服务：NetworkManager、蓝牙、PipeWire、xdg.portal、udisks2、OpenSSH
 │   ├── apps.nix                         # 桌面应用套件、XDG MIME（含 inode/directory）与 BROWSER/TERMINAL
-│   └── appearance.nix                   # Adwaita 24px 光标、GTK 3/4 暗色统一（dconf + settings.ini）与 Qt 暗色主题
+│   └── appearance.nix                   # DPI 自适应 Adwaita 光标、GTK 3/4 暗色统一（dconf + settings.ini）与 Qt 暗色主题
 └── pkgs/
-    ├── dwm/config.h                     # DWM 按键绑定、规则与 60Hz 刷新配置
+    ├── dwm/config.h                     # DWM 按键绑定、规则与通用 120Hz 拖拽刷新配置
     ├── dmenu/config.h                   # dmenu 配色与字体（单一事实来源）
-    └── slstatus/config.h.in             # 状态栏模板（@batteryName@ / @uid@ 动态注入）
+    └── slstatus/config.h.in             # 状态栏模板（@batteryEntry@ / @uid@ 按主机形态动态注入）
 ```
 
 ---
@@ -108,22 +107,21 @@
 
 | 想修改的内容 | 文件路径 | 位置 / 关键参数 |
 | :--- | :--- | :--- |
-| **共享用户、UID 与功能契约** | [modules/options.nix](modules/options.nix) | `my.user`、`my.uid`、`my.hardware.batteryName` |
+| **极简主机形态与用户契约** | [modules/options.nix](modules/options.nix) | `my.user`、`my.uid`、`my.hardware.isLaptop`、`my.hardware.batteryName` |
 | **引导、ZRAM、`earlyoom`、BBR 与 Nix 调度** | [modules/base.nix](modules/base.nix) | `zramSwap`、`earlyoom`、`dirty_*bytes`、`tcp_bbr`+`fq`、`daemon*Sched*=idle`、`nix.gc` |
 | **全栈开发工具链** | [modules/dev.nix](modules/dev.nix) | `nix-ld`、`git`、`direnv`、`programs.java` (`jdk25`)、C/Rust(`clippy`)/Python(`uv`/`ruff`)/Go/JS |
 | **终端体验、Alacritty 与回收站清理** | [modules/terminal.nix](modules/terminal.nix) | `alacritty`、Bash、Starship、`fzf`、`zoxide`、`trash-cli` (`tp/tl/tu/te`)、14 天定时清垃圾 |
 | **Neovim 专业 IDE、LSP 与键位** | [modules/neovim.nix](modules/neovim.nix) | 插件/LSP 声明见模块，Lua 源码见 [dotfiles/nvim/](dotfiles/nvim/)，教程见 [docs/NEOVIM.md](docs/NEOVIM.md) |
 | **Alacritty / Fastfetch / MPV 点文件** | [scripts/link-dotfiles.sh](scripts/link-dotfiles.sh) | 幂等软链 `dotfiles/{alacritty,fastfetch,mpv}`（支持 `--dry-run`），不覆盖已有 `Code/settings.json` |
-| **通用电源、TLP、自动背光与离电统计** | [modules/power.nix](modules/power.nix) | `CPU_BOOST_ON_AC = 1` / `CPU_BOOST_ON_BAT = 0`、`ac-backlight`、`power-profile.service`、`power-report` |
-| **主机电池节点声明** | [hosts/sv8/default.nix](hosts/sv8/default.nix) | `my.hardware.batteryName = "BAT1"`（`template` 默认 `BAT0`） |
+| **笔记本电源套件（TLP/背光/息屏/统计）** | [modules/power.nix](modules/power.nix) | 仅 `isLaptop = true` 时启用：`CPU_BOOST_ON_AC/BAT`、`ac-backlight`、`ac-dpms`、`power-report` |
+| **主机形态与电池声明** | [hosts/sv8/default.nix](hosts/sv8/default.nix) | `my.hardware.isLaptop = true`、`batteryName = "BAT1"`（`template` 默认台式机 `false`） |
 | **EC 静音温控、核显离电限频与 SSD `noatime`** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `panasonicFanQuietScript`、`services.thermald`、`INTEL_GPU_*_FREQ_ON_BAT = 700/750`、`RUNTIME_PM_DENYLIST`、`noatime` |
 | **圆盘触摸板 / 144 DPI / S3 / 内置光驱** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `CircScrollDelta = "0.4"`、`dpi = 144`、`mem_sleep_default=deep`、`cdrom` 组与刻录工具 |
-| **2.4G 无线鼠标防休眠与副接口过滤** | [modules/peripherals.nix](modules/peripherals.nix) | `USB_DENYLIST = [ "3151:3020" ]`、YICHIP X11 过滤 |
 | **系统网络、蓝牙、PipeWire 与 SSH** | [modules/services.nix](modules/services.nix) | NetworkManager、Bluetooth、PipeWire、`xdg.portal`、`services.openssh`（仅公钥认证） |
-| **日常图形应用与 MIME 关联** | [modules/apps.nix](modules/apps.nix) | Chrome、VS Code、MPV、PCManFM、Anki、LocalSend、`inode/directory` |
+| **日常图形应用与 MIME 关联** | [modules/apps.nix](modules/apps.nix) | Firefox、VS Code、MPV、PCManFM、Anki、LocalSend、`inode/directory` |
 | **DWM 桌面、dunst、X11 与脚本** | [modules/desktop-dwm.nix](modules/desktop-dwm.nix) | [pkgs/dwm/config.h](pkgs/dwm/config.h)、[scripts/dwm/](scripts/dwm/)、Catppuccin `dunst`、键盘连发、`Kurisu.png` |
 | **dmenu 与 slstatus 定制** | [pkgs/dmenu/config.h](pkgs/dmenu/config.h) | 状态栏模板见 [pkgs/slstatus/config.h.in](pkgs/slstatus/config.h.in) |
-| **光标、GTK 3/4 与 Qt 暗色统一** | [modules/appearance.nix](modules/appearance.nix) | `Adwaita` 24px、`dconf` + GTK `Adwaita` 暗色、`qt` (`gnome` + `adwaita-dark`) |
+| **光标、GTK 3/4 与 Qt 暗色统一** | [modules/appearance.nix](modules/appearance.nix) | `Adwaita` 光标（随 DPI 自动 24/48px）、`dconf` + GTK `Adwaita` 暗色、`qt` (`adwaita-dark`) |
 | **字体、CJK 回退与 Fcitx5 中文输入法** | [modules/fonts.nix](modules/fonts.nix) | `Noto Sans/Serif` → `Noto CJK SC`、`fcitx5-chinese-addons`、`zhwiki`、`catppuccin-fcitx5`、`Ctrl+Space` |
 
 ---
@@ -163,7 +161,7 @@ sudo passwd flynn
 ### 场景 B：接入任意新电脑（5 步复用通用模块）
 1. `cp -r hosts/template hosts/<新主机名>`
 2. `nixos-generate-config --show-hardware-config > hosts/<新主机名>/hardware-configuration.nix`
-3. 在 `hosts/<新主机名>/default.nix` 中修改 `networking.hostName = "<新主机名>";` 并按需设置 `my.hardware.batteryName`
+3. 在 `hosts/<新主机名>/default.nix` 中修改 `networking.hostName = "<新主机名>";`；若是笔记本加 1 行 `my.hardware.isLaptop = true;`（默认 `BAT0`），若是高分屏按需加 1 行 `services.xserver.dpi = 192;`（Dunst 与光标自动缩放）
 4. 在 `flake.nix` 的 `outputs.nixosConfigurations` 中注册该主机入口（`git add` 后构建）
 5. 首次登录后执行 `./scripts/link-dotfiles.sh` 同步用户级配置文件；若有该机型专属硬件项，新建 `hosts/<新主机名>/<新主机名>.nix` 并在 `default.nix` 引入
 

@@ -291,13 +291,13 @@ Neovim 与普通编辑器最大的区别是**分模式操作**——大多数时
 - **Obsidian 双链与跨文档跳转**：输入 `[!` 或 `- [` 自动弹出 Callout/复选框补全；光标放到 `[docs/APP.md](APP.md)` 或 `[[笔记名]]` 上按 **`gd`** 直接跳转，按 **`gr`** 查看所有反向链接！
 - **沉浸阅读小技巧**：在 `.md` 里按 **`Space + u z`** 开启 Zen 专注模式，立刻得到居中、无干扰的 Obsidian 全屏阅读视图。
 
-#### 模式 B（一键呼出）：Chrome 浏览器实时同步预览
+#### 模式 B（一键呼出）：浏览器实时同步预览
 由 **`live-preview.nvim`** 驱动，专门弥补终端无法直接显示**本地图片、Mermaid 流程图、KaTeX 数学公式**的局限：
 
 | 快捷键 | 功能 | 说明 |
 | :--- | :--- | :--- |
 | **`Space + m m`**（或 `Space + u m`） | 开关终端内 Obsidian 实时渲染 | 随时在「Obsidian 渲染视图」和「原始 Markdown 源码」间切换 |
-| **`Space + m p`** | **启动 Chrome 实时同步预览** | 自动拉起本地预览服务并用 Chrome 打开，**Neovim 中边打字 Chrome 毫秒级同步刷新与滚动** |
+| **`Space + m p`** | **启动浏览器实时同步预览** | 自动拉起本地预览服务并用默认浏览器打开，**Neovim 中边打字浏览器毫秒级同步刷新与滚动** |
 | **`Space + m P`** | 关闭浏览器预览服务 | 看完文档后释放本地 5500 端口 |
 
 ---
@@ -317,7 +317,7 @@ Neovim 与普通编辑器最大的区别是**分模式操作**——大多数时
 | **Nix** | `nil` (`nil_ls`) | `nixfmt` | 编辑 `~/nixos-config` 时直接享受语法检查、自动补全与官方风格格式化 |
 | **Lua** | `lua-language-server` + `lazydev.nvim` | `stylua` | 修改 `dotfiles/nvim/` 配置时完整补全 `vim.*` 与插件 API |
 | **Bash / Shell** | `bash-language-server` + `shellcheck` | `shfmt` | 编辑 `scripts/dwm/*.sh` 时实时标出 ShellCheck 潜在坑点 |
-| **Markdown** | `markdown-oxide` (Obsidian 风格 PKM) | `prettier` | 终端内 `render-markdown` Obsidian 实时渲染 + `Space+mp` Chrome 实时预览 + 双链/标题跳转 |
+| **Markdown** | `markdown-oxide` (Obsidian 风格 PKM) | `prettier` | 终端内 `render-markdown` Obsidian 实时渲染 + `Space+mp` 浏览器实时预览 + 双链/标题跳转 |
 | **CMake** | `neocmakelsp` (`neocmake`) | LSP 回退 | 编写 `CMakeLists.txt` 时提供指令补全、跳转与语法检查 |
 | **Dockerfile** | `dockerfile-language-server` (`dockerls`) | LSP 回退 | 编写 `Dockerfile` 时提供指令文档、最佳实践诊断与补全 |
 | **SQL** | `sqls` | LSP 回退 | SQL 语法高亮、补全与结构校验 |
@@ -539,7 +539,7 @@ g++ -std=c++20 -O2 -Wall -Wextra -fsanitize=address,undefined -g -DLOCAL sol.cpp
    - **下标偏移**：题目是 `1-indexed` 还是 `0-indexed`，循环上界 `< n` 还是 `<= n`？
    - **输出细节**：是否忘输出换行 `'\n'`、多打末尾空格、或浮点精度未设 `fixed << setprecision(10)`？
 6. **题解笔记与代码归档零割裂**：
-   - 刷完一套题在同目录写 `notes.md`，按 **`Space + m m`** 在终端内直接享 Obsidian 级排版，需要画图/看 LaTeX 公式时按 **`Space + m p`** 呼出 Chrome 实时预览，按 **`Space + g g`** 用 LazyGit 一键提交刷题仓库！
+   - 刷完一套题在同目录写 `notes.md`，按 **`Space + m m`** 在终端内直接享 Obsidian 级排版，需要画图/看 LaTeX 公式时按 **`Space + m p`** 呼出浏览器实时预览，按 **`Space + g g`** 用 LazyGit 一键提交刷题仓库！
 
 ---
 

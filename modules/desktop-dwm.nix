@@ -7,8 +7,11 @@
 }:
 
 let
-  # 优先读取主机层 DPI（如 SV8 144 DPI），通用主机安全回落标准 96 DPI
+  # 优先读取主机层 DPI，通用主机安全回落标准 96 DPI，并按比例自动换算 Dunst 宽度与顶栏偏移
   targetDpi = if config.services.xserver.dpi != null then config.services.xserver.dpi else 96;
+  dunstMaxWidth = (240 * targetDpi) / 96;
+  dunstOffsetX = (11 * targetDpi) / 96;
+  dunstOffsetY = (27 * targetDpi) / 96;
   wallpaperPath = ../wallpapers/Kurisu.png;
 
   # 独立脚本经 writeShellApplication 注入最小运行时依赖并在构建期自动 shellcheck
@@ -171,7 +174,7 @@ let
     }).overrideAttrs
       (old: {
         # ADR-10 (fixborders): XftColorAllocName 生成的 24 位像素高 8 位 Alpha 为 0，
-        # 在 picom 下会导致 32-bit ARGB 窗口（如 Chrome / Satty）的 2px DWM 边框泛白并透出壁纸
+        # 在 picom 下会导致 32-bit ARGB 窗口（如 Firefox / Satty）的 2px DWM 边框泛白并透出壁纸
         postPatch =
           (old.postPatch or "")
           + "\n"
@@ -182,35 +185,13 @@ let
             	dest->pixel |= 0xffu << 24;"
           '';
       });
-  # ADR-10: 规避 Chrome 侧边标签在 X11 144 DPI (1.5x) 下工具栏底部的 1px alpha=0 透底缝隙，仅作用于主窗口
-  chromeOpaqueGapShader = pkgs.writeText "chrome-opaque-gap.glsl" ''
-    #version 330
-    in vec2 texcoord;
-    uniform sampler2D tex;
-
-    vec4 default_post_processing(vec4 c);
-
-    vec4 window_shader() {
-        vec2 texsize = textureSize(tex, 0);
-        vec4 c = texture2D(tex, texcoord / texsize, 0);
-        if (c.a < 0.01) {
-            vec2 up = vec2(texcoord.x, max(0.0, texcoord.y - 1.0));
-            vec4 neighbor = texture2D(tex, up / texsize, 0);
-            if (neighbor.a < 0.01) {
-                vec2 down = vec2(texcoord.x, min(texsize.y - 1.0, texcoord.y + 1.0));
-                neighbor = texture2D(tex, down / texsize, 0);
-            }
-            c = vec4(neighbor.rgb, 1.0);
-        }
-        return default_post_processing(c);
-    }
-  '';
   customDmenu = pkgs.dmenu.override {
     conf = ../pkgs/dmenu/config.h;
   };
   customSlstatus = pkgs.slstatus.override {
     conf = pkgs.replaceVars ../pkgs/slstatus/config.h.in {
-      batteryName = config.my.hardware.batteryName;
+      batteryEntry = lib.optionalString config.my.hardware.isLaptop "	{ battery_perc,  \"[BAT %s%%] \",       \"${config.my.hardware.batteryName}\" },
+";
       uid = toString config.my.uid;
     };
   };
@@ -229,6 +210,17 @@ in
     # 收紧默认 660ms / 25Hz 连发至 250ms / 40Hz，优化 Neovim jk 与终端移动手感
     autoRepeatDelay = 250;
     autoRepeatInterval = 25;
+  };
+
+  # 通用输入设备栈（涵盖鼠标、键盘与常规触摸板；特殊触摸板由主机层按需叠加）
+  services.libinput = {
+    enable = lib.mkDefault true;
+    mouse = {
+      # 覆盖 NixOS 上游默认 twofinger，消除所有鼠标上的 Xorg (EE) Failed to set scroll to twofinger 报错
+      scrollMethod = lib.mkDefault "none";
+      # 恢复 libinput 原生默认，消除实体中键鼠标上的 middlebutton 等待延迟
+      middleEmulation = lib.mkDefault false;
+    };
   };
 
   services.getty.autologinUser = config.my.user;
@@ -281,18 +273,14 @@ in
     package = customDwm;
   };
 
-  # ADR-10: 仅保留 GLX VSync 防撕裂，阴影/淡入淡出/不透明度沿用上游默认关闭以保最低延迟；
-  # 仅对 Chrome 主窗口挂载 1px alpha=0 消缝着色器，不影响弹窗与右键菜单
+  # ADR-10: 仅保留 GLX VSync 防撕裂，阴影/淡入淡出/不透明度沿用上游默认关闭以保最低延迟
   services.picom = {
-    enable = true;
-    backend = "glx";
-    vSync = true;
+    enable = lib.mkDefault true;
+    backend = lib.mkDefault "glx";
+    vSync = lib.mkDefault true;
     settings = {
-      use-damage = true;
-      unredir-if-possible = true;
-      window-shader-fg-rule = [
-        "${chromeOpaqueGapShader}:class_g = 'Google-chrome' && window_type = 'normal'"
-      ];
+      use-damage = lib.mkDefault true;
+      unredir-if-possible = lib.mkDefault true;
     };
   };
 
@@ -316,13 +304,13 @@ in
     };
   };
 
-  # Catppuccin Mocha 桌面通知样式（对齐 144 DPI 与 DWM 顶栏间距）
+  # Catppuccin Mocha 桌面通知样式（按当前主机 DPI 自动对齐 DWM 顶栏间距）
   environment.etc."xdg/dunst/dunstrc".text = ''
     [global]
     font = JetBrainsMono Nerd Font 10
-    width = (0, 360)
+    width = (0, ${toString dunstMaxWidth})
     origin = top-right
-    offset = (16, 40)
+    offset = (${toString dunstOffsetX}, ${toString dunstOffsetY})
     frame_width = 2
     frame_color = "#89b4fa"
     separator_color = frame

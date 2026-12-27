@@ -1,5 +1,5 @@
 # 事件驱动音量状态监听守护（0% 空闲 CPU，仅在音量/静音/耳机插拔或蓝牙切换时刷新缓存文件）
-OUT_FILE="${XDG_RUNTIME_DIR:-/run/user/1000}/slstatus-vol"
+OUT_FILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/slstatus-vol"
 
 update_vol() {
   local val

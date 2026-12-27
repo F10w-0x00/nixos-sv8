@@ -67,7 +67,7 @@ in
     "noatime"
   ];
 
-  # ── 3. 显示与 Intel UHD 620 核显 ──────────────
+  # ── 3. 显示、Intel UHD 620 核显与 MPV 功耗覆写 ────
   hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
 
   # 显式仅用 modesetting，避免回退 fbdev 或误用 xf86-video-intel
@@ -76,21 +76,30 @@ in
   # 12.1" 1920x1200 (~187 PPI) 定制 1.5x 缩放
   services.xserver.dpi = 144;
 
-  # ── 4. libinput（外接鼠标/键盘）+ synaptics（圆盘触摸板）共存（ADR-03） ──
-  services.libinput = {
-    enable = true;
-    mouse = {
-      # 覆盖 NixOS 默认的 twofinger 选项，消除 Xorg (EE) Failed to set scroll to twofinger 报错
-      scrollMethod = "none";
-      # 恢复 libinput 原生默认，消除实体中键鼠标上的 middlebutton 等待延迟
-      middleEmulation = false;
-      # 线性无加速 + 拉高灵敏度（flat 上限 1.0 ≈ 2.0x）
-      accelProfile = "flat";
-      accelSpeed = "1.0";
-    };
-  };
+  # 仅针对 CF-SV8 Intel UHD 620 (24 EUs) + 12.1" 1920x1200 屏的 MPV 功耗/流畅度覆写
+  environment.etc."mpv/host.conf".text = ''
+    # CF-SV8 Intel UHD 620 硬件覆写（由 dotfiles/mpv/mpv.conf 末尾 include 加载）
+    gpu-api=opengl
+    cscale=bilinear
+    deband=no
 
-  # 上游 synaptics.nix 硬断言与 libinput 互斥，手动挂载模块并保留 70-synaptics.conf（提供 "touchpad ignore duplicates" 屏蔽 /dev/input/mouse1）
+    # 1920x1200 屏幕播 2K/4K 片源走下采样路径，降级缩放与抗振铃避免 UHD 620 掉帧与拉高功耗
+    [high-res]
+    profile-cond=(width or 0) >= 2560 or (height or 0) >= 1440
+    profile-restore=copy
+    scale=bilinear
+    cscale=bilinear
+    dscale=bilinear
+    scale-antiring=0
+    dscale-antiring=0
+    correct-downscaling=no
+    linear-downscaling=no
+    deband=no
+  '';
+
+  # ── 4. 松下圆形触摸板 synaptics 共存（ADR-03） ────
+  # 通用 libinput（键盘与鼠标）已由 modules/desktop-dwm.nix 启用；
+  # 上游 synaptics.nix 硬断言与 libinput 互斥，手动挂载模块并保留 70-synaptics.conf（屏蔽 /dev/input/mouse1 重复设备）
   services.xserver.modules = [ pkgs.xf86-input-synaptics.out ];
   environment.etc."X11/xorg.conf.d/70-synaptics.conf".source =
     "${pkgs.xf86-input-synaptics.out}/share/X11/xorg.conf.d/70-synaptics.conf";

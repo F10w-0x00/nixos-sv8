@@ -101,7 +101,7 @@
 
 | 应用类别 | 代表软件 | 接入协议 |
 | :--- | :--- | :--- |
-| **GTK / Electron** | Google Chrome、VS Code、PCManFM | `GTK_IM_MODULE=fcitx` + `gtk3-immodule.cache` |
+| **GTK / Electron** | Firefox、VS Code、PCManFM | `GTK_IM_MODULE=fcitx` + `gtk3-immodule.cache` |
 | **Qt5 / Qt6** | Anki、`fcitx5-configtool` | `QT_IM_MODULE=fcitx` + `fcitx5-qt5`/`qt6` |
 | **终端 / X11** | Alacritty、Neovim、dmenu | `XMODIFIERS=@im=fcitx` (XIM) |
 | **SDL2 应用** | SDL2 图形与游戏类应用 | `SDL_IM_MODULE=fcitx` |

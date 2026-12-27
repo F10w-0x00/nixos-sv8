@@ -157,14 +157,14 @@
 | **`fd <文件名>`** | `fd`（`fd-find`） | 极速按文件名查找文件（替代语法繁琐的 `find`） |
 | **`cd -`** / **`cd ~`** | `change directory`（Bash 内置） | 返回上一个目录 / 回到用户主目录 `/home/flynn` |
 | **`pwd`** | `print working directory`（Bash 内置） | 打印当前所在的完整绝对路径 |
-| **`btop`** | `btop`（资源监视器） | 终端彩色动态任务管理器，查看 CPU/内存/磁盘/进程（按 `q` 退出） |
+| **`htop`** | `htop`（资源监视器） | 轻量终端交互式任务管理器，查看 CPU/内存/进程（按 `q` 退出） |
 | **`df -h`** | `disk free --human-readable` | 以 GB / MB 易读单位查看各分区磁盘占用与剩余空间 |
 | **`fastfetch`** | `fastfetch` | 查看系统版本、内核、CPU、内存与桌面环境概要 |
 
 ### 3. 桌面卡死紧急自救 (TTY / Teletype 纯文本控制台切换)
 | 快捷键 | 功能 | 说明 |
 | :--- | :--- | :--- |
-| **`Ctrl + Alt + F2`** ~ **`F6`** | 切换到纯文本控制台 | 万一图形界面卡死，切过来登录后可 `pkill <程序名>`（`process kill`）、`btop` 或 `sudo reboot` |
+| **`Ctrl + Alt + F2`** ~ **`F6`** | 切换到纯文本控制台 | 万一图形界面卡死，切过来登录后可 `pkill <程序名>`（`process kill`）、`htop` 或 `sudo reboot` |
 | **`Ctrl + Alt + F1`** | 切回 DWM 图形桌面 | 返回 `tty1` 桌面会话 |
 
 ---

@@ -8,7 +8,6 @@
     ./dev.nix
     ./terminal.nix
     ./neovim.nix
-    ./peripherals.nix
     ./power.nix
     ./desktop-dwm.nix
     ./fonts.nix

@@ -1,7 +1,7 @@
 # 事件驱动网络/Wi-Fi 状态监听守护（0% 空闲 CPU，仅在断网/连网/切网时原子刷新缓存）
 # 彻底规避 slstatus 1.1 原生 wifi_essid 的 ifindex 缓存污染与 nl80211 解析缺陷
 export LC_MESSAGES=C
-OUT_FILE="${XDG_RUNTIME_DIR:-/run/user/1000}/slstatus-net"
+OUT_FILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/slstatus-net"
 
 get_net_status() {
   local line type dev name ssid lan_found=0 bt_found=0

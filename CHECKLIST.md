@@ -20,12 +20,12 @@
 - **Layer 0 — 入口与构建门禁**：`flake.nix` + `.gitignore`
   - 平台由主机 `hardware-configuration.nix` 的 `nixpkgs.hostPlatform` 模块化声明，不写遗留 `system =` 参数；导出 `formatter` 统一 `nixfmt`；同时维护 `sv8` 与 `template` 求值目标。
 - **Layer 1 — 主机层（`hosts/<host>/`）**
-  - `default.nix`：主机标识（`networking.hostName`、`system.stateVersion`）、模块导入与主机级参数（如 `my.hardware.batteryName`）。
+  - `default.nix`：主机标识（`networking.hostName`、`system.stateVersion`）、模块导入与极简形态声明（笔记本仅加 `my.hardware.isLaptop = true;`，高分屏按需加 `services.xserver.dpi`）。
   - `hardware-configuration.nix`：纯 `nixos-generate-config` 生成产物，不混写业务逻辑。
   - `<host>.nix`（如 [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix)）：**仅放本机硬件驱动、内核参数、设备节点与专属硬件规避**。
 - **Layer 2 — 通用领域模块层（`modules/`）**
   - 按单一内聚职责拆分，**不再设 `<150` 行人为上限**，统一由 [modules/default.nix](modules/default.nix) 聚合。
-  - 目标模块布局：`options.nix`、`base.nix`、`dev.nix`、`neovim.nix`、`terminal.nix`、`desktop-dwm.nix`、`appearance.nix`、`fonts.nix`、`power.nix`、`peripherals.nix`、`services.nix`、`apps.nix`。
+  - 目标模块布局：`options.nix`、`base.nix`、`dev.nix`、`neovim.nix`、`terminal.nix`、`desktop-dwm.nix`、`appearance.nix`、`fonts.nix`、`power.nix`、`services.nix`、`apps.nix`。
 - **Layer 3 — 资产、脚本与文档层**
   - `pkgs/`：Suckless 源码配置（`dwm`、`dmenu`、`slstatus` 模板）。
   - `scripts/`：独立脚本；桌面脚本通过 `pkgs.writeShellApplication` 注入依赖并在构建期自动执行 `shellcheck`。
@@ -77,8 +77,20 @@ nix fmt -- --check .
 # 4. 仓库卫生：无 result 软链、无 CRLF 换行
 test ! -e result
 ! grep -rn $'\r' --exclude-dir=.git --exclude='*.png' .
+
+# 5. 通用层零本机污染防回潮门禁（关键字审计 + template 语义断言）
+! grep -rniE 'cf-sv8|panasonic|uhd 620|3151:3020|yichip|chrome-opaque-gap|1920x1200|BAT1|sv8_' modules/ dotfiles/
+nix eval --impure --expr '
+  let f = builtins.getFlake (toString ./.);
+      t = f.nixosConfigurations.template.config;
+  in assert !t.my.hardware.isLaptop;
+     assert !t.services.tlp.enable;
+     assert t.services.libinput.enable;
+     assert t.services.xserver.dpi == 96;
+     "template-purity-ok"
+'
 ```
 
-- [ ] 上述 4 项命令全部通过，且新增/修改的 Markdown 相对路径链接零失效。
+- [ ] 上述 5 项门禁命令全部通过，且新增/修改的 Markdown 相对路径链接零失效。
 - [ ] 修改 `hosts/sv8/` 或系统关键服务时，先执行 `sudo nixos-rebuild test --flake .#sv8` 实机验收，确认无误再 `rebuild`（`switch`）。
 - [ ] 若新增或变更非显然硬件/上游规避逻辑，同步更新 [NOTES.md](NOTES.md) 对应 ADR。

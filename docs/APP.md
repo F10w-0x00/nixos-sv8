@@ -18,7 +18,7 @@
 
 | 软件 | 核心职责 | 启动方式 | 模块与配置 |
 | :--- | :--- | :--- | :--- |
-| **`google-chrome`** | 全局默认浏览器兼默认 PDF 阅读器 | `Super + p` → `google-chrome` | [modules/apps.nix](../modules/apps.nix) |
+| **`firefox`** | 全局默认开源浏览器兼默认 PDF 阅读器（命中国内 Nix 二进制缓存并由官方公钥验签） | `Super + p` → `firefox` | [modules/apps.nix](../modules/apps.nix) |
 | **`mpv`** (`uosc` + `thumbfast`) | 极简音视频播放器，VA-API 硬件解码，含现代悬浮控制条与进度条缩略图 | `mpv <文件>` 或文件关联 | [modules/apps.nix](../modules/apps.nix) · [mpv.conf](../dotfiles/mpv/mpv.conf) · [input.conf](../dotfiles/mpv/input.conf) |
 | **`pcmanfm`** | 轻量级图形文件管理器（已关联默认 `inode/directory` 目录打开） | `Super + p` → `pcmanfm` 或“在文件夹中显示” | [modules/apps.nix](../modules/apps.nix) |
 | **`anki`** | 间隔重复记忆卡片学习软件 | `Super + p` → `anki` | [modules/apps.nix](../modules/apps.nix) |
@@ -67,12 +67,12 @@
 | :--- | :--- | :--- | :--- |
 | **`openssh` (`sshd`)** | 局域网安全远程管理（仅允许公钥认证，禁用密码与 root 登录；公钥存于 `~/.ssh/authorized_keys`） | 远端 `ssh flynn@<IP>` | [modules/services.nix](../modules/services.nix) |
 | **`bluetuith`** | 终端 TUI 蓝牙管理器（手感对齐 `nmtui`） | 终端执行 `bluetuith` | [modules/apps.nix](../modules/apps.nix) |
-| **`btop`** | 终端动态资源监控器（CPU / 内存 / ZRAM / 磁盘 / 网络） | 终端执行 `btop` | [modules/base.nix](../modules/base.nix) |
+| **`htop`** | 轻量终端交互式进程与内存监控器（传统真实内存口径、按 `F10`/`q` 退出） | 终端执行 `htop` | [modules/base.nix](../modules/base.nix) |
 | **`gdu`** | 多线程交互式磁盘空间分析器（查看各目录大小与确认删除；查全盘用 `sudo gdu -x /`） | 终端执行 `gdu ~` / `sudo gdu -x /` | [modules/base.nix](../modules/base.nix) |
 | **`fastfetch`** | 极速硬件与系统信息看板 | 终端执行 `fastfetch` | [modules/base.nix](../modules/base.nix) · [config.jsonc](../dotfiles/fastfetch/config.jsonc) |
 | **`tree`, `wget`, `curl`, `pciutils`, `usbutils`** | 目录树、网络下载与 PCI/USB 硬件诊断（`lspci` / `lsusb`） | 终端调用 | [modules/base.nix](../modules/base.nix) |
 | **`link-dotfiles.sh`** | 幂等同步用户级 Dotfiles 软链与番茄历史快照（支持 `--dry-run`，不覆盖已有 VS Code 设置或本地统计） | `./scripts/link-dotfiles.sh` | [scripts/link-dotfiles.sh](../scripts/link-dotfiles.sh) |
-| **`power-profile` & `power-report`** | 离电自动后台功耗统计（拔电/电池开机自动启停、插电零常驻、30s 采样 + Intel RAPL 拆解 + S3 睡眠分离 + Top 应用排行 + 插电 Dunst 简报，永久保留 `~/power-logs/` 历史）与手动采样脚本 `measure-power.sh` | 全自动运行；终端执行 `power-report` / `power-report --list` | [modules/power.nix](../modules/power.nix) · [power-profile.py](../scripts/power-profile.py) · [measure-power.sh](../scripts/measure-power.sh) |
+| **`power-profile` & `power-report`** | 离电自动后台功耗统计（拔电/电池开机自动启停、插电零常驻、30s 采样 + RAPL 拆解（仅 `isLaptop = true` 启用） + S3 睡眠分离 + Top 应用排行 + 插电 Dunst 简报，永久保留 `~/power-logs/` 历史）与手动采样脚本 `measure-power.sh` | 全自动运行；终端执行 `power-report` / `power-report --list` | [modules/power.nix](../modules/power.nix) · [power-profile.py](../scripts/power-profile.py) · [measure-power.sh](../scripts/measure-power.sh) |
 
 ---
 
@@ -83,16 +83,16 @@
 
 | 组件 | 核心职责 | 配置文件 / 源码 |
 | :--- | :--- | :--- |
-| **`dwm`** | 极简 C 语言平铺窗口管理器（60Hz 刷新对齐，6 个工作区） | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) · [pkgs/dwm/config.h](../pkgs/dwm/config.h) |
+| **`dwm`** | 极简 C 语言平铺窗口管理器（通用 120Hz 拖拽刷新 + `fixborders`，6 个工作区） | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) · [pkgs/dwm/config.h](../pkgs/dwm/config.h) |
 | **`dmenu`** | 键盘驱动启动器与菜单（单一事实来源配置） | [pkgs/dmenu/config.h](../pkgs/dmenu/config.h) |
-| **`slstatus`** | 顶栏状态监控（全原生 C 零 fork 读缓存：`volume-watch` / `wifi-watch` 双事件驱动 + 零空转计时器 + `@batteryName@`/`@uid@`） | [pkgs/slstatus/config.h.in](../pkgs/slstatus/config.h.in) · [volume-watch.sh](../scripts/dwm/volume-watch.sh) · [wifi-watch.sh](../scripts/dwm/wifi-watch.sh) |
+| **`slstatus`** | 顶栏状态监控（全原生 C 零 fork 读缓存：`volume-watch` / `wifi-watch` 双事件驱动 + 零空转计时器 + `@batteryEntry@`/`@uid@` 按 `isLaptop` 动态注入） | [pkgs/slstatus/config.h.in](../pkgs/slstatus/config.h.in) · [volume-watch.sh](../scripts/dwm/volume-watch.sh) · [wifi-watch.sh](../scripts/dwm/wifi-watch.sh) |
 | **`picom`** | GLX 后端纯 VSync 合成器（关阴影/动画/透明，零延迟防撕裂） | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) |
 | **`slock` & `xss-lock`** | 黑屏锁屏（SUID `/run/wrappers/bin/slock`）与合盖/空闲自动锁屏联动 | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) |
 | **`dwm-screenshot`** (`maim` + `satty` + `xclip`) | 截图标注、剪贴板写入与自动归档（`~/Pictures/Screenshots`） | [dwm-screenshot.sh](../scripts/dwm/dwm-screenshot.sh) |
 | **`speedrun-timer`** (`timer`) & **`pomodoro-heatmap`** | 顶栏正向跑表、25-5 不间断番茄钟循环（常态 `[ N]` + 常驻结束提醒/PipeWire 提示音 + 跨午夜刷新）、GTK3/Cairo 半年（6 个月）英文番茄钟热力图与 `timer backup` 跨机数据同步 | [speedrun-timer.sh](../scripts/dwm/speedrun-timer.sh) · [speedrun-timer-menu.sh](../scripts/dwm/speedrun-timer-menu.sh) · [pomodoro-heatmap.py](../scripts/dwm/pomodoro-heatmap.py) · [pomodoro.tsv](../data/pomodoro.tsv) |
 | **`feh`, `dunst`, `udiskie`, `brightnessctl`, `autorandr`** | 壁纸 ([Kurisu.png](../wallpapers/Kurisu.png))、Catppuccin Mocha 通知 (`/etc/xdg/dunst/dunstrc`)、U 盘无托盘挂载、背光与多屏适配 | [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) |
 | **`fcitx5`** (`chinese-addons` + `zhwiki` + `catppuccin-fcitx5`) | 中文拼音输入法（`startx` 自动拉起、`Ctrl+Space` 切中英、窗口独立状态、Catppuccin Mocha Blue 皮肤、`fcitx5-configtool` 图形面板、Neovim 退回 Normal 自动切英，详见 [docs/IME.md](IME.md)） | [modules/fonts.nix](../modules/fonts.nix) · [modules/desktop-dwm.nix](../modules/desktop-dwm.nix) · [autocmds.lua](../dotfiles/nvim/lua/config/autocmds.lua) |
-| **`adwaita-icon-theme` & Qt/GTK 暗色栈** | 原生低延迟 24px Adwaita 光标、GTK 3/4 暗色 (`dconf` + `settings.ini`) 与 Qt 暗色 (`adwaita-dark`) | [modules/appearance.nix](../modules/appearance.nix) · 字体: [modules/fonts.nix](../modules/fonts.nix)（含 `noto-fonts` 拉丁优先） |
+| **`adwaita-icon-theme` & Qt/GTK 暗色栈** | 原生低延迟 DPI 自适应 Adwaita 光标（24/48px）、GTK 3/4 暗色 (`dconf` + `settings.ini`) 与 Qt 暗色 (`adwaita-dark`) | [modules/appearance.nix](../modules/appearance.nix) · 字体: [modules/fonts.nix](../modules/fonts.nix)（含 `noto-fonts` 拉丁优先） |
 
 ---
 
@@ -121,4 +121,4 @@
 | **`ayugram-desktop` & `qbittorrent-enhanced`** | 精简不再使用的 IM 与 BT 客户端，已移除配置与本地缓存数据（保留 `~/Videos/` 已下载视频） | 需用时在 [modules/apps.nix](../modules/apps.nix) 恢复 `ayugram-desktop` / `qbittorrent-enhanced` |
 | **KVM / Libvirt / Virt-Manager 虚拟化栈** | 无虚拟机使用需求，彻底移除 `libvirtd`、`qemu_kvm`、`swtpm`、`virt-manager`、`virt-viewer` 与本机镜像释放 29 GiB+ 空间 | 需用时参考 Git 历史中的 `modules/virtualisation.nix`（ADR-12 Socket 按需激活）按需恢复 |
 | **Docker 容器引擎** | 近期无容器使用场景，精简后台守护进程 | 按需新建模块启用 `virtualisation.docker.enable = true;` 并将用户加入 `docker` 组 |
-| **Firefox 浏览器** | 已统一由 Google Chrome 负责网页与 PDF 阅读 | 在 [modules/apps.nix](../modules/apps.nix) 启用 `programs.firefox.enable = true;` |
+| **Google Chrome 浏览器** | 闭源 Unfree 无法命中 Nix 二进制缓存且国内直连受阻，同时 X11 分数缩放存在 1px 透底缺陷；已切换至开源 `programs.firefox` | 如确需使用，在 [modules/apps.nix](../modules/apps.nix) 加回 `google-chrome` |

@@ -10,7 +10,7 @@ set -euo pipefail
 COUNT="${1:-60}"
 INTERVAL="${2:-10}"
 
-# 寻找电池路径 (CF-SV8 通常为 BAT1)
+# 寻找电池路径 (自动适配 BAT0 / BAT1 等)
 BAT_DIR=""
 for b in /sys/class/power_supply/BAT*; do
   if [ -d "$b" ]; then

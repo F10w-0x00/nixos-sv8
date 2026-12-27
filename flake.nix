@@ -1,5 +1,5 @@
 {
-  description = "Panasonic Let's Note CF-SV8 NixOS Configuration";
+  description = "Personal Multi-Host NixOS Configuration (DWM + Neovim)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -13,7 +13,7 @@
         modules = [ ./hosts/sv8 ];
       };
 
-      # 纯通用模块求值门禁，确保 modules/ 零本机硬件污染
+      # 纯通用无本机污染基线门禁（同时作为新主机接入模板）
       nixosConfigurations.template = nixpkgs.lib.nixosSystem {
         modules = [ ./hosts/template ];
       };

@@ -1,10 +1,16 @@
 # modules/appearance.nix — 全局外观主题（原生低延迟光标、GTK 3/4、DConf 与 Qt 暗色统一）
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
-  # 原生 Adwaita 24px 光标，避免第三方大尺寸光标位图解码与热点突变阻滞感
+  targetDpi = if config.services.xserver.dpi != null then config.services.xserver.dpi else 96;
+  # 原生 Adwaita 光标，避开第三方大尺寸光标位图解码与热点突变阻滞感；2x 高分屏 (>=192 DPI) 自动切至原生 48px
   cursorTheme = "Adwaita";
-  cursorSize = 24;
+  cursorSize = if targetDpi >= 192 then 48 else 24;
 in
 {
   environment.systemPackages = with pkgs; [
@@ -58,10 +64,6 @@ in
             window-size = lib.gvariant.mkTuple [
               (lib.gvariant.mkInt32 900)
               (lib.gvariant.mkInt32 600)
-            ];
-            window-position = lib.gvariant.mkTuple [
-              (lib.gvariant.mkInt32 510)
-              (lib.gvariant.mkInt32 300)
             ];
           };
         };

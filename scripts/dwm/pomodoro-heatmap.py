@@ -64,7 +64,7 @@ ROW_LABELS = {0: "Mon", 2: "Wed", 4: "Fri"}
 MONTHS_SPAN = 6
 MAX_COLS = 28  # Max ISO weeks spanned by any 6 consecutive calendar months
 
-# Compact, gallery-balanced logical geometry (~1395x537 physical @ 144 DPI on 1920x1200)
+# Compact, gallery-balanced logical geometry (dynamically scaled by GDK screen DPI & monitor bounds)
 PAD_X = 32
 PAD_TOP = 26
 PAD_BOTTOM = 24
