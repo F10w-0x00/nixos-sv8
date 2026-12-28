@@ -33,7 +33,7 @@
 ### 1. 核心入口文件
 1. **[hosts/sv8/default.nix](hosts/sv8/default.nix) + [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix)** — 主机层：`default.nix` 声明主机标识、`my.hardware.isLaptop = true` 与 `batteryName = "BAT1"`；`sv8.nix` 为**唯一的 CF-SV8 纯硬件配置**（EC88 静音温控 `acpi_call`、`thermald`、144 DPI、Intel UHD 620 VA-API 与 `/etc/mpv/host.conf` 弱核显覆写、圆盘触摸板 `synaptics`、S3 `deep` 睡眠、`/` `noatime`、WWAN 关停、`00:1f.6` PM 保护与内置光驱）。
 2. **[modules/desktop-dwm.nix](modules/desktop-dwm.nix) + [pkgs/dwm/config.h](pkgs/dwm/config.h)** — DWM 平铺桌面、X11 图形栈/`autorandr`/键盘连发、SUID `xss-lock`、`slstatus` 零 fork 缓存、Catppuccin `dunst` 通知、纯 VSync `picom` 与 `scripts/dwm/*`。
-3. **[modules/power.nix](modules/power.nix)** — 笔记本电源套件（由 `my.hardware.isLaptop` 门控，台式机默认零加载）：TLP 精简策略（AC 放行睿频 / 离电禁睿频、ASPM、Runtime PM）、`logind` 电源键挂起、自动背光 (`ac-backlight`)、插电不息屏 (`ac-dpms`) 与离电自动功耗统计 (`power-profile.service` + `power-report`)。
+3. **[modules/power.nix](modules/power.nix)** — 笔记本电源套件（由 `my.hardware.isLaptop` 门控，台式机默认零加载）：TLP 精简策略（AC 放行睿频 / 离电禁睿频、ASPM、Runtime PM）、`logind` 电源键挂起、自动背光 (`ac-backlight`)、插电及电量 ≥20% 不息屏 (`ac-dpms`) 与离电自动功耗统计 (`power-profile.service` + `power-report`)。
 4. **[modules/base.nix](modules/base.nix) + [modules/dev.nix](modules/dev.nix) + [modules/terminal.nix](modules/terminal.nix)** — OS 内核与维护（ZRAM 100% + VM sysctl、Nix `min-free`/`max-free` 与定时优化/GC、切换 Diff）、全栈开发工具链（含 `clippy`）、现代终端（Alacritty、Bash、Starship、`fzf`、`zoxide`、`trash-cli`）。
 5. **[modules/services.nix](modules/services.nix) + [modules/apps.nix](modules/apps.nix)** — 系统常驻服务（NetworkManager、蓝牙、PipeWire、`xdg.portal`、`udisks2`、仅公钥 OpenSSH）与桌面应用套件（Firefox、VS Code、MPV、PCManFM、Anki、LocalSend 与 `inode/directory` 等 MIME 关联）。
 

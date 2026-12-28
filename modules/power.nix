@@ -60,11 +60,12 @@ let
     '';
   };
 
-  # 插电禁用 X11 自动息屏与空闲锁屏，离电恢复 10 分钟息屏/DPMS 省电（合盖/电源键休眠锁屏不受影响）
+  # 插电或离电电量 >= 20% 时禁用 X11 自动息屏与空闲锁屏；仅离电且电量 < 20% 恢复 10 分钟息屏/DPMS（合盖/电源键休眠锁屏不受影响）
   acDpms = pkgs.writeShellApplication {
     name = "ac-dpms";
     runtimeInputs = with pkgs; [
       coreutils
+      gnugrep
       util-linux
       xset
     ];
@@ -77,6 +78,27 @@ let
       [ -S /tmp/.X11-unix/X0 ] || exit 0
       ${acOnlineCheck}
 
+      keep_awake=0
+      if [ "$online" -eq 1 ]; then
+        keep_awake=1
+      else
+        cap_sum=0
+        cap_cnt=0
+        for b in /sys/class/power_supply/BAT*; do
+          [ -r "$b/capacity" ] || continue
+          cap=""
+          read -r cap < "$b/capacity" || true
+          case "$cap" in
+            "" | *[!0-9]*) continue ;;
+          esac
+          cap_sum=$((cap_sum + 10#$cap))
+          cap_cnt=$((cap_cnt + 1))
+        done
+        if [ "$cap_cnt" -eq 0 ] || [ $((cap_sum / cap_cnt)) -ge 20 ]; then
+          keep_awake=1
+        fi
+      fi
+
       run_xset() {
         if [ "$(id -u)" -eq 0 ]; then
           runuser -u "${primaryUser}" -- env DISPLAY=:0 XAUTHORITY="${primaryHome}/.Xauthority" xset "$@" 2>/dev/null || true
@@ -85,15 +107,27 @@ let
         fi
       }
 
-      if [ "$online" -eq 1 ]; then
+      # 幂等比对当前 X11 状态，避免周期巡检反复重置空闲计时或误唤醒已息屏屏幕
+      cur_q=$(run_xset q)
+      [ -n "$cur_q" ] || exit 0
+
+      if [ "$keep_awake" -eq 1 ]; then
+        if grep -qE '^[[:space:]]*timeout:[[:space:]]+0[[:space:]]' <<< "$cur_q" &&
+          grep -q 'DPMS is Disabled' <<< "$cur_q"; then
+          exit 0
+        fi
         run_xset s off -dpms
       else
+        if grep -qE '^[[:space:]]*timeout:[[:space:]]+600[[:space:]]' <<< "$cur_q" &&
+          grep -q 'DPMS is Enabled' <<< "$cur_q"; then
+          exit 0
+        fi
         run_xset s 600 600 +dpms dpms 600 600 600
       fi
     '';
   };
 
-  # 按供电状态非阻塞启停离电功耗统计服务：插电零常驻，拔电或电池开机自动开始记录
+  # 按供电状态非阻塞启停离电功耗统计与低电量息屏巡检：插电零常驻、零唤醒
   powerMonitorDispatch = pkgs.writeShellApplication {
     name = "power-monitor-dispatch";
     runtimeInputs = [ pkgs.systemd ];
@@ -106,9 +140,9 @@ let
       ${acOnlineCheck}
 
       if [ "$online" -eq 1 ]; then
-        systemctl --no-block stop power-profile.service || true
+        systemctl --no-block stop power-profile.service ac-dpms.timer || true
       else
-        systemctl --no-block start power-profile.service || true
+        systemctl --no-block start power-profile.service ac-dpms.timer || true
       fi
     '';
   };
@@ -302,9 +336,27 @@ lib.mkIf config.my.hardware.isLaptop {
     };
   };
 
+  # 仅离电期间由 power-monitor-dispatch 启停的低电量息屏巡检（插电零常驻、零唤醒）
+  systemd.services.ac-dpms = {
+    description = "Sync X11 DPMS/screensaver policy with AC and battery level";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = lib.getExe acDpms;
+    };
+  };
+
+  systemd.timers.ac-dpms = {
+    description = "Check battery level every 60s while unplugged to restore DPMS below 20%";
+    timerConfig = {
+      OnActiveSec = "60s";
+      OnUnitActiveSec = "60s";
+      AccuracySec = "15s";
+    };
+  };
+
   # 电池直接开机时不会触发 udev 拔电变更，开机后同步检查一次供电状态
   systemd.services.power-profile-boot = {
-    description = "Start battery power profiler when booted on battery";
+    description = "Start battery power profiler and DPMS watcher when booted on battery";
     wantedBy = [ "multi-user.target" ];
     after = [ "local-fs.target" ];
     serviceConfig = {

@@ -81,20 +81,19 @@ in
     # CF-SV8 Intel UHD 620 硬件覆写（由 dotfiles/mpv/mpv.conf 末尾 include 加载）
     gpu-api=opengl
     cscale=bilinear
-    deband=no
-
-    # 1920x1200 屏幕播 2K/4K 片源走下采样路径，降级缩放与抗振铃避免 UHD 620 掉帧与拉高功耗
-    [high-res]
-    profile-cond=(width or 0) >= 2560 or (height or 0) >= 1440
-    profile-restore=copy
-    scale=bilinear
-    cscale=bilinear
+    # 全屏 1080p 为 1:1 跳过缩放；窗口/DWM 分屏下采样直接走轻量路径以压低离电核显功耗
     dscale=bilinear
-    scale-antiring=0
     dscale-antiring=0
     correct-downscaling=no
     linear-downscaling=no
     deband=no
+
+    # 2K/4K 片源同步降级上采样与抗振铃，避免 UHD 620 掉帧与拉高功耗
+    [high-res]
+    profile-cond=(width or 0) >= 2560 or (height or 0) >= 1440
+    profile-restore=copy
+    scale=bilinear
+    scale-antiring=0
   '';
 
   # ── 4. 松下圆形触摸板 synaptics 共存（ADR-03） ────
