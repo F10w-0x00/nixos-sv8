@@ -1,6 +1,20 @@
 # modules/apps.nix — 桌面应用套件与默认文件关联
 { lib, pkgs, ... }:
 
+let
+  # 纯标准库无损将 EPUB 漫画按 OPF/HTML 真实页序重打包为 CBZ，供 YACReader 零损耗阅读
+  epub2cbz = pkgs.stdenvNoCC.mkDerivation {
+    pname = "epub2cbz";
+    version = "1.0";
+    dontUnpack = true;
+    installPhase = ''
+      mkdir -p "$out/bin"
+      install -m755 ${../scripts/epub2cbz.py} "$out/bin/epub2cbz"
+      substituteInPlace "$out/bin/epub2cbz" \
+        --replace-fail "#!/usr/bin/env python3" "#!${pkgs.python3}/bin/python3"
+    '';
+  };
+in
 {
   programs.firefox.enable = true;
 
@@ -12,6 +26,10 @@
     "x-scheme-handler/about" = "firefox.desktop";
     "x-scheme-handler/unknown" = "firefox.desktop";
     "application/pdf" = "firefox.desktop";
+    "application/vnd.comicbook+zip" = "YACReader.desktop";
+    "application/x-cbz" = "YACReader.desktop";
+    "application/vnd.comicbook-rar" = "YACReader.desktop";
+    "application/x-cbr" = "YACReader.desktop";
   };
 
   environment.sessionVariables = {
@@ -40,6 +58,8 @@
     })
     pcmanfm
     anki
+    yacreader
+    epub2cbz
     bluetuith
   ];
 }

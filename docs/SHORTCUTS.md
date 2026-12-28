@@ -1,6 +1,6 @@
 # Panasonic Let's Note CF-SV8 快捷键与 Linux 日常操作手册 (SHORTCUTS)
 
-本文档汇总了 CF-SV8 (NixOS + DWM) 的全部桌面快捷键、松下硬件手势、**Linux 新手必背终端救命与效率快捷键**、自定义别名/缩写全称对照、回收站安全管理、MPV 与网络/蓝牙速查。
+本文档汇总了 CF-SV8 (NixOS + DWM) 的全部桌面快捷键、松下硬件手势、**Linux 新手必背终端救命与效率快捷键**、自定义别名/缩写全称对照、回收站安全管理、MPV、YACReader 漫画阅读与网络/蓝牙速查。
 
 ## 目录索引
 
@@ -11,8 +11,9 @@
 - [五、 日常高效命令、别名全称、回收站与急救](#五-日常高效命令别名全称回收站与急救)
 - [六、 Speedrun 计时器与番茄钟](#六-speedrun-计时器与番茄钟)
 - [七、 MPV 播放器快捷键](#七-mpv-播放器快捷键)
-- [八、 网络与蓝牙管理 (Wi-Fi & Bluetooth)](#八-网络与蓝牙管理-wi-fi--bluetooth)
-- [九、 防困生存键 (`less` / `man` / `nvim`)](#九-防困生存键-less--man--nvim)
+- [八、 YACReader 漫画阅读与 `epub2cbz`](#八-yacreader-漫画阅读与-epub2cbz)
+- [九、 网络与蓝牙管理 (Wi-Fi & Bluetooth)](#九-网络与蓝牙管理-wi-fi--bluetooth)
+- [十、 防困生存键 (`less` / `man` / `nvim`)](#十-防困生存键-less--man--nvim)
 
 ---
 
@@ -209,7 +210,38 @@
 
 ---
 
-## 八、 网络与蓝牙管理 (Wi-Fi & Bluetooth)
+## 八、 YACReader 漫画阅读与 `epub2cbz`
+
+`.cbz` / `.cbr` 已在 [modules/apps.nix](../modules/apps.nix) 默认关联 **`YACReader`**；本地 `.epub` 漫画可先用内置无损脚本 [scripts/epub2cbz.py](../scripts/epub2cbz.py) 转为 `.cbz` 后阅读。
+
+### 1. `.epub` 无损转 `.cbz` (`epub2cbz`)
+按 EPUB OPF/HTML 真实页序提取原图，自动还原 Kmoe `kimageraw` 未旋转满血跨页，`ZIP_STORED` 零二次压缩：
+
+```bash
+epub2cbz -d ~/Manga/<漫画目录>   # 整夹批量转 .cbz，校验落盘后自动删原 .epub
+epub2cbz <单卷.epub>             # 单卷试转（保留原 .epub；覆盖已有加 -f）
+epub2cbz --help                  # 查看全部参数与示例
+```
+
+### 2. 日漫双页与书架最佳实践
+- **4 步进入沉浸日漫双页**（调一次自动记忆）：按 **`D`** 开双页 → 点顶栏或右键勾选 **`Double page manga mode`**（从右向左）→ 按 **`A`** 切自适应满屏 → 按 **`F`** 全屏 + **`H`** 隐藏顶栏。
+- **书架与跨卷连播**：`Super + p` 启动 **`YACReaderLibrary`**，新建书库指向 `~/Manga`，自动生成封面书架并记忆各卷进度；按 **`C`** 进偏好设置可改纯黑背景，右键 → **`Edit shortcuts`** 可自定义键位。
+
+### 3. YACReader 常用快捷键
+| 快捷键 | 功能 | 说明 |
+| :--- | :--- | :--- |
+| `→` / `←`（或 `Space` / `B`） | 下一页 / 上一页（自动滚页） | `Home` / `End` 跳首尾页 |
+| `Ctrl + Shift + ←` / `→` | 双页跨页对齐微调 | 封面导致正文左右跨页错位时，整体偏移 ±1 页一键对齐 |
+| `D` / `A` / `W` | 双页开关 / 自适应宽高 / 原始尺寸 | 宽屏跨页在双页模式下自动独占全屏正放 |
+| `F` / `H` / `I` | 全屏 / 显隐工具栏 / 显隐信息条 | 信息条显示当前页码与时间；双击画面也可切全屏 |
+| `Z` | 局部放大镜 | 看极小字注释神器；滚轮调镜框大小、`Shift + 滚轮` 调倍率 |
+| `S` / `G` | 底部 3D 缩略图快跳 / 输入页码跳转 | `S` 呼出后滚轮选页 + `Enter` 跳转 |
+| `Ctrl + M` / `M` | 添加或取消书签 / 打开书签列表 | — |
+| `L` / `R` / `C` | 左旋 90° / 右旋 90° / 偏好设置 | `O` 开单卷、`Ctrl + O` 开目录、`F1` 帮助、`Esc` 退出 |
+
+---
+
+## 九、 网络与蓝牙管理 (Wi-Fi & Bluetooth)
 
 ### 1. Wi-Fi (`nmtui` = NetworkManager TUI / `nmcli` = NetworkManager CLI)
 * **交互式管理（推荐）**：终端运行 `nmtui` → 选择「激活连接」。
@@ -229,7 +261,7 @@
 
 ---
 
-## 九、 防困生存键 (`less` / `man` / `nvim`)
+## 十、 防困生存键 (`less` / `man` / `nvim`)
 
 Linux 新手最常遇到“看日志或打开编辑器后不知道怎么退出”，记住这几个键永不卡壳：
 

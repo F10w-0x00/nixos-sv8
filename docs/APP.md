@@ -22,6 +22,7 @@
 | **`mpv`** (`uosc` + `thumbfast`) | 极简音视频播放器，VA-API 硬件解码，含现代悬浮控制条与进度条缩略图 | `mpv <文件>` 或文件关联 | [modules/apps.nix](../modules/apps.nix) · [mpv.conf](../dotfiles/mpv/mpv.conf) · [input.conf](../dotfiles/mpv/input.conf) |
 | **`pcmanfm`** | 轻量级图形文件管理器（已关联默认 `inode/directory` 目录打开） | `Super + p` → `pcmanfm` 或“在文件夹中显示” | [modules/apps.nix](../modules/apps.nix) |
 | **`anki`** | 间隔重复记忆卡片学习软件 | `Super + p` → `anki` | [modules/apps.nix](../modules/apps.nix) |
+| **`yacreader`** (`YACReader` / `YACReaderLibrary`) | 专业漫画阅读器与书架管理（日漫双页、自动宽屏跨页、无缝连卷，已关联 `.cbz`/`.cbr`） | `Super + p` → `YACReader` 或双击 `.cbz` | [modules/apps.nix](../modules/apps.nix) |
 | **`localsend`** | 局域网跨设备免配互传工具 | `Super + p` → `localsend_app` | [modules/apps.nix](../modules/apps.nix) |
 | **`clash-verge`** *(按需注释)* | 系统级代理客户端（当前有意注释未启用，保留配置块便于按需恢复） | 取消注释并 `rebuild` 后使用 | [modules/services.nix](../modules/services.nix) |
 
@@ -39,6 +40,7 @@
 | **`bat`** | 语法高亮版 `cat` | `cat <文件>` | [modules/terminal.nix](../modules/terminal.nix) |
 | **`ripgrep` (`rg`) & `fd`** | 极速全文检索与文件查找 | `rg <模式>` / `fd <名称>` | [modules/terminal.nix](../modules/terminal.nix) |
 | **`trash-cli`** | 安全命令行回收站 + 每周自动清理 14 天前旧垃圾 | `tp` / `tl` / `tu` / `te` | [modules/terminal.nix](../modules/terminal.nix) |
+| **`epub2cbz`** | 按 EPUB OPF/HTML 真实阅读页序无损重打包漫画为 `.cbz`（零二次压缩、支持批量与 `-d` 删原文件） | `epub2cbz [-d] <文件/目录>` | [modules/apps.nix](../modules/apps.nix) · [epub2cbz.py](../scripts/epub2cbz.py) |
 
 ---
 
