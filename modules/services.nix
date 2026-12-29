@@ -25,6 +25,10 @@
 
   services.udisks2.enable = true;
 
+  # D-Bus 按需激活：为 Thunar 提供图形回收站（与 trash-cli 共用 ~/.local/share/Trash）、侧栏挂载与图片/PDF 缩略图
+  services.gvfs.enable = true;
+  services.tumbler.enable = true;
+
   # ── 5. 网络代理 (Clash Verge Rev，常驻系统代理服务) ────────
   # 以 root systemd 服务模式安全托管 TUN 模式与透明代理
   # programs.clash-verge = {

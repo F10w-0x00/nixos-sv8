@@ -35,7 +35,7 @@
 2. **[modules/desktop-dwm.nix](modules/desktop-dwm.nix) + [pkgs/dwm/config.h](pkgs/dwm/config.h)** — DWM 平铺桌面、X11 图形栈/`autorandr`/键盘连发、SUID `xss-lock`、`slstatus` 零 fork 缓存、Catppuccin `dunst` 通知、纯 VSync `picom` 与 `scripts/dwm/*`。
 3. **[modules/power.nix](modules/power.nix)** — 笔记本电源套件（由 `my.hardware.isLaptop` 门控，台式机默认零加载）：TLP 精简策略（AC 放行睿频 / 离电禁睿频、ASPM、Runtime PM）、`logind` 电源键挂起、自动背光 (`ac-backlight`)、插电及电量 ≥20% 不息屏 (`ac-dpms`) 与离电自动功耗统计 (`power-profile.service` + `power-report`)。
 4. **[modules/base.nix](modules/base.nix) + [modules/dev.nix](modules/dev.nix) + [modules/terminal.nix](modules/terminal.nix)** — OS 内核与维护（ZRAM 100% + VM sysctl、Nix `min-free`/`max-free` 与定时优化/GC、切换 Diff）、全栈开发工具链（含 `clippy`）、现代终端（Alacritty、Bash、Starship、`fzf`、`zoxide`、`trash-cli`）。
-5. **[modules/services.nix](modules/services.nix) + [modules/apps.nix](modules/apps.nix)** — 系统常驻服务（NetworkManager、蓝牙、PipeWire、`xdg.portal`、`udisks2`、仅公钥 OpenSSH）与桌面应用套件（Firefox、VS Code、MPV、PCManFM、Anki、YACReader + `epub2cbz`、LocalSend 与 `inode/directory`/`.cbz` 等 MIME 关联）。
+5. **[modules/services.nix](modules/services.nix) + [modules/apps.nix](modules/apps.nix)** — 系统常驻服务（NetworkManager、蓝牙、PipeWire、`xdg.portal`、`udisks2`/`gvfs`/`tumbler`、仅公钥 OpenSSH）与桌面应用套件（Firefox、VS Code、MPV、Thunar、Anki、Zathura、YACReader + `epub2cbz`、LocalSend 与 `inode/directory`/`.pdf`/`.cbz` 等 MIME 关联）。
 
 ### 2. 最容易踩坑的 3 个红线
 1. **不要把 `dwm` 加进 `environment.systemPackages`**：DWM 通过 `modules/desktop-dwm.nix` 源码 `.override` 注入，重复写入会覆盖定制的 `pkgs/dwm/config.h`。修改 `config.h` 后需执行 `rebuild` 重新编译生效。
@@ -93,7 +93,7 @@
 │   ├── power.nix                        # 笔记本电源套件（isLaptop 门控）：UPower、TLP、自动背光/息屏与离电功耗统计 (`power-report`)
 │   ├── desktop-dwm.nix                  # X11 + DWM、libinput、autorandr、DPI 自适应 dunst、slstatus、纯 VSync picom 与 SUID slock
 │   ├── fonts.nix                        # Noto Sans/Serif 拉丁优先 + CJK 回退与 Fcitx5 中文输入法（zhwiki + Catppuccin Mocha）
-│   ├── services.nix                     # 系统常驻服务：NetworkManager、蓝牙、PipeWire、xdg.portal、udisks2、OpenSSH
+│   ├── services.nix                     # 系统常驻服务：NetworkManager、蓝牙、PipeWire、xdg.portal、udisks2/gvfs/tumbler、OpenSSH
 │   ├── apps.nix                         # 桌面应用套件、XDG MIME（含 inode/directory）与 BROWSER/TERMINAL
 │   └── appearance.nix                   # DPI 自适应 Adwaita 光标、GTK 3/4 暗色统一（dconf + settings.ini）与 Qt 暗色主题
 └── pkgs/
@@ -140,7 +140,7 @@
 | **同步用户级 Dotfiles 软链** | `./scripts/link-dotfiles.sh`（先预览加 `--dry-run`） |
 | **秒级回滚至上一代** | `sudo nixos-rebuild switch --rollback`（或在开机 1 秒菜单按方向键选旧代） |
 | **查看系统历史代数** | `nixos-rebuild list-generations` |
-| **立即手动回收磁盘空间** | `sudo nix-collect-garbage --delete-older-than 7d && sudo nix-store --optimise` |
+| **立即手动回收磁盘空间（留最近 3 代）** | `sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +3 && sudo nix-collect-garbage` |
 
 > **Git 提交规范**：仓库本机配置有 `.git/hooks/prepare-commit-msg`（提交时自动追加当前激活代数 `(Gen N)`）。新克隆仓库不会自动复制 `.git/hooks/`，如需启用可按需手动安装。
 

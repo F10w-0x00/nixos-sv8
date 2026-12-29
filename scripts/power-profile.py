@@ -271,6 +271,8 @@ def classify_process(pid: int, comm: str) -> str:
         return "steam"
     if low.startswith("qbittorrent"):
         return "qbittorrent"
+    if low.startswith("thunar"):
+        return "thunar"
     if low.startswith("pcmanfm"):
         return "pcmanfm"
     if low.startswith("xdg-desktop-po"):
