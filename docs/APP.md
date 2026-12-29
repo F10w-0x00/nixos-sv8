@@ -18,7 +18,8 @@
 
 | 软件 | 核心职责 | 启动方式 | 模块与配置 |
 | :--- | :--- | :--- | :--- |
-| **`firefox`** | 全局默认开源浏览器兼默认 PDF 阅读器（命中国内 Nix 二进制缓存并由官方公钥验签） | `Super + p` → `firefox` | [modules/apps.nix](../modules/apps.nix) |
+| **`firefox`** | 全局默认开源浏览器（命中国内 Nix 二进制缓存并由官方公钥验签） | `Super + p` → `firefox` | [modules/apps.nix](../modules/apps.nix) |
+| **`zathura`** (`pdf-mupdf`) | 极简 Vim 风格 PDF/DjVu/PS 阅读器（Catppuccin Mocha Blue 配色与暗色反色，已关联 `.pdf`） | `Super + p` → `zathura` 或双击 `.pdf` | [modules/apps.nix](../modules/apps.nix) · [zathurarc](../dotfiles/zathura/zathurarc) |
 | **`mpv`** (`uosc` + `thumbfast`) | 极简音视频播放器，VA-API 硬件解码，含现代悬浮控制条与进度条缩略图 | `mpv <文件>` 或文件关联 | [modules/apps.nix](../modules/apps.nix) · [mpv.conf](../dotfiles/mpv/mpv.conf) · [input.conf](../dotfiles/mpv/input.conf) |
 | **`pcmanfm`** | 轻量级图形文件管理器（已关联默认 `inode/directory` 目录打开） | `Super + p` → `pcmanfm` 或“在文件夹中显示” | [modules/apps.nix](../modules/apps.nix) |
 | **`anki`** | 间隔重复记忆卡片学习软件 | `Super + p` → `anki` | [modules/apps.nix](../modules/apps.nix) |

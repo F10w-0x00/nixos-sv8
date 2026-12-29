@@ -20,7 +20,7 @@
 | :--- | :--- |
 | **[docs/APP.md](docs/APP.md)** | 系统全量软件清单、职责定位、启动方式与模块映射 |
 | **[docs/NEOVIM.md](docs/NEOVIM.md)** | 声明式 Neovim 专业 IDE 新手全指南（4 大模式、文本对象、LSP/补全/Git 快捷键与 7 天上手路线） |
-| **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)** | DWM 快捷键、Fn 热键、松下圆盘手势、终端效率技巧、MPV、YACReader 漫画与蓝牙/Wi-Fi 手册 |
+| **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)** | DWM 快捷键、Fn 热键、松下圆盘手势、终端效率技巧、MPV、YACReader 漫画、Zathura PDF 与蓝牙/Wi-Fi 手册 |
 | **[docs/IME.md](docs/IME.md)** | Fcitx5 中文输入法快捷键、进阶技巧、GUI 微调、Neovim 联动与排障手册 |
 | **[docs/PYTHON.md](docs/PYTHON.md)** | Python 三层开发工作流（`uv` + `ruff` + `direnv` + VS Code） |
 | **[docs/DVD-BURNING.md](docs/DVD-BURNING.md)** | 内置光驱 DVD+R 免提权刻录、防休眠与校验指南 |
@@ -60,6 +60,7 @@
 │   ├── alacritty/alacritty.toml         # Alacritty 终端配置（Catppuccin Mocha / 热加载）
 │   ├── fastfetch/config.jsonc           # Fastfetch 系统信息看板
 │   ├── mpv/{mpv.conf,input.conf}        # MPV 通用高画质基线与快捷键（末尾自动加载 /etc/mpv/host.conf）
+│   ├── zathura/zathurarc                # Zathura 极简 PDF 阅读器配置（Catppuccin Mocha Blue / 暗色反色）
 │   ├── nvim/{init.lua,lua/}             # 声明式 Neovim 模块化 Lua 配置（含按需延迟加载）
 │   └── Code/settings.json               # VS Code 用户设置模板（保持本地可写）
 ├── scripts/
@@ -112,7 +113,7 @@
 | **全栈开发工具链** | [modules/dev.nix](modules/dev.nix) | `nix-ld`、`git`、`direnv`、`programs.java` (`jdk25`)、C/Rust(`clippy`)/Python(`uv`/`ruff`)/Go/JS |
 | **终端体验、Alacritty 与回收站清理** | [modules/terminal.nix](modules/terminal.nix) | `alacritty`、Bash、Starship、`fzf`、`zoxide`、`trash-cli` (`tp/tl/tu/te`)、14 天定时清垃圾 |
 | **Neovim 专业 IDE、LSP 与键位** | [modules/neovim.nix](modules/neovim.nix) | 插件/LSP 声明见模块，Lua 源码见 [dotfiles/nvim/](dotfiles/nvim/)，教程见 [docs/NEOVIM.md](docs/NEOVIM.md) |
-| **Alacritty / Fastfetch / MPV 点文件** | [scripts/link-dotfiles.sh](scripts/link-dotfiles.sh) | 幂等软链 `dotfiles/{alacritty,fastfetch,mpv}`（支持 `--dry-run`），不覆盖已有 `Code/settings.json` |
+| **Alacritty / Fastfetch / MPV / Zathura 点文件** | [scripts/link-dotfiles.sh](scripts/link-dotfiles.sh) | 幂等软链 `dotfiles/{alacritty,fastfetch,mpv,zathura}`（支持 `--dry-run`），不覆盖已有 `Code/settings.json` |
 | **笔记本电源套件（TLP/背光/息屏/统计）** | [modules/power.nix](modules/power.nix) | 仅 `isLaptop = true` 时启用：`CPU_BOOST_ON_AC/BAT`、`ac-backlight`、`ac-dpms`、`power-report` |
 | **主机形态与电池声明** | [hosts/sv8/default.nix](hosts/sv8/default.nix) | `my.hardware.isLaptop = true`、`batteryName = "BAT1"`（`template` 默认台式机 `false`） |
 | **EC 静音温控、核显离电限频与 SSD `noatime`** | [hosts/sv8/sv8.nix](hosts/sv8/sv8.nix) | `panasonicFanQuietScript`、`services.thermald`、`INTEL_GPU_*_FREQ_ON_BAT = 700/750`、`RUNTIME_PM_DENYLIST`、`noatime` |

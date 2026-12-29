@@ -71,10 +71,11 @@ copy_if_missing() {
   run_cmd cp "$src" "$dst"
 }
 
-# 与 sv8 既有布局 100% 一致：alacritty.toml、fastfetch/config.jsonc、mpv/（含 mpv.conf 与 input.conf）
+# 与 sv8 既有布局 100% 一致：alacritty.toml、fastfetch/config.jsonc、mpv/、zathura/
 link_item "$REPO_DIR/dotfiles/alacritty/alacritty.toml" "$CONFIG_DIR/alacritty.toml"
 link_item "$REPO_DIR/dotfiles/fastfetch/config.jsonc" "$CONFIG_DIR/fastfetch/config.jsonc"
 link_item "$REPO_DIR/dotfiles/mpv" "$CONFIG_DIR/mpv"
+link_item "$REPO_DIR/dotfiles/zathura" "$CONFIG_DIR/zathura"
 
 # ADR-13: VS Code 须可写以兼容图形界面设置修改，仅目标不存在时初始化复制
 copy_if_missing "$REPO_DIR/dotfiles/Code/settings.json" "$CONFIG_DIR/Code/User/settings.json"

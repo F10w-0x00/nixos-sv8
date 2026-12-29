@@ -29,7 +29,7 @@
 - **Layer 3 — 资产、脚本与文档层**
   - `pkgs/`：Suckless 源码配置（`dwm`、`dmenu`、`slstatus` 模板）。
   - `scripts/`：独立脚本；桌面脚本通过 `pkgs.writeShellApplication` 注入依赖并在构建期自动执行 `shellcheck`。
-  - `dotfiles/`：Neovim Lua 声明式打包注入；`alacritty` / `fastfetch` / `mpv` 采用幂等软链；`Code/settings.json` 保持可写以兼容 VS Code 图形界面修改。
+  - `dotfiles/`：Neovim Lua 声明式打包注入；`alacritty` / `fastfetch` / `mpv` / `zathura` 采用幂等软链；`Code/settings.json` 保持可写以兼容 VS Code 图形界面修改。
   - `docs/`：面向使用的专项活手册；[README.md](README.md) 为唯一总览入口；[NOTES.md](NOTES.md) 仅维护硬件基线与活跃 ADR。
 
 ---

@@ -1,0 +1,56 @@
+# dotfiles/zathura/zathurarc — Zathura 极简 PDF 阅读器配置（Catppuccin Mocha Blue）
+
+# 字体与阅读交互（与 Alacritty / Dunst 统一字体与剪贴板行为）
+set font "JetBrainsMono Nerd Font 10"
+set selection-clipboard clipboard
+set adjust-open "width"
+set scroll-page-aware true
+set scroll-step 60
+set window-title-basename true
+set statusbar-home-tilde true
+set statusbar-page-percent true
+set statusbar-h-padding 10
+set statusbar-v-padding 4
+
+# 暗色护眼反色（Catppuccin Mocha Base/Text，保留色相与插图原色；按 Ctrl+r 随时切回纸面原色）
+set recolor true
+set recolor-lightcolor "#1e1e2e"
+set recolor-darkcolor "#cdd6f4"
+set recolor-keephue true
+set recolor-reverse-video true
+
+# Catppuccin Mocha Blue 界面配色（与 DWM / Alacritty / Dunst / Fcitx5 统一）
+set default-bg "#1e1e2e"
+set default-fg "#cdd6f4"
+
+set statusbar-bg "#181825"
+set statusbar-fg "#cdd6f4"
+
+set inputbar-bg "#1e1e2e"
+set inputbar-fg "#cdd6f4"
+
+set notification-bg "#313244"
+set notification-fg "#cdd6f4"
+set notification-error-bg "#1e1e2e"
+set notification-error-fg "#f38ba8"
+set notification-warning-bg "#1e1e2e"
+set notification-warning-fg "#f9e2af"
+
+set completion-bg "#313244"
+set completion-fg "#cdd6f4"
+set completion-group-bg "#181825"
+set completion-group-fg "#89b4fa"
+set completion-highlight-bg "#89b4fa"
+set completion-highlight-fg "#1e1e2e"
+
+set index-bg "#1e1e2e"
+set index-fg "#cdd6f4"
+set index-active-bg "#313244"
+set index-active-fg "#89b4fa"
+
+set render-loading-bg "#1e1e2e"
+set render-loading-fg "#cdd6f4"
+
+set highlight-color "rgba(137, 180, 250, 0.35)"
+set highlight-active-color "rgba(249, 226, 175, 0.55)"
+set highlight-fg "rgba(30, 30, 46, 0.9)"

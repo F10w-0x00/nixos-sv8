@@ -25,7 +25,7 @@ in
     "x-scheme-handler/https" = "firefox.desktop";
     "x-scheme-handler/about" = "firefox.desktop";
     "x-scheme-handler/unknown" = "firefox.desktop";
-    "application/pdf" = "firefox.desktop";
+    "application/pdf" = "org.pwmt.zathura.desktop";
     "application/vnd.comicbook+zip" = "YACReader.desktop";
     "application/x-cbz" = "YACReader.desktop";
     "application/vnd.comicbook-rar" = "YACReader.desktop";
@@ -59,6 +59,7 @@ in
     pcmanfm
     anki
     yacreader
+    zathura
     epub2cbz
     bluetuith
   ];

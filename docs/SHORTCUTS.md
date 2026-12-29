@@ -1,6 +1,6 @@
 # Panasonic Let's Note CF-SV8 快捷键与 Linux 日常操作手册 (SHORTCUTS)
 
-本文档汇总了 CF-SV8 (NixOS + DWM) 的全部桌面快捷键、松下硬件手势、**Linux 新手必背终端救命与效率快捷键**、自定义别名/缩写全称对照、回收站安全管理、MPV、YACReader 漫画阅读与网络/蓝牙速查。
+本文档汇总了 CF-SV8 (NixOS + DWM) 的全部桌面快捷键、松下硬件手势、**Linux 新手必背终端救命与效率快捷键**、自定义别名/缩写全称对照、回收站安全管理、MPV、YACReader 漫画阅读、Zathura PDF 阅读与网络/蓝牙速查。
 
 ## 目录索引
 
@@ -12,8 +12,9 @@
 - [六、 Speedrun 计时器与番茄钟](#六-speedrun-计时器与番茄钟)
 - [七、 MPV 播放器快捷键](#七-mpv-播放器快捷键)
 - [八、 YACReader 漫画阅读与 `epub2cbz`](#八-yacreader-漫画阅读与-epub2cbz)
-- [九、 网络与蓝牙管理 (Wi-Fi & Bluetooth)](#九-网络与蓝牙管理-wi-fi--bluetooth)
-- [十、 防困生存键 (`less` / `man` / `nvim`)](#十-防困生存键-less--man--nvim)
+- [九、 Zathura 极简 PDF 阅读器](#九-zathura-极简-pdf-阅读器)
+- [十、 网络与蓝牙管理 (Wi-Fi & Bluetooth)](#十-网络与蓝牙管理-wi-fi--bluetooth)
+- [十一、 防困生存键 (`less` / `man` / `nvim`)](#十一-防困生存键-less--man--nvim)
 
 ---
 
@@ -241,7 +242,40 @@ epub2cbz --help                  # 查看全部参数与示例
 
 ---
 
-## 九、 网络与蓝牙管理 (Wi-Fi & Bluetooth)
+## 九、 Zathura 极简 PDF 阅读器
+
+`.pdf` 已在 [modules/apps.nix](../modules/apps.nix) 默认关联 **`Zathura`**（MuPDF 引擎），配色与字体位于 [dotfiles/zathura/zathurarc](../dotfiles/zathura/zathurarc)（Catppuccin Mocha Blue 风格、默认铺满页宽、划选文本直接进 `Ctrl + V` 剪贴板）。
+
+> [!TIP]
+> **暗色护眼反色开关**：默认已启用 Catppuccin Mocha 暗色反色并保留插图原色；阅读深色 PPT 或彩色扫描件时，随时按 **`Ctrl + r`** 秒切回纸面原色（若想默认原色，将 `dotfiles/zathura/zathurarc` 中的 `set recolor true` 改为 `false` 即可，无需 `rebuild`）。
+
+### 1. 翻页、跳转与搜索（Vim 风格）
+| 快捷键 | 功能 | 说明 |
+| :--- | :--- | :--- |
+| `j` / `k` / `h` / `l`（或方向键） | 上下左右平滑滚动 | 兼容松下圆形触摸板边缘画圈滚页 |
+| `Ctrl + d` / `Ctrl + u` | 向下 / 向上滚半页 | `Space` / `Shift + Space`（或 `Ctrl + f` / `Ctrl + b`）滚整页 |
+| `J` / `K`（或 `PgDn` / `PgUp`） | 下一整页 / 上一整页 | `H` / `L` 跳当前页顶 / 页底，`P` 对齐当前页 |
+| `gg` / `G` / `<页码>G` | 首页 / 末页 / 跳至第 N 页 | 例：依次敲 `42G` 直接跳到第 42 页 |
+| `Ctrl + o` / `Ctrl + i` | 返回上一个跳转点 / 前进 | 点击目录、文内交叉引用或搜索跳转后回溯神器 |
+| `/` / `?` | 向下 / 向上全文搜索 | `n` 下一个匹配、`N` 上一个匹配、`Esc` 取消高亮 |
+| `m<字母>` / `'<字母>` | 设置 / 跳转临时书签 | 例：`ma` 标记当前位置，之后按 `'a` 一键跳回 |
+
+### 2. 目录、视图、缩放与链接
+| 快捷键 | 功能 | 说明 |
+| :--- | :--- | :--- |
+| `Tab` | 开关 PDF 章节目录（Index 模式） | 目录内：`j`/`k` 移动、`l`/`h`（或 `zo`/`zc`）展开折叠、`zR`/`zM` 全部展开折叠、`Enter` 跳转、`Tab`/`Esc` 退出 |
+| `s` / `a` | 适应页宽 / 最佳整页适应 | 默认打开为适应页宽（`adjust-open = width`） |
+| `+` / `-` / `=`（或 `Ctrl + 滚轮`） | 放大 / 缩小 / 恢复 100% | 也支持 `zI` / `zO` / `z0` 与 `<比例>=`（如 `120=`） |
+| `d` / `D` | 开关双页并排 / 切换双页奇偶对齐 | `w` 切换单页隔离模式 |
+| `Ctrl + r` | 开关暗色护眼反色 (`recolor`) | 在 Catppuccin Mocha 暗色与 PDF 纸面原色间即时切换 |
+| `f` / `F` / `c` | 键盘标号点链接 / 预览链接 / 复制链接 | 无需鼠标点击参考文献或目录超链接 |
+| `F11` / `F5` / `r` | 全屏 / 演讲模式 / 顺时针旋转 90° | `R` 重载当前文件（编译 LaTeX 时自动热刷新） |
+| `Ctrl + n` / `Ctrl + m` | 显隐底部状态栏 / 命令输入栏 | `:info` 查看文档信息，`:open <路径>` 打开新文件，`q` 退出 |
+| **左键拖拽** / **中键拖拽** | 划选复制文本 / 抓手平移页面 | 已配置 `selection-clipboard clipboard`，划完直接 `Ctrl + V` 粘贴 |
+
+---
+
+## 十、 网络与蓝牙管理 (Wi-Fi & Bluetooth)
 
 ### 1. Wi-Fi (`nmtui` = NetworkManager TUI / `nmcli` = NetworkManager CLI)
 * **交互式管理（推荐）**：终端运行 `nmtui` → 选择「激活连接」。
@@ -261,7 +295,7 @@ epub2cbz --help                  # 查看全部参数与示例
 
 ---
 
-## 十、 防困生存键 (`less` / `man` / `nvim`)
+## 十一、 防困生存键 (`less` / `man` / `nvim`)
 
 Linux 新手最常遇到“看日志或打开编辑器后不知道怎么退出”，记住这几个键永不卡壳：
 
